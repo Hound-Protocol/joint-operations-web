@@ -18,7 +18,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 BASE = f"http://127.0.0.1:{srv.server_address[1]}/"
 SCREENS = [("home", "", False), ("about", "#/briefing", False), ("gate-lv1", "#/contribute", False), ("handbook", "#/guides", True),
            ("sheet", "#/guides/hp-gde-020", True), ("library", "#/docs/overview", True), ("profile-lv7", "#/profile", True), ("roadmap", "#/roadmap", True)]
-MEMBER = "localStorage.setItem('hp.hid',JSON.stringify({id:249122176,login:'Forge77',name:'TrueMan',avatar:''}));"
+MEMBER = "sessionStorage.setItem('hp.hid.proof',JSON.stringify({id:249122176,login:'Forge77',name:'TrueMan',avatar:'',fp:'SHA256:test',exp:Date.now()+3600e3}));"
 with sync_playwright() as p:
     b = p.chromium.launch()
     for size, vp in (("desktop", {"width": 1366, "height": 900}), ("phone", {"width": 390, "height": 844})):

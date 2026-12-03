@@ -38,7 +38,7 @@ async def check(browser, name, size):
     await gate.close()
     # Everything else as someone who said "This is me", with GitHub's public profile answered locally
     page = await browser.new_page(viewport=size)
-    await page.add_init_script("try{localStorage.setItem('hp.hid',JSON.stringify({id:1,login:'tester',name:'Tester',avatar:''}))}catch(e){}")
+    await page.add_init_script("try{sessionStorage.setItem('hp.hid.proof',JSON.stringify({id:1,login:'tester',name:'Tester',avatar:'',fp:'SHA256:test',exp:Date.now()+3600e3}))}catch(e){}")
     await page.route("https://api.github.com/users/tester", lambda r: r.fulfill(status=200, body='{"id":1,"login":"tester","name":"Tester","avatar_url":"","type":"User"}', content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}))
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
