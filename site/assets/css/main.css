@@ -2205,3 +2205,19 @@ html.booting .center, html.booting .bar { opacity: 0; }
 .no-motion .mb-tanker { animation: none; }
 /* Base detail, Site 1.7.1: a lifebuoy hung beside the bollards on the south dock */
 .mb-ring { fill: none; stroke: #f28c28; stroke-width: 1.6; stroke-dasharray: 2.5 2.5; }
+/* Hound ID by GitHub username (19i-hid.js) */
+.hid-form { display: grid; gap: 12px; margin: 14px 0 6px; }
+.hid-form label > span { display: block; font: 400 12px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; }
+.hid-form input[type="text"] { width: 100%; max-width: 340px; padding: 10px 12px; background: rgba(8,10,11,.8); border: 1px solid var(--line); color: var(--fg); font: 400 16px var(--mono); }
+.hid-form input[type="text"]:focus-visible { outline: 2px solid var(--jo); outline-offset: 1px; }
+.hid-act { margin-top: 14px; }
+.hid-note { margin-top: 10px; }
+.hid-cons { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.hid-cons a { color: var(--fg-2); text-decoration: none; } .hid-cons a b { font: 400 13px var(--mono); color: var(--jo); margin-right: 8px; }
+.hid-cons em { font-style: normal; font: 400 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin-left: 8px; }
+.hid-cons .st-done em { color: #7fbf8a; }
+.kc-soon { font: 400 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+/* Base detail, Site 2.0.0: a gull gliding across the base every few minutes */
+.mb-gull { fill: none; stroke: #c9d2d6; stroke-width: 1.1; stroke-linecap: round; opacity: .7; animation: mbGull 140s linear infinite; }
+@keyframes mbGull { 0% { transform: translate(-40px, 220px); } 60% { transform: translate(1240px, 120px); } 100% { transform: translate(1240px, 120px); } }
+.no-motion .mb-gull { display: none; }

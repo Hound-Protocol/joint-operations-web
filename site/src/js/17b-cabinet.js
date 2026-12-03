@@ -37,6 +37,7 @@
       if (st && st.who !== who) st = cabX[i] = null;
       var base = { group: a.title, restricted: { area: i, repo: a.repo, card: a.card, need: need } };
       function lock(why) { return [Object.assign({ id: "r" + i + "-restricted", title: a.title + " files", locked: why }, base)]; }
+      if (typeof siOn === "function" && !siOn()) { out = out.concat(lock("gh")); return; }
       if (lvl < need) { out = out.concat(lock("level")); return; }
       if (!st) {
         st = cabX[i] = { who: who, state: "loading", docs: [] };
@@ -234,6 +235,17 @@
     var x = doc.restricted, why = doc.locked, signed = typeof siIn === "function" && siIn();
     if (why === "loading") { body.innerHTML = cabClr(true, x).replace("Access granted", "Checking clearance") + loading("Checking your clearance with GitHub"); return; }
     if (why === "empty") { body.innerHTML = cabClr(true, x) + '<div class="empty">No documents here yet<small>' + esc(x.repo) + " is empty.</small></div>"; return; }
+    /* GitHub is the login (ADR 0021): restricted documents are read on GitHub, which lets in the accounts of the right team */
+    if (why === "gh") {
+      body.innerHTML = cabClr(false, x, x.card).replace("Access denied", "Opens on GitHub") +
+        '<div class="ds-tab"><b>' + esc(c[0]) + "</b>" + esc(doc.group) + '</div><div class="ds-folder"><div class="ds-page">' +
+        '<header class="ds-head"><span><img src="assets/brand/hound-protocol-mark-light.svg" alt="" width="20" height="20">Hound Protocol</span>' + cabStamp(x) + '<span class="ds-class">Restricted · ' + esc(x.card) + "</span></header>" +
+        '<h1 class="ds-title">' + esc(doc.group) + ' documents</h1><div class="sh-body ds-body"><p>These documents are for <b>' + esc(x.card) + "</b> and up. They live in a private GitHub repository, and GitHub opens it for the accounts in the matching Hound-Protocol team.</p>" +
+        '<div class="toolbar"><a class="btn primary" href="https://github.com/' + esc(x.repo) + '" target="_blank" rel="noopener noreferrer">Open on GitHub</a><a class="btn" href="#/guides/hp-gde-009">How clearance works</a></div>' +
+        '<p class="sub">GitHub shows <i>404</i> when your account is not in the team yet. Ask Administration.</p></div></div></div>';
+      body.classList.remove("is-denied"); body.classList.remove("in"); void body.offsetWidth; body.classList.add("in");
+      return;
+    }
     var lines = ""; for (var n = 0; n < 14; n++) lines += '<span style="width:' + (55 + (n * 37) % 40) + '%"></span>';
     var msg = why === "level" ? "LV" + x.need + " clearance required." : why === "github" ? "Your card allows it, but GitHub has not given your account access yet." : "Could not reach GitHub to check your clearance.";
     body.innerHTML = cabClr(false, x, x.card) +
