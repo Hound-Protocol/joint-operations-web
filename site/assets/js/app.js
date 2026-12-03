@@ -1305,11 +1305,11 @@
     windows: ["Download the Windows kit and unzip it. Run <code>JO_Workbench.exe</code>. If Windows warns, choose More info → Run anyway: test kits are not code-signed yet.",
       "Type your name and press <b>Install</b>. The Build tile should show 1.0.15.4.",
       "Press <b>Launch game</b>, play about 5 minutes, then quit the game fully.",
-      "Tick <b>Include crash dumps</b>, press <b>Make report</b>, and send the zip from your Desktop to us on Discord."],
+      "Tick <b>Include crash dumps</b>, press <b>Make report</b>, and post the zip from your Desktop in <b>#probe-reports</b> on our Discord."],
     linux: ["Download the Linux kit, unpack it and run <code>jo-workbench</code> (Steam Deck: desktop mode).",
       "Type your name and press <b>Install</b>, then <b>Copy</b> the Proton launch option into Steam → MGSV → Properties → Launch Options.",
       "Press <b>Launch game</b>, play about 5 minutes, then quit the game fully.",
-      "Tick <b>Include crash dumps</b>, press <b>Make report</b>, and send the zip to us on Discord."]
+      "Tick <b>Include crash dumps</b>, press <b>Make report</b>, and post the zip in <b>#probe-reports</b> on our Discord."]
   };
   function probePanel(rel, os) {
     var p = latestProbe(rel), intro = "We are currently in probing phase, discovering how the game communicates with our loader and mapping out the interactions. Join here.";

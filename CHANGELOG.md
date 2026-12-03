@@ -2,6 +2,9 @@
 
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** starts at **0.1**, the first playable build, with its own changelog.
 
+## Site 2.2.1 · Report channel · 2026-12-03
+- The probe steps on Download now send report zips to **#probe-reports** on Discord, the new channel for them.
+
 ## Site 2.2.0 · Probing phase · 2026-12-03
 - **Probe section on Download:** a panel between the release status and the install steps offers the newest test kit (a *Probe*, such as Probe 3-0B) for Windows and Linux, with its four steps, the Join Discord button for sending reports, and links to its notes and checksums. It reads the newest `probe-*` pre-release from GitHub, so it updates itself when a probe is published. Probes are test kits, not game releases: the 0.1 status above stays as it was.
 
