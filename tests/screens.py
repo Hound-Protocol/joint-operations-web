@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Screenshots of key screens, for review on every pull request (Checks → Browsers → artifact "screens").
 
-Takes the same screens on every run, desktop and phone, with the relay and GitHub answered locally, so two runs can
+Takes the same screens on every run, desktop and phone, with GitHub answered locally, so two runs can
 be compared by eye (and later by pixel diff, once a baseline from CI exists). Motion is off so frames are stable.
 
 Usage: python3 tests/screens.py SITE_DIR OUT_DIR

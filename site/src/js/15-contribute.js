@@ -61,39 +61,27 @@
       u.best = best; return u;
     }).sort(function (a, b) { return gradeIdx(b.best) - gradeIdx(a.best) || b.n - a.n || a.login.localeCompare(b.login); });
   }
-  /* Claims made on the website: the relay keeps them, GitHub vouches for who made each one (tools/signin-relay) */
-  var conClaims = {}, conClaimOn = false, conFresh = "";
-  function conLoadClaims() {
-    if (!siOn() || typeof fetch !== "function") return Promise.resolve();
-    return fetch(siRelay() + "/claims", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { conClaimOn = !!(j && j.claims); conClaims = (j && j.claims) || {}; }, function () { conClaimOn = false; });
-  }
-  function conMine(c) { return siIn() && (conClaims[c.id] || []).some(function (x) { return String(x.id) === String(SI.user.id); }); }
+  var conFresh = "";
   /* Every card lists its contributors: who completed it, who is working on it, and who claimed it on the website */
   function conPeople(c, done) {
     var rows = [], seen = {};
     function add(login, role, at) { var k = String(login).toLowerCase(); if (seen[k]) return; seen[k] = 1; rows.push({ login: login, role: role, at: at }); }
     (done ? (c.by || []) : []).forEach(function (u) { add(u, "Completed"); });
     (c.working || []).forEach(function (u) { add(u, "Working on it"); });
-    (conClaims[c.id] || []).forEach(function (x) { add(x.login, "Claimed", x.at); });
     if (!done && c.live) (c.by || []).forEach(function (u) { add(u, "Claimed"); });
     if (!rows.length) return "";
     var fresh = conFresh === c.id;
     return '<details class="kc-contrib ' + (done ? "done" : "wip") + '"' + (fresh ? " open" : "") + '><summary><span class="kp-l">' + (done ? "✓ " : '<i class="kp-dot"></i>') + "Contributors <em class=\"kp-n\">" + rows.length + '</em></span><span class="kp-faces">' +
       rows.slice(0, 5).map(function (r) { return '<img src="https://github.com/' + encodeURIComponent(r.login) + '.png?size=40" alt="" loading="lazy" referrerpolicy="no-referrer" data-err="hide">'; }).join("") + "</span></summary><ul>" +
       rows.map(function (r, k) {
-        return '<li class="' + (fresh && SI && SI.user && r.login === SI.user.login ? "new" : "") + '" style="--k:' + k + '"><a href="https://github.com/' + encodeURIComponent(r.login) + '" target="_blank" rel="noopener noreferrer"><img src="https://github.com/' + encodeURIComponent(r.login) + '.png?size=40" alt="" loading="lazy" referrerpolicy="no-referrer" data-err="hide">' + esc(r.login) + "</a><small>" + esc(r.role) + (r.at ? " · " + esc(fmtDate(new Date(r.at).toISOString().slice(0, 10))) : "") + "</small></li>";
+        return '<li class="" style="--k:' + k + '"><a href="https://github.com/' + encodeURIComponent(r.login) + '" target="_blank" rel="noopener noreferrer"><img src="https://github.com/' + encodeURIComponent(r.login) + '.png?size=40" alt="" loading="lazy" referrerpolicy="no-referrer" data-err="hide">' + esc(r.login) + "</a><small>" + esc(r.role) + (r.at ? " · " + esc(fmtDate(new Date(r.at).toISOString().slice(0, 10))) : "") + "</small></li>";
       }).join("") + "</ul>" + (c.agents && c.agents.length ? '<p class="kp-agent">With ' + esc(c.agents.join(", ")) + " (credited as the contributors' tool)</p>" : "") + "</details>";
   }
+  /* GitHub is the login (ADR 0021): a contract is claimed on its GitHub issue with /claim, which the claims workflow
+     turns into an assignment. The button copies /claim and opens the issue; the board shows the claim on its next check. */
   function conClaimBtn(c) {
-    /* GitHub is the login (ADR 0021): a contract is claimed on its GitHub issue with /claim, which the claims workflow
-       turns into an assignment. The button copies /claim and opens the issue; the board shows the claim on its next check. */
-    if (!siOn()) {
-      if (!c.live) return '<span class="kc-soon">Claims open once it is published on GitHub</span>';
-      return c.status === "done" ? "" : '<a class="btn small primary" data-gh-claim="' + esc(c.id) + '" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">Claim on GitHub</a>';
-    }
-    if (!conClaimOn) return "";
-    if (!siIn()) return '<button type="button" class="btn small primary" data-claim-in="' + esc(c.id) + '">Sign in to claim</button>';
-    return conMine(c) ? '<button type="button" class="btn small" data-unclaim="' + esc(c.id) + '">Unclaim</button>' : '<button type="button" class="btn small primary" data-claim="' + esc(c.id) + '">Claim</button>';
+    if (!c.live) return '<span class="kc-soon">Claims open once it is published on GitHub</span>';
+    return c.status === "done" ? "" : '<a class="btn small primary" data-gh-claim="' + esc(c.id) + '" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">Claim on GitHub</a>';
   }
   function conClaimWire() {
     $$("[data-gh-claim]").forEach(function (a) {
@@ -103,27 +91,12 @@
         else status(said);
       });
     });
-    $$("[data-claim-in]").forEach(function (b) { b.addEventListener("click", function () { siStart().then(function () { if (currentView === "contribute") drawContribute(); }); }); });
-    $$("[data-claim], [data-unclaim]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var id = b.getAttribute("data-claim") || b.getAttribute("data-unclaim"), un = b.hasAttribute("data-unclaim");
-        var go = function () {
-          b.disabled = true; b.textContent = un ? "Leaving…" : "Verifying with GitHub…";
-          fetch(siRelay() + (un ? "/unclaim" : "/claim") + "?c=" + encodeURIComponent(id), { method: "POST", headers: { Authorization: "Bearer " + SI.token }, cache: "no-store" })
-            .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "HTTP " + r.status); return j; }); })
-            .then(function (j) { conClaims[id] = j.claims; conFresh = un ? "" : id; status(un ? "Claim left" : "Claimed " + id); blip("go"); drawContribute(); conFresh = ""; },
-              function (e) { b.disabled = false; b.textContent = un ? "Unclaim" : "Claim"; status(e.message); hpModal({ kicker: "Contract " + id, title: "Not claimed", tone: "danger", html: "<p>" + esc(e.message) + "</p>", actions: [{ label: "OK", primary: true }] }); });
-        };
-        if (un) hpConfirm("Leave contract " + id + "?", "Your name comes off its contributors. Post a short handoff note on the issue if you started work.", "Unclaim", "Keep it", "danger").then(function (y) { if (y) go(); });
-        else go();
-      });
-    });
   }
   function viewContribute() {
     var v = $("#view");
     v.innerHTML = shell("Contract network", "Contribute", loading("Loading the contract board"));
     cardsAnim = true;
-    Promise.all([loadContracts(), loadLocal("contracts"), conLoadClaims()]).then(function () { if (currentView === "contribute") drawContribute(); refreshInfo(); });
+    Promise.all([loadContracts(), loadLocal("contracts")]).then(function () { if (currentView === "contribute") drawContribute(); refreshInfo(); });
   }
   /* Live board: while the board is open and visible, ask GitHub again every two minutes (the same rhythm as the cache,
      inside GitHub's limit of 60 requests an hour for visitors) and redraw only when a claim, review or completion changed */
@@ -151,7 +124,6 @@
     var rank = { open: 0, planned: 1, claimed: 2, review: 3, blocked: 4, done: 5 };
     function card(c, n) {
       var st = c.blocked && c.status === "open" ? "blocked" : c.status;
-      if ((st === "planned" || st === "open") && (conClaims[c.id] || []).length) st = "claimed";
       var S = STATUS[st] || ["", st];
       var action = "";
       if (c.live) action = (st !== "done" ? conClaimBtn(c) : "") +

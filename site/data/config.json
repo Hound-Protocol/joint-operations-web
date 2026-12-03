@@ -2,7 +2,7 @@
   "project": "Joint Operations",
   "team": "Hound Protocol",
   "tagline": "Metal Gear Solid V, now with up to 16 players",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "stage": "Mod 0.1 in development",
   "repo": "Hound-Protocol/Joint-Operations",
   "branch": "main",
@@ -77,7 +77,6 @@
     }
   },
   "signin": {
-    "relay": "",
     "areas": [
       {
         "repo": "Hound-Protocol/hp-staff",

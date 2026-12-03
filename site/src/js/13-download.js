@@ -42,7 +42,6 @@
         '<p class="note">You need your own copy of Metal Gear Solid V. Joint Operations never includes game files and has no connection to Konami. Step-by-step help: <a href="#/guides/hp-gde-001">Player Guide</a>.</p>';
       v.querySelector("#vb").innerHTML = body;
       /* Downloading a build is an action: LV1 is asked to sign in or request a guest pass first */
-      $$("[data-dl]").forEach(function (a) { a.addEventListener("click", function (e) { if (!needLv2("Downloading Joint Operations")) e.preventDefault(); }); });
       $$('[data-os]').forEach(function (b) {
         b.addEventListener("click", function () {
           dlOS = b.dataset.os;

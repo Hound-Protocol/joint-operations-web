@@ -28,30 +28,13 @@
       b.addEventListener("click", function () { $$("#" + id + "Sm [data-sm]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); blip(); on(b.getAttribute("data-sm")); });
     });
   }
-  function cabLvl() { return siIn() || sgIn() ? siLevel() : 1; }
   function cabSlug(p) { return p.replace(/\.md$/i, "").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase(); }
-  function cabXDocs(onChange) {
-    var areas = (cfg.signin && cfg.signin.areas) || [], out = [], lvl = cabLvl(), who = typeof siIn === "function" && siIn() ? SI.user.id : (sgIn() ? "guest" : 0);
-    areas.forEach(function (a, i) {
-      var need = +String(a.card).slice(2), st = cabX[i];
-      if (st && st.who !== who) st = cabX[i] = null;
-      var base = { group: a.title, restricted: { area: i, repo: a.repo, card: a.card, need: need } };
-      function lock(why) { return [Object.assign({ id: "r" + i + "-restricted", title: a.title + " files", locked: why }, base)]; }
-      if (typeof siOn === "function" && !siOn()) { out = out.concat(lock("gh")); return; }
-      if (lvl < need) { out = out.concat(lock("level")); return; }
-      if (!st) {
-        st = cabX[i] = { who: who, state: "loading", docs: [] };
-        siArea(a).then(function (paths) {
-          st.state = "open";
-          st.docs = paths.map(function (pth) { return Object.assign({ id: "r" + i + "-" + cabSlug(pth), title: siTitle(pth), path: pth }, base); });
-          if (onChange) onChange();
-        }, function () { st.state = "github"; if (onChange) onChange(); });
-      }
-      if (st.state === "open") out = out.concat(st.docs.length ? st.docs : lock("empty"));
-      else if (st.state === "github") out = out.concat(lock("github"));
-      else out = out.concat([Object.assign({ id: "r" + i + "-loading", title: "Checking clearance…", locked: "loading" }, base)]);
+  /* Restricted areas (config.signin.areas): one drawer each, opened on GitHub, which lets in the right team (ADR 0021) */
+  function cabXDocs() {
+    var areas = (cfg.signin && cfg.signin.areas) || [];
+    return areas.map(function (a, i) {
+      return { id: "r" + i + "-restricted", title: a.title + " files", locked: "gh", group: a.title, restricted: { area: i, repo: a.repo, card: a.card, need: +String(a.card).slice(2) } };
     });
-    return out;
   }
   var cabMode = "name", cabOpen = {}, cabQ = "", cabJump = false, cabHL = null, cabIdx = null, cabIdxP = null, cabSel = 0, cabRes = [];
   function cabGroup(g) { return CAB_GROUPS[g] || ["DOC", "#c9d0d2", "#4d5a60"]; }
@@ -232,7 +215,7 @@
   }
   /* A document you may not open: a greyed-out draft behind an access-denied screen */
   function cabDenied(body, doc, c) {
-    var x = doc.restricted, why = doc.locked, signed = typeof siIn === "function" && siIn();
+    var x = doc.restricted, why = doc.locked;
     if (why === "loading") { body.innerHTML = cabClr(true, x).replace("Access granted", "Checking clearance") + loading("Checking your clearance with GitHub"); return; }
     if (why === "empty") { body.innerHTML = cabClr(true, x) + '<div class="empty">No documents here yet<small>' + esc(x.repo) + " is empty.</small></div>"; return; }
     /* GitHub is the login (ADR 0021): restricted documents are read on GitHub, which lets in the accounts of the right team */
@@ -254,7 +237,7 @@
       '<div class="ad-draft" aria-hidden="true"><b></b>' + lines + "</div>" +
       '<div class="ad" role="alert"><div class="ad-box"><small>Security</small><strong>Access denied</strong><em>' + esc(msg) + "</em>" +
         "<p>Please contact Administration.</p>" +
-        '<div class="ad-act">' + (signed ? "" : '<a class="btn small primary" href="#/profile">Sign in</a>') +
+        '<div class="ad-act">' +
         '<a class="btn small" href="#/guides/hp-gde-009">How clearance works</a><a class="btn small" href="#/team">Contact Administration</a></div></div></div>' +
       "</div></div>";
     body.classList.add("is-denied"); body.classList.remove("in"); void body.offsetWidth; body.classList.add("in");
@@ -269,8 +252,7 @@
     var x = doc.restricted;
     if (x && doc.locked) return cabDenied(body, doc, c);
     body.innerHTML = loading("Opening " + c[0]);
-    var src = x ? (docCache["x:" + x.repo + ":" + doc.path] ? Promise.resolve(docCache["x:" + x.repo + ":" + doc.path]) :
-      siRead(x.repo, doc.path).then(function (t) { docCache["x:" + x.repo + ":" + doc.path] = t; return t; })) : loadDoc(doc);
+    var src = loadDoc(doc);
     src.then(function (md) {
       if (currentView !== "docs") return;
       var html = markdown(md.replace(/^# .*\n/, "").replace(/^Code: .*\n/, ""), doc.path);

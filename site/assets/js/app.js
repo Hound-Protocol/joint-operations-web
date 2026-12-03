@@ -1325,7 +1325,6 @@
         '<p class="note">You need your own copy of Metal Gear Solid V. Joint Operations never includes game files and has no connection to Konami. Step-by-step help: <a href="#/guides/hp-gde-001">Player Guide</a>.</p>';
       v.querySelector("#vb").innerHTML = body;
       /* Downloading a build is an action: LV1 is asked to sign in or request a guest pass first */
-      $$("[data-dl]").forEach(function (a) { a.addEventListener("click", function (e) { if (!needLv2("Downloading Joint Operations")) e.preventDefault(); }); });
       $$('[data-os]').forEach(function (b) {
         b.addEventListener("click", function () {
           dlOS = b.dataset.os;
@@ -1461,39 +1460,27 @@
       u.best = best; return u;
     }).sort(function (a, b) { return gradeIdx(b.best) - gradeIdx(a.best) || b.n - a.n || a.login.localeCompare(b.login); });
   }
-  /* Claims made on the website: the relay keeps them, GitHub vouches for who made each one (tools/signin-relay) */
-  var conClaims = {}, conClaimOn = false, conFresh = "";
-  function conLoadClaims() {
-    if (!siOn() || typeof fetch !== "function") return Promise.resolve();
-    return fetch(siRelay() + "/claims", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { conClaimOn = !!(j && j.claims); conClaims = (j && j.claims) || {}; }, function () { conClaimOn = false; });
-  }
-  function conMine(c) { return siIn() && (conClaims[c.id] || []).some(function (x) { return String(x.id) === String(SI.user.id); }); }
+  var conFresh = "";
   /* Every card lists its contributors: who completed it, who is working on it, and who claimed it on the website */
   function conPeople(c, done) {
     var rows = [], seen = {};
     function add(login, role, at) { var k = String(login).toLowerCase(); if (seen[k]) return; seen[k] = 1; rows.push({ login: login, role: role, at: at }); }
     (done ? (c.by || []) : []).forEach(function (u) { add(u, "Completed"); });
     (c.working || []).forEach(function (u) { add(u, "Working on it"); });
-    (conClaims[c.id] || []).forEach(function (x) { add(x.login, "Claimed", x.at); });
     if (!done && c.live) (c.by || []).forEach(function (u) { add(u, "Claimed"); });
     if (!rows.length) return "";
     var fresh = conFresh === c.id;
     return '<details class="kc-contrib ' + (done ? "done" : "wip") + '"' + (fresh ? " open" : "") + '><summary><span class="kp-l">' + (done ? "✓ " : '<i class="kp-dot"></i>') + "Contributors <em class=\"kp-n\">" + rows.length + '</em></span><span class="kp-faces">' +
       rows.slice(0, 5).map(function (r) { return '<img src="https://github.com/' + encodeURIComponent(r.login) + '.png?size=40" alt="" loading="lazy" referrerpolicy="no-referrer" data-err="hide">'; }).join("") + "</span></summary><ul>" +
       rows.map(function (r, k) {
-        return '<li class="' + (fresh && SI && SI.user && r.login === SI.user.login ? "new" : "") + '" style="--k:' + k + '"><a href="https://github.com/' + encodeURIComponent(r.login) + '" target="_blank" rel="noopener noreferrer"><img src="https://github.com/' + encodeURIComponent(r.login) + '.png?size=40" alt="" loading="lazy" referrerpolicy="no-referrer" data-err="hide">' + esc(r.login) + "</a><small>" + esc(r.role) + (r.at ? " · " + esc(fmtDate(new Date(r.at).toISOString().slice(0, 10))) : "") + "</small></li>";
+        return '<li class="" style="--k:' + k + '"><a href="https://github.com/' + encodeURIComponent(r.login) + '" target="_blank" rel="noopener noreferrer"><img src="https://github.com/' + encodeURIComponent(r.login) + '.png?size=40" alt="" loading="lazy" referrerpolicy="no-referrer" data-err="hide">' + esc(r.login) + "</a><small>" + esc(r.role) + (r.at ? " · " + esc(fmtDate(new Date(r.at).toISOString().slice(0, 10))) : "") + "</small></li>";
       }).join("") + "</ul>" + (c.agents && c.agents.length ? '<p class="kp-agent">With ' + esc(c.agents.join(", ")) + " (credited as the contributors' tool)</p>" : "") + "</details>";
   }
+  /* GitHub is the login (ADR 0021): a contract is claimed on its GitHub issue with /claim, which the claims workflow
+     turns into an assignment. The button copies /claim and opens the issue; the board shows the claim on its next check. */
   function conClaimBtn(c) {
-    /* GitHub is the login (ADR 0021): a contract is claimed on its GitHub issue with /claim, which the claims workflow
-       turns into an assignment. The button copies /claim and opens the issue; the board shows the claim on its next check. */
-    if (!siOn()) {
-      if (!c.live) return '<span class="kc-soon">Claims open once it is published on GitHub</span>';
-      return c.status === "done" ? "" : '<a class="btn small primary" data-gh-claim="' + esc(c.id) + '" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">Claim on GitHub</a>';
-    }
-    if (!conClaimOn) return "";
-    if (!siIn()) return '<button type="button" class="btn small primary" data-claim-in="' + esc(c.id) + '">Sign in to claim</button>';
-    return conMine(c) ? '<button type="button" class="btn small" data-unclaim="' + esc(c.id) + '">Unclaim</button>' : '<button type="button" class="btn small primary" data-claim="' + esc(c.id) + '">Claim</button>';
+    if (!c.live) return '<span class="kc-soon">Claims open once it is published on GitHub</span>';
+    return c.status === "done" ? "" : '<a class="btn small primary" data-gh-claim="' + esc(c.id) + '" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">Claim on GitHub</a>';
   }
   function conClaimWire() {
     $$("[data-gh-claim]").forEach(function (a) {
@@ -1503,27 +1490,12 @@
         else status(said);
       });
     });
-    $$("[data-claim-in]").forEach(function (b) { b.addEventListener("click", function () { siStart().then(function () { if (currentView === "contribute") drawContribute(); }); }); });
-    $$("[data-claim], [data-unclaim]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var id = b.getAttribute("data-claim") || b.getAttribute("data-unclaim"), un = b.hasAttribute("data-unclaim");
-        var go = function () {
-          b.disabled = true; b.textContent = un ? "Leaving…" : "Verifying with GitHub…";
-          fetch(siRelay() + (un ? "/unclaim" : "/claim") + "?c=" + encodeURIComponent(id), { method: "POST", headers: { Authorization: "Bearer " + SI.token }, cache: "no-store" })
-            .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "HTTP " + r.status); return j; }); })
-            .then(function (j) { conClaims[id] = j.claims; conFresh = un ? "" : id; status(un ? "Claim left" : "Claimed " + id); blip("go"); drawContribute(); conFresh = ""; },
-              function (e) { b.disabled = false; b.textContent = un ? "Unclaim" : "Claim"; status(e.message); hpModal({ kicker: "Contract " + id, title: "Not claimed", tone: "danger", html: "<p>" + esc(e.message) + "</p>", actions: [{ label: "OK", primary: true }] }); });
-        };
-        if (un) hpConfirm("Leave contract " + id + "?", "Your name comes off its contributors. Post a short handoff note on the issue if you started work.", "Unclaim", "Keep it", "danger").then(function (y) { if (y) go(); });
-        else go();
-      });
-    });
   }
   function viewContribute() {
     var v = $("#view");
     v.innerHTML = shell("Contract network", "Contribute", loading("Loading the contract board"));
     cardsAnim = true;
-    Promise.all([loadContracts(), loadLocal("contracts"), conLoadClaims()]).then(function () { if (currentView === "contribute") drawContribute(); refreshInfo(); });
+    Promise.all([loadContracts(), loadLocal("contracts")]).then(function () { if (currentView === "contribute") drawContribute(); refreshInfo(); });
   }
   /* Live board: while the board is open and visible, ask GitHub again every two minutes (the same rhythm as the cache,
      inside GitHub's limit of 60 requests an hour for visitors) and redraw only when a claim, review or completion changed */
@@ -1551,7 +1523,6 @@
     var rank = { open: 0, planned: 1, claimed: 2, review: 3, blocked: 4, done: 5 };
     function card(c, n) {
       var st = c.blocked && c.status === "open" ? "blocked" : c.status;
-      if ((st === "planned" || st === "open") && (conClaims[c.id] || []).length) st = "claimed";
       var S = STATUS[st] || ["", st];
       var action = "";
       if (c.live) action = (st !== "done" ? conClaimBtn(c) : "") +
@@ -1786,30 +1757,13 @@
       b.addEventListener("click", function () { $$("#" + id + "Sm [data-sm]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); blip(); on(b.getAttribute("data-sm")); });
     });
   }
-  function cabLvl() { return siIn() || sgIn() ? siLevel() : 1; }
   function cabSlug(p) { return p.replace(/\.md$/i, "").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase(); }
-  function cabXDocs(onChange) {
-    var areas = (cfg.signin && cfg.signin.areas) || [], out = [], lvl = cabLvl(), who = typeof siIn === "function" && siIn() ? SI.user.id : (sgIn() ? "guest" : 0);
-    areas.forEach(function (a, i) {
-      var need = +String(a.card).slice(2), st = cabX[i];
-      if (st && st.who !== who) st = cabX[i] = null;
-      var base = { group: a.title, restricted: { area: i, repo: a.repo, card: a.card, need: need } };
-      function lock(why) { return [Object.assign({ id: "r" + i + "-restricted", title: a.title + " files", locked: why }, base)]; }
-      if (typeof siOn === "function" && !siOn()) { out = out.concat(lock("gh")); return; }
-      if (lvl < need) { out = out.concat(lock("level")); return; }
-      if (!st) {
-        st = cabX[i] = { who: who, state: "loading", docs: [] };
-        siArea(a).then(function (paths) {
-          st.state = "open";
-          st.docs = paths.map(function (pth) { return Object.assign({ id: "r" + i + "-" + cabSlug(pth), title: siTitle(pth), path: pth }, base); });
-          if (onChange) onChange();
-        }, function () { st.state = "github"; if (onChange) onChange(); });
-      }
-      if (st.state === "open") out = out.concat(st.docs.length ? st.docs : lock("empty"));
-      else if (st.state === "github") out = out.concat(lock("github"));
-      else out = out.concat([Object.assign({ id: "r" + i + "-loading", title: "Checking clearance…", locked: "loading" }, base)]);
+  /* Restricted areas (config.signin.areas): one drawer each, opened on GitHub, which lets in the right team (ADR 0021) */
+  function cabXDocs() {
+    var areas = (cfg.signin && cfg.signin.areas) || [];
+    return areas.map(function (a, i) {
+      return { id: "r" + i + "-restricted", title: a.title + " files", locked: "gh", group: a.title, restricted: { area: i, repo: a.repo, card: a.card, need: +String(a.card).slice(2) } };
     });
-    return out;
   }
   var cabMode = "name", cabOpen = {}, cabQ = "", cabJump = false, cabHL = null, cabIdx = null, cabIdxP = null, cabSel = 0, cabRes = [];
   function cabGroup(g) { return CAB_GROUPS[g] || ["DOC", "#c9d0d2", "#4d5a60"]; }
@@ -1990,7 +1944,7 @@
   }
   /* A document you may not open: a greyed-out draft behind an access-denied screen */
   function cabDenied(body, doc, c) {
-    var x = doc.restricted, why = doc.locked, signed = typeof siIn === "function" && siIn();
+    var x = doc.restricted, why = doc.locked;
     if (why === "loading") { body.innerHTML = cabClr(true, x).replace("Access granted", "Checking clearance") + loading("Checking your clearance with GitHub"); return; }
     if (why === "empty") { body.innerHTML = cabClr(true, x) + '<div class="empty">No documents here yet<small>' + esc(x.repo) + " is empty.</small></div>"; return; }
     /* GitHub is the login (ADR 0021): restricted documents are read on GitHub, which lets in the accounts of the right team */
@@ -2012,7 +1966,7 @@
       '<div class="ad-draft" aria-hidden="true"><b></b>' + lines + "</div>" +
       '<div class="ad" role="alert"><div class="ad-box"><small>Security</small><strong>Access denied</strong><em>' + esc(msg) + "</em>" +
         "<p>Please contact Administration.</p>" +
-        '<div class="ad-act">' + (signed ? "" : '<a class="btn small primary" href="#/profile">Sign in</a>') +
+        '<div class="ad-act">' +
         '<a class="btn small" href="#/guides/hp-gde-009">How clearance works</a><a class="btn small" href="#/team">Contact Administration</a></div></div></div>' +
       "</div></div>";
     body.classList.add("is-denied"); body.classList.remove("in"); void body.offsetWidth; body.classList.add("in");
@@ -2027,8 +1981,7 @@
     var x = doc.restricted;
     if (x && doc.locked) return cabDenied(body, doc, c);
     body.innerHTML = loading("Opening " + c[0]);
-    var src = x ? (docCache["x:" + x.repo + ":" + doc.path] ? Promise.resolve(docCache["x:" + x.repo + ":" + doc.path]) :
-      siRead(x.repo, doc.path).then(function (t) { docCache["x:" + x.repo + ":" + doc.path] = t; return t; })) : loadDoc(doc);
+    var src = loadDoc(doc);
     src.then(function (md) {
       if (currentView !== "docs") return;
       var html = markdown(md.replace(/^# .*\n/, "").replace(/^Code: .*\n/, ""), doc.path);
@@ -2176,12 +2129,10 @@
         '<section class="ogroup"><div class="label">Data</div>' +
           '<div class="orow"><span>GitHub data<small>Releases and contracts are cached for ' + (cfg.cacheMinutes || 10) + ' minutes</small></span><button class="btn small" id="oclr">Refresh now</button></div>' +
           '<div class="orow"><span>Site build<small>' + esc(buildLabel()) + " · " + esc(cfg.stage) + (data.build && data.build.date ? " · " + esc(fmtDate(data.build.date)) : "") + "</small></span><a class=\"btn small\" href=\"#/docs/devlog\">Dev log</a></div>" +
-          (siOn() ? '<div class="orow"><span>Sign-in relay<small id="oRelay">Checking…</small></span><a class="btn small" href="#/docs/signin">Setup</a></div>' : "") +
           '<div class="orow"><span>Privacy<small>No cookies, analytics or trackers. Settings stay in this browser</small></span><a class="btn small" href="#/docs/privacy">Read</a></div>' +
           '<div class="orow"><span>Restore defaults<small>Resets every setting on this page</small></span><button class="btn small" id="orst">Reset</button></div>' +
         "</section>" +
       "</div>");
-    if (siOn()) relayHealth().then(function (h) { var el = $("#oRelay"); if (el) el.textContent = relayLine(h); });
     function changed(msg) { store.set(OPT_KEY, opts); applyOpts(); status(msg); var p = presetNow(); $$("[data-preset]").forEach(function (b) { b.classList.toggle("on", b.dataset.preset === p); }); }
     $$("[data-opt]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -2914,243 +2865,19 @@
     $("#kcIn").addEventListener("input", cmds); cmds();
   }
 
-  /* ---------------- Sign-in with GitHub and the profile (ADR 0017, docs/signin.md) ----------------
-     The relay (tools/signin-relay/worker.js) swaps GitHub's one-time sign-in code for a short-lived user token and posts it
-     back to this window. The token stays in this tab only (sessionStorage) and can read nothing but the restricted document
-     repositories the person's GitHub teams already allow. The keycard comes from the person's signed staff card, matched by
-     GitHub account number; anyone else signed in holds a member card (LV2). While config.signin.relay is empty, sign-in is off. */
-  var SI_KEY = "hp.signin", SI_DEV = "hp.signin.device";
-  var SI = null;
-  try { SI = JSON.parse(sessionStorage.getItem(SI_KEY) || "null"); } catch (e) { SI = null; }
-  /* "Keep me signed in on this device": the same sign-in kept in local storage, so every tab on this browser shares it
-     until it runs out (at most 24 hours). Opt-in, off by default; the security policy keeps foreign scripts away from it. */
-  if (!SI) { try { SI = JSON.parse(localStorage.getItem(SI_DEV) || "null"); if (SI && !(SI.exp > Date.now())) { localStorage.removeItem(SI_DEV); SI = null; } } catch (e) { SI = null; } }
-  function siCfg() { return cfg.signin || {}; }
-  function siOn() { return !!siCfg().relay; }
-  function siSave() {
-    try { if (SI && !SI.device) sessionStorage.setItem(SI_KEY, JSON.stringify(SI)); else sessionStorage.removeItem(SI_KEY); } catch (e) { /* private mode: the session lives in this page only */ }
-    try { if (SI && SI.device) localStorage.setItem(SI_DEV, JSON.stringify(SI)); else localStorage.removeItem(SI_DEV); } catch (e) { /* storage blocked: this page only */ }
-  }
-  /* Another tab signed out (or in) on this device: follow it */
-  window.addEventListener("storage", function (e) {
-    if (e.key !== SI_DEV) return;
-    if (!e.newValue && SI && SI.device) { SI = null; siBadge(); if (currentView) route(); }
-    else if (e.newValue && !siIn()) { try { SI = JSON.parse(e.newValue); } catch (x) { SI = null; } siBadge(); if (currentView) route(); }
-  });
-  function siIn() { return !!(SI && SI.token && SI.user && SI.exp && SI.exp > Date.now()); }
-  /* LV7 holders (the owner, and any organization owner GitHub confirms) manage guest passes; the relay checks again */
-  function siOwner() { if (!siIn()) return false; if (String(SI.user.id) === String(siCfg().owner || "")) return true; var c = siCard(); return !!(c && c.card === "LV7"); }
-  /* Reads one restricted file, with the person's own sign-in or, for a guest, through the relay */
-  function siRead(repo, path) {
-    if (siIn()) return siApi("/repos/" + repo + "/contents/" + path.split("/").map(encodeURIComponent).join("/"), true);
-    if (sgIn() && sgRepos().indexOf(repo) > -1) return sgFile(repo, path);
-    var e = new Error("No access"); e.status = 403; return Promise.reject(e);
-  }
-  function siApi(path, raw) {
-    var h = { Authorization: "Bearer " + SI.token, Accept: raw ? "application/vnd.github.raw+json" : "application/vnd.github+json" };
-    if (typeof fetch !== "function") return Promise.reject(new Error("This browser cannot sign in"));
-    return fetch("https://api.github.com" + path, { headers: h, cache: "no-store" }).then(function (r) {
-      if (r.status === 401) { SI = null; siSave(); siBadge(); }
-      if (!r.ok) { var e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
-      return raw ? r.text() : r.json();
-    });
-  }
-  function signIn(device) {
-    if (!siOn()) return Promise.reject(new Error("Sign-in is not switched on yet."));
-    var relay = siCfg().relay.replace(/\/$/, ""), origin;
-    try { origin = new URL(relay).origin; } catch (e) { return Promise.reject(new Error("The sign-in relay address is not valid.")); }
-    /* GitHub cannot be shown inside another page, so it opens in the smallest window its sign-in fits in, centered over this one.
-       Browsers do not allow a window to be hidden or minimized; once authorized, GitHub answers at once and the window closes by itself. */
-    var W = 400, H = 540, L = Math.round((window.screenX || window.screenLeft || 0) + ((window.outerWidth || screen.width) - W) / 2), T = Math.round((window.screenY || window.screenTop || 0) + ((window.outerHeight || screen.height) - H) / 2);
-    var w = window.open(relay + "/login", "hpsignin", "width=" + W + ",height=" + H + ",left=" + L + ",top=" + T + ",menubar=no,toolbar=no,location=no,status=no,scrollbars=yes");
-    if (!w) return Promise.reject(new Error("Allow pop-ups for this site to sign in."));
-    return new Promise(function (ok, fail) {
-      var done = false, t;
-      function on(e) {
-        if (e.origin !== origin || !e.data || !e.data.houndSignin) return;
-        done = true; clearInterval(t); window.removeEventListener("message", on);
-        var m = e.data.houndSignin;
-        if (m.error || !m.token) { var er = new Error(m.error || "Sign-in failed."); er.code = m.code; fail(er); return; }
-        /* A sign-in lasts at most 24 hours at every level (less if GitHub's token expires sooner); then sign in again */
-        var cap = Date.now() + 24 * 3600 * 1000;
-        SI = { token: m.token, exp: m.expires_in ? Math.min(cap, Date.now() + m.expires_in * 1000) : cap, device: !!device };
-        siApi("/user").then(function (u) {
-          SI.user = { id: u.id, login: u.login, name: u.name || "", avatar: u.avatar_url };
-          siSave(); lsv("hp.verified", "1"); siBadge(); siOrg(); siFresh = Date.now(); ok(SI.user);
-        }, function () { SI = null; siSave(); fail(new Error("Could not read your GitHub account.")); });
-      }
-      window.addEventListener("message", on);
-      t = setInterval(function () { if (w.closed && !done) { clearInterval(t); window.removeEventListener("message", on); fail(new Error("The sign-in window was closed.")); } }, 500);
-    });
-  }
-  var siFresh = 0;
-  /* Firewalls and privacy tools (Portmaster, uBlock Origin, Pi-hole, NextDNS) can block the relay. When a request cannot
-     reach it, say so plainly and name the address to allow, instead of a bare network error. */
-  function relayHost() { try { return new URL(siRelay()).host; } catch (e) { return "the sign-in relay"; } }
-  function netHelp() { return "This browser could not reach Hound ID's relay (" + relayHost() + "). A firewall or privacy tool such as Portmaster, uBlock Origin or Pi-hole may be blocking it: allow that address, then try again. Help: Using the Website, section 7."; }
-  function relayReach() { return typeof fetch !== "function" ? Promise.resolve(true) : fetch(siRelay() + "/health", { cache: "no-store" }).then(function () { return true; }, function () { return false; }); }
-  /* The sign-in window: explains the three steps, opens GitHub, waits, and reports back in the site's own design */
-  function siStart(o) {
-    o = o || {};
-    var m = hpModal({ kicker: "Hound ID · Sign in", title: "Sign in with GitHub",
-      html: '<ol class="hm-steps"><li><b>GitHub opens</b> in a small window in the middle of your screen.</li><li><b>Authorize Hound ID Sign-in</b> the first time. It can only read what your GitHub teams already allow.</li><li><b>Your keycard</b> appears here, at your clearance.</li></ol>' +
-        '<label class="hm-check"><input type="checkbox" id="siDev"><span><b>Keep me signed in on this device (24 h)</b><small>Every tab on this browser stays signed in until the 24 hours run out. Leave it off on shared or work computers.</small></span></label>' +
-        '<p class="hm-note">We never see your password, and nothing about you is stored on a server.</p>',
-      actions: [{ label: "Cancel", value: null }, { label: "Continue with GitHub", primary: true, run: go }] });
-    var dev = false;
-    function go() {
-      if ($("#siDev")) dev = $("#siDev").checked; /* kept for Try again, when the box is no longer shown */
-      m.body('<div class="hm-wait"><span class="spin"></span><b>Waiting for GitHub…</b><small>Finish signing in in the GitHub window. If nothing opened, allow pop-ups for this site.</small></div>');
-      m.actions([{ label: "Cancel", value: null }]);
-      signIn(dev).then(function () {
-        status("Signed in"); blip("go");
-        m.body('<div class="hm-ok"><b>Access granted</b><small>Opening your keycard…</small></div>'); m.actions([]);
-        setTimeout(function () { m.close(true); if (o.stay || currentView === "profile") route(); else location.hash = "#/profile"; }, opts.motion ? 700 : 0);
-      }, function (e) {
-        if (e.code === "banned") {
-          m.el.querySelector(".hm-win").classList.add("hm-danger");
-          m.body('<div class="hm-lv0"><span>LV0</span><b>Access revoked</b><small>This GitHub account is banned from Hound Protocol. It cannot sign in, take contracts or join sessions, on any linked account.</small><small>Appeals: <a href="#/guides/hp-sop-011">HP-SOP-011</a>.</small></div>');
-          m.actions([{ label: "Close", value: null }]);
-          return;
-        }
-        /* A blocked relay often shows up only as a closed or broken GitHub window: check it before blaming the window */
-        relayReach().then(function (up) {
-          m.body('<div class="hm-err"><b>Not signed in</b><small>' + esc(up ? e.message : netHelp()) + "</small></div>");
-          m.actions([{ label: "Close", value: null }, { label: "Try again", primary: true, run: go }]);
-        });
-      });
-    }
-    return m.result;
-  }
-  function signOut() { SI = null; siSave(); siBadge(); }
-  /* Organization owners hold LV7, as GitHub itself reports it (ADR 0011: keycards come from the organization). This needs
-     the sign-in app's read-only "Members" permission; without it the check fails quietly and nothing changes. */
-  function siOrg() {
-    if (!siIn() || (SI.org && SI.org.at > Date.now() - 10 * 60 * 1000)) return;
-    var org = siCfg().org || "Hound-Protocol";
-    SI.org = { at: Date.now(), role: "" };
-    siApi("/user/memberships/orgs/" + encodeURIComponent(org)).then(function (m) {
-      SI.org = { at: Date.now(), role: m && m.state === "active" ? m.role : "", done: true }; siSave(); siBadge();
-      if (SI.org.role === "admin" && (currentView === "profile" || currentView === "docs")) route();
-    }, function () { /* no Members permission yet, or not a member */ if (SI && SI.org) { SI.org.done = true; siSave(); siBadge(); } });
-  }
-  /* The person's card: their active staff card, or a member card (LV2) */
-  function siCard() {
-    if (!siIn()) return sgIn() ? sgCard() : null;
-    var staff = (data.staff && data.staff.staff) || [];
-    var s = staff.filter(function (x) { return x.github_id === SI.user.id && x.status === "active"; })[0];
-    /* A staff card counts only once its signature checks out against the published records key, so an edited
-       staff.json can never raise anyone's clearance. Until then (or if it fails) the holder is a member. */
-    if (!s && SI.org && SI.org.role === "admin")
-      return { id: "OWNER", login: SI.user.login, name: SI.user.name, github_id: SI.user.id, avatar: SI.user.avatar, card: "LV7", department: "Administration", since: "", status: "active", owner: true };
-    if (s) {
-      var v = siV[s.id];
-      if (!v) siVerify(s);
-      else if (v === "ok" || v === "unsupported") return Object.assign({}, s, { avatar: SI.user.avatar, name: s.name || SI.user.name, unchecked: v === "unsupported" });
-    }
-    return { id: "MEMBER", login: SI.user.login, name: SI.user.name, github_id: SI.user.id, avatar: SI.user.avatar, card: "LV2", department: "Member", since: "", status: "active", member: true };
-  }
+  /* ---------------- Hound ID core (ADR 0021: GitHub is the login) ----------------
+     The website has no sign-in. These helpers are shared by the Hound ID lookup (19i-hid.js), the Verify page and the
+     Library: the access rules per card (config.signin.access, ADR 0011), staff card signature checks, certificates and
+     the clearance level overview. Restricted documents and contract claims are handled by GitHub itself. */
   var siV = {};
+  function siCfg() { return cfg.signin || {}; }
   function siVerify(card) {
     siV[card.id] = "wait";
     loadLocal("records-key").then(function (k) { return verifyRecord(card, (k && k.keys) || []); }).then(function (r) {
       siV[card.id] = r; siBadge();
-      if (r === "ok" || r === "unsupported") { if (currentView === "profile" || currentView === "docs") route(); }
+      if (r === "ok" || r === "unsupported") { if (currentView === "profile") route(); }
     });
   }
-  function siLevel() { var c = siCard(); return c ? +String(c.card).slice(2) : 1; }
-  /* The clearance is settled once GitHub has answered the owner check and any staff card has been checked; before that
-     the card shows LV2 for a moment, which must not be announced as a clearance */
-  function siSettled() {
-    if (!siIn()) return sgIn();
-    if (!SI.org || !(SI.org.done || SI.org.role)) return false;
-    if (SI.org.role === "admin") return true;
-    if (!data.staff) return false;
-    var s = (data.staff.staff || []).filter(function (x) { return x.github_id === SI.user.id && x.status === "active"; })[0];
-    return !s || (siV[s.id] && siV[s.id] !== "wait");
-  }
-  /* The badge in the top bar: "Sign in", or the person's level and name */
-  function siBadge() {
-    if (!siOn()) { hidBadge(); return; }
-    if (!tbMount()) return;
-    var b = $("#siBadge"), c = siCard();
-    if (c && siSettled()) msgLevel();
-    /* A small access credential: level colour edge, picture, name over "Access Credential · level", the level number */
-    var lv = c ? KC_LV[c.card] || KC_LV.LV2 : null, ph = c && !c.guest ? kcPhoto(c) : "";
-    b.style.setProperty("--hk", lv ? lv[1] : "var(--jo)");
-    b.innerHTML = c
-      ? '<span class="sb-pic">' + (ph ? '<img src="' + esc(ph) + '" alt="" referrerpolicy="no-referrer" data-err="remove">' : "") + "</span>" +
-        '<span class="sb-txt"><b>' + esc(c.name || c.login) + "</b><small>" + esc(c.guest ? sgLvName(+String(c.card).slice(2)) + " · " + c.id : "Access Credential · " + lv[0]) + "</small></span>" +
-        '<span class="sb-lv"><small>LV</small>' + esc(String(c.card).slice(2)) + "</span>"
-      : '<span class="sb-pic id">ID</span><span class="sb-txt"><b>Visitor</b><small>Temporary pass · Restricted</small></span><span class="sb-lv"><small>LV</small>1</span>';
-    if (!c) b.style.setProperty("--hk", KC_LV.LV1[1]);
-    $("#tbId").style.setProperty("--hk", c ? (KC_LV[c.card] || KC_LV.LV2)[1] : KC_LV.LV1[1]);
-    b.classList.toggle("guest", !!(c && c.guest));
-    b.classList.toggle("in", !!c);
-    b.setAttribute("aria-label", c ? "Access credential " + c.card + ", " + (c.guest ? "guest pass" : c.name || c.login) : "Access credential LV1, visitor");
-  }
-
-  /* ---- Restricted document areas: one private repository per clearance ---- */
-  var siTrees = {};
-  function siArea(a) {
-    if (!siIn()) {
-      if (!sgIn() || sgRepos().indexOf(a.repo) < 0) { var e = new Error("No access"); e.status = 403; return Promise.reject(e); }
-      var gk = "guest:" + SG.id + ":" + a.repo;
-      return siTrees[gk] || (siTrees[gk] = sgTree(a.repo).then(null, function (er) { delete siTrees[gk]; throw er; }));
-    }
-    if (siTrees[a.repo]) return siTrees[a.repo];
-    return (siTrees[a.repo] = siApi("/repos/" + a.repo).then(function (r) {
-      return siApi("/repos/" + a.repo + "/git/trees/" + encodeURIComponent(r.default_branch) + "?recursive=1");
-    }).then(function (t) {
-      return (t.tree || []).filter(function (n) { return n.type === "blob" && /\.md$/i.test(n.path) && !/(^|\/)README\.md$/i.test(n.path); }).map(function (n) { return n.path; });
-    }, function (e) { delete siTrees[a.repo]; throw e; }));
-  }
-  function siTitle(path) { return path.replace(/\.md$/i, "").split("/").pop().replace(/[-_]+/g, " ").replace(/^\w/, function (c) { return c.toUpperCase(); }); }
-
-  function viewProfile(who) {
-    var v = $("#view");
-    /* GitHub is the login (ADR 0021): with no relay configured, the profile is a Hound ID lookup by GitHub username */
-    if (!siOn()) {
-      v.innerHTML = shell("Hound ID", "Profile", loading("Opening Hound ID"));
-      Promise.all([loadLocal("staff"), loadLocal("records-key"), loadLocal("certificates")]).then(function () { if (currentView === "profile") hidView(who ? decodeURIComponent(who) : ""); });
-      return;
-    }
-    v.innerHTML = shell("Hound ID", "Profile", loading("Opening your profile"));
-    Promise.all([loadLocal("staff"), loadLocal("records"), loadLocal("records-key"), loadLocal("contracts"), loadLocal("certificates")]).then(function (res) {
-      if (currentView !== "profile") return;
-      var keys = (res[2] && res[2].keys) || [];
-      if (!siIn() && !sgIn()) return drawSignedOut();
-      var c = siCard(), lvl = siLevel(), areas = siCfg().areas || [];
-      $("#vb").innerHTML =
-        '<div class="kc-profile">' + keycard(c, { big: true }) +
-        '<div class="kc-side">' + (c.guest ? sgFacts(c) + "</div></div>" :
-        '<dl class="kc-facts"><div><dt>GitHub</dt><dd><a href="https://github.com/' + encodeURIComponent(c.login) + '" target="_blank" rel="noopener noreferrer">' + esc(c.login) + "</a> · account #" + esc(c.github_id) + "</dd></div>" +
-          "<div><dt>Card</dt><dd>" + (c.owner ? "Owner card: GitHub confirms you own the Hound-Protocol organization." : c.member ? 'Member card. Staff cards are issued by Administration (<a href="#/guides/hp-gde-009">how</a>).' : '<a href="#/verify/' + esc(c.id) + '">Signed staff card ' + esc(c.id) + "</a>") + "</dd></div>" +
-          "<div><dt>Session</dt><dd>Signed in until " + esc(new Date(SI.exp).toTimeString().slice(0, 5)) + (SI.device ? " on this device, in every tab" : " in this tab") + " (at most 24 hours)</dd></div>" +
-          '</dl><button type="button" class="si-out" id="siOut"><i aria-hidden="true"></i><span>Sign out<small>Sign out of clearance</small></span></button></div></div>') +
-        siCerts(c) +
-        (siOwner() ? sgPanel() : "") +
-        siAccess(lvl, areas) +
-        "";
-      $("#siOut").addEventListener("click", function () {
-        (c.guest ? hpConfirm("End your guest pass?", "It stops working at once, on this device too. This cannot be undone.", "End guest pass", "Keep it", "danger")
-          : hpConfirm("Are you sure you want to log out?", SI && SI.device ? "Your Hound ID session ends on this device, in every tab. You can sign in again at any time." : "Your Hound ID session in this tab ends. You can sign in again at any time.", "Log out", "Stay signed in", "danger")).then(function (yes) {
-          if (!yes) return;
-          if (c.guest) { sgEnd(); return; }
-          signOut(); status("Signed out");
-          viewProfile();
-        });
-      });
-      if (siOwner()) sgPanelWire();
-      if (c.guest) { sgFactsWire(); sgCheck().then(null, function () { /* handled in sgApi */ }); }
-      /* Right after signing in (the owner check may redraw the card once, so allow a few seconds) */
-      if (siFresh && Date.now() - siFresh < 5000) kcReveal($(".kc-profile .hk")); else siFresh = 0;
-      if (keys.length && !c.member && !c.guest && !c.owner) markVerified([c], keys);
-      else $$('.kc-profile [data-rid] .vs').forEach(function (el) { el.innerHTML = c.owner ? '<span class="status done">Confirmed by GitHub</span>' : c.guest ? '<span class="status planned">Guest · until ' + esc(new Date(c.exp).toTimeString().slice(0, 5)) + "</span>" : '<span class="status claimed">Signed in</span>'; });
-    });
-  }
-  /* Access granted and access restricted: every level's rights from ADR 0011 (config.signin.access), split at the
-     holder's clearance. Restricted document areas show their files inside the level that opens them. */
   function siAccess(lvl, areas) {
     var levels = siCfg().access || [], got = [], not = [];
     levels.forEach(function (L) { (+String(L.card).slice(2) <= lvl ? got : not).push(L); });
@@ -3177,7 +2904,6 @@
       "</div>" +
       '<p class="sub ax-note">GitHub decides what you can read in the restricted areas, through your teams; your card shows what your clearance should open. Restricted documents open from the <a href="#/docs/library">Library</a>. Items marked with a date or <em>Planned</em> arrive with the session browser and the API server (<a href="#/docs/adr-0011">ADR 0011</a>).</p>';
   }
-  /* The holder's certificates of service, if any */
   function siCerts(c) {
     var mine = ((data.certificates && data.certificates.certificates) || []).filter(function (x) { return !c.guest && x.github_id === c.github_id; });
     if (!mine.length) return "";
@@ -3185,21 +2911,6 @@
       return '<a class="cert-card' + (x.status === "revoked" ? " revoked" : "") + '" style="--i:' + n + "; --hk:" + (KC_LV[x.clearance] || KC_LV.LV3)[1] + '" href="#/verify/' + esc(x.id) + '"><small>' + esc(x.id) + " · " + esc(fmtDate(x.issued)) + "</small><b>Certificate of Service</b><span>" + plural(x.records.length, "contract") + " · grade " + esc(x.grade || "–") + "</span></a>";
     }).join("") + "</div></section>";
   }
-  function sgLeft(exp) { var m = Math.max(0, Math.round((exp - Date.now()) / 60000)); return m >= 60 ? Math.floor(m / 60) + " h " + (m % 60) + " min" : m + " min"; }
-  function siOpen(a, path) {
-    var d = $("#siDoc"); if (!d) return;
-    d.hidden = false; d.className = "dossier si-reader k-project"; d.innerHTML = loading("Opening " + path);
-    siRead(a.repo, path).then(function (md) {
-      d.style.setProperty("--g", (KC_LV[a.card] || KC_LV.LV3)[1]); d.style.setProperty("--gd", "#4d5a60");
-      d.innerHTML = '<div class="ds-tab"><b>' + esc(a.card) + "</b>" + esc(a.title) + '</div><div class="ds-folder"><div class="ds-page">' +
-        '<header class="ds-head"><span><img src="assets/brand/hound-protocol-mark-light.svg" alt="" width="20" height="20">Hound Protocol</span><span class="ds-class">Restricted · ' + esc(a.card) + "</span></header>" +
-        '<h1 class="ds-title">' + esc(siTitle(path)) + '</h1><div class="ds-meta"><span>' + esc(a.repo) + " · " + esc(path) + '</span><a href="https://github.com/' + esc(a.repo) + "/blob/HEAD/" + esc(path) + '" target="_blank" rel="noopener noreferrer">GitHub</a></div>' +
-        '<div class="sh-body ds-body">' + markdown(md.replace(/^# .*\n/, ""), path) + '</div><footer class="ds-foot"><span>Restricted to ' + esc(a.card) + " and up. Do not copy it to public places.</span></footer></div></div>";
-      d.classList.remove("in"); void d.offsetWidth; d.classList.add("in");
-      if (d.scrollIntoView) d.scrollIntoView({ behavior: opts.motion ? "smooth" : "auto", block: "start" });
-    }, function () { d.innerHTML = '<div class="empty">Could not open this document</div>'; });
-  }
-  /* For visitors: every card lined up, with one line on how clearance works */
   var SI_LV_INFO = {
     LV0: "Banned: cannot claim contracts or join sessions, on any linked account.", LV1: "Everyone: read every section and look up any Hound ID.", LV2: "Every GitHub account: your Hound ID, claiming contracts on GitHub.", LV3: "Contractors: Staff documents on GitHub.",
     LV4: "Quality: reviews and testing.", LV5: "Development: Leads documents, site and contract data.", LV6: "Administration: moderation, Administration documents.", LV7: "The owner: everything."
@@ -3215,161 +2926,19 @@
       }).join("") + "</div>" +
       '<p class="sub">Full details: <a href="#/guides/hp-gde-009">Grades, Records and Hound IDs</a> · <a href="#/docs/adr-0011">ADR 0011</a></p></section>';
   }
-  function drawSignedOut() {
-    var on = siOn();
-    $("#vb").innerHTML =
-      '<div class="kc-profile">' + keycard(KC_SPECIMEN, { big: true, specimen: true }) +
-      '<div class="si-intro"><h3>Sign in with your Hound ID</h3>' +
-        "<p>Sign in with GitHub to see your keycard and the documents your clearance opens. Staff get their signed staff card; everyone else gets a member card.</p>" +
-        (on ? '<p class="si-lv1"><b>LV1</b> You are on a temporary visitor pass with restricted clearance.</p><div class="toolbar"><button class="btn primary" id="siGo">Sign in with GitHub</button><button class="btn" id="siAsk">Request a guest pass</button></div><p class="sub" id="siMsg">A small GitHub window opens. We never see your password, and nothing is stored on a server. A sign-in lasts at most 24 hours.</p>'
-            : '<p class="note">Sign-in is not switched on yet.</p>') +
-        '<p class="sub">How it works and what is kept: <a href="#/docs/signin">sign-in</a> · <a href="#/docs/privacy">privacy</a></p></div></div>' + siLevelsIntro();
-    var go = $("#siGo");
-    if (go) go.addEventListener("click", function () {
-      if (go.disabled) return; go.disabled = true; setTimeout(function () { go.disabled = false; }, 4000);
-      siStart();
-    });
-    var ask = $("#siAsk");
-    if (ask) ask.addEventListener("click", function () { if (ask.disabled) return; ask.disabled = true; setTimeout(function () { ask.disabled = false; }, 4000); askStart(); });
+  /* The top bar shows a proven Hound ID, or the way to look one up */
+  function siBadge() { hidBadge(); }
+  function viewProfile(who) {
+    var v = $("#view");
+    v.innerHTML = shell("Hound ID", "Profile", loading("Opening Hound ID"));
+    Promise.all([loadLocal("staff"), loadLocal("records-key"), loadLocal("certificates")]).then(function () { if (currentView === "profile") hidView(who ? decodeURIComponent(who) : ""); });
   }
 
-  /* ---------------- Clearance gate, guest pass requests and messages ----------------
-     Everyone who is not signed in holds a temporary LV1 pass. LV1 can READ every section; ACTING (claiming a contract,
-     downloading a build, joining a session) asks for LV2 in a small window, with two ways up: sign in with GitHub (LV2 at
-     once) or ask the owner for a guest pass (LV3, 24 h). A section that should stay closed at LV1 can be left out of
-     LV1_OPEN: it then shows No access over a blurred page.
-     A visitor sees the welcome window on each visit until this browser has once signed in with GitHub. This is a gate in the
-     interface: the public documents themselves stay public on GitHub. */
-  var LV1_OPEN = { briefing: 1, roadmap: 1, team: 1, docs: 1, guides: 1, options: 1, profile: 1, verify: 1, guest: 1, g: 1, download: 1, sessions: 1, contribute: 1, mods: 1 };
-  function lv2Has() { return !siOn() || EMBED || siLevel() >= 2; }
-  /* An action that needs LV2: a small window with the two ways up. Returns true when the action may go ahead. */
-  function needLv2(what) {
-    if (lv2Has()) return true;
-    var m = hpModal({ kicker: "Hound ID · Clearance", title: "LV2 needed",
-      html: "<p>" + esc(what) + " needs <b>LV2</b>. You are on a temporary LV1 pass: you can read everything, but actions need a Hound ID.</p>" +
-        '<ul class="gw-ways"><li><b>Sign in with GitHub</b><span>LV2 at once.</span></li><li><b>Request a guest pass</b><span>For people the owner knows: a 24-hour pass, usually LV3, once approved.</span></li></ul>',
-      actions: [{ label: "Not now", value: null }, { label: "Request a guest pass", run: function () { m.close(null); setTimeout(askStart, 240); } }, { label: "Sign in with GitHub", primary: true, run: function () { m.close(null); setTimeout(function () { siStart({ stay: true }); }, 240); } }] });
-    m.el.classList.add("hm-gate");
-    return false;
-  }
+  /* ---------------- Storage helpers and top-bar messages ----------------
+     Messages are a small list in the top bar, kept in this browser. The clearance gate, guest passes and the relay
+     that used to live here were retired with Site 2.0.0 (ADR 0021). */
   function lsv(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, String(v)); } catch (e) { /* storage blocked: this visit only */ } return null; }
   function ssv(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, String(v)); } catch (e) { /* this page only */ } return null; }
-  function gateNeeded(view) { return siOn() && !EMBED && siLevel() < 2 && !LV1_OPEN[view]; }
-  function gateApply(view) {
-    var v = $("#view"), vb = $("#vb"), old = $("#gate");
-    if (old) old.remove();
-    var need = !!(v && vb && gateNeeded(view));
-    if (v) v.classList.toggle("gated", need);
-    if (vb) { if (need) { vb.setAttribute("inert", ""); vb.setAttribute("aria-hidden", "true"); } else { vb.removeAttribute("inert"); vb.removeAttribute("aria-hidden"); } }
-    if (!need) return;
-    var a = askGet();
-    v.insertAdjacentHTML("beforeend", '<div class="gate" id="gate" role="alertdialog" aria-labelledby="gateT"><div class="gate-win">' +
-      '<div class="gate-top"><span class="gate-lv">LV1</span><small>Restricted clearance</small></div>' +
-      '<strong id="gateT">No access</strong><p>This section opens at <b>LV2</b>. You are on a temporary LV1 pass.</p>' +
-      (a ? '<p class="gate-wait"><span class="spin"></span>Your guest pass request as <b>' + esc(a.name) + "</b> is waiting for the owner. It opens here by itself once approved.</p>" : "") +
-      '<div class="gate-act"><button type="button" class="btn primary" data-gate="in">Sign in with GitHub</button><button type="button" class="btn" data-gate="ask">Request a guest pass</button></div>' +
-      '<p class="gate-note">Open to LV1: <a href="#/briefing">About</a> · <a href="#/roadmap">Roadmap</a> · <a href="#/team">Team</a> · <a href="#/docs">Documentation</a> · <a href="#/options">Options</a></p></div></div>');
-    var g = $("#gate"); g.style.top = vb.offsetTop + "px";
-    gateWire(g);
-  }
-  /* Both buttons rest for a moment after a click, so they cannot be hammered */
-  function gateWire(root) {
-    $$("[data-gate]", root).forEach(function (b) {
-      b.addEventListener("click", function () {
-        if (b.disabled) return;
-        b.disabled = true; setTimeout(function () { b.disabled = false; }, 4000);
-        if (b.getAttribute("data-gate") === "in") siStart({ stay: true }); else askStart();
-      });
-    });
-  }
-  /* The welcome window: on each visit, until this browser has signed in with GitHub once */
-  function gateWelcome() {
-    if (!siOn() || EMBED || siLevel() >= 2 || lsv("hp.verified") || ssv("hp.welcomed") || $("#hpModal") || currentView === "guest") return;
-    ssv("hp.welcomed", "1");
-    msgAdd("lv1", "Temporary LV1 pass", "You are on restricted clearance. Sign in with GitHub for LV2, or ask the owner for a guest pass.", "lv1");
-    var a = askGet();
-    var m = hpModal({ kicker: "Hound ID · Clearance", title: "You are on restricted clearance",
-      html: '<div class="gw"><div class="gw-lv"><b>LV1</b><span>Visitor<small>Temporary pass</small></span></div>' +
-        "<p>Your access is limited. You can <b>read every section</b>. Actions such as claiming a contract, downloading a build or joining a session need a higher clearance.</p>" +
-        '<ul class="gw-ways"><li><b>Sign in with GitHub</b><span>LV2 at once: your profile, your keycard, claiming contracts and downloads.</span></li>' +
-        "<li><b>Request a guest pass</b><span>For people the owner knows: a 24-hour pass, usually LV3, once the owner approves it.</span></li></ul>" +
-        (a ? '<p class="hm-note">Your guest pass request as <b>' + esc(a.name) + "</b> is still waiting for the owner.</p>" : "") + "</div>",
-      actions: [{ label: "Continue with LV1", value: null }, { label: "Request a guest pass", run: function () { m.close(null); setTimeout(askStart, 240); } }, { label: "Sign in with GitHub", primary: true, run: function () { m.close(null); setTimeout(function () { siStart({ stay: true }); }, 240); } }] });
-    m.el.classList.add("hm-blur", "hm-gate");
-  }
-
-  /* ---- Guest pass requests (LV1): a name, at most one request a minute; the pass opens here by itself when approved ---- */
-  var ASK_KEY = "hp.ask", ASK_LAST = "hp.ask.last";
-  function askGet() { try { return JSON.parse(lsv(ASK_KEY) || "null"); } catch (e) { return null; } }
-  function askWait() { return Math.max(0, 60 - Math.floor((Date.now() - (+(lsv(ASK_LAST) || 0))) / 1000)); }
-  function askStart() {
-    if (!siOn()) return;
-    if (sgIn()) { status("You already hold a guest pass"); return; }
-    var cur = askGet(), timer = 0;
-    var m = hpModal({ kicker: "Hound ID · Guest pass", title: "Request a guest pass",
-      html: "<p>Guest passes are for people the owner knows. The owner sees your name and approves or declines; an approved pass opens LV3 here for 24 hours, by itself.</p>" +
-        (cur ? '<p class="hm-note">You already asked as <b>' + esc(cur.name) + "</b>. A new request replaces it.</p>" : "") +
-        '<label class="ga-f"><span>Your name</span><input id="gaName" type="text" maxlength="40" autocomplete="name" spellcheck="false" placeholder="How the owner knows you"></label>' +
-        '<p class="ga-msg" id="gaMsg" aria-live="polite"></p>',
-      cancel: function () { clearInterval(timer); },
-      actions: [{ label: "Cancel", value: null }, { label: "Send request", primary: true, run: send }] });
-    var inp = $("#gaName"); if (inp) { inp.focus(); inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); send(); } }); }
-    function btn() { return $("#hpModal .hm-act .primary"); }
-    function tick() {
-      var b = btn(), w = askWait(); if (!b) { clearInterval(timer); return; }
-      b.disabled = w > 0; b.textContent = w > 0 ? "Send request (" + w + " s)" : "Send request";
-      if (!w) clearInterval(timer);
-    }
-    if (askWait()) { tick(); timer = setInterval(tick, 1000); }
-    function say(t) { var el = $("#gaMsg"); if (el) el.textContent = t; }
-    function send() {
-      var name = String((inp && inp.value) || "").replace(/\s+/g, " ").trim();
-      if (name.length < 2) { say("Write your name, so the owner knows who is asking."); if (inp) inp.focus(); return; }
-      if (askWait()) { say("You can ask again in " + askWait() + " s."); return; }
-      lsv(ASK_LAST, Date.now()); var b = btn(); if (b) b.disabled = true; say("Sending…");
-      /* A device key goes with the request, so an approved pass is bound to this browser at once. If this browser cannot
-         keep one, the request goes without it and an approved pass arrives as a link to claim instead. */
-      var made = null;
-      gkNew().then(function (k) { return gkPut("ask:pending", k.pair).then(function () { made = k; }); }, function () { made = null; }).then(null, function () { made = null; }).then(function () {
-        return fetch(siRelay() + "/guest/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(made ? { name: name, pub: made.pub } : { name: name }), cache: "no-store" });
-      }).then(function (r) {
-        return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.id) { var e = new Error(j.code === "invalid" ? "Guest pass requests are not switched on yet. Try again later." : j.error || "HTTP " + r.status); throw e; } return j; });
-      }).then(function (j) {
-        if (made) gkPut("ask:" + j.id, made.pair).then(function () { gkDel("ask:pending"); });
-        lsv(ASK_KEY, JSON.stringify({ id: j.id, key: j.key, name: name, at: Date.now() }));
-        msgAdd("ask-" + j.id, "Guest pass requested", "Your request as " + name + " is waiting for the owner. Your pass opens here by itself once approved.", "info");
-        m.body('<div class="hm-ok"><b>Request sent</b><small>The owner sees your name, <b>' + esc(name) + "</b>. Keep this page open or come back later: once approved, your guest pass opens here by itself.</small></div>");
-        m.actions([{ label: "OK", primary: true, value: true }]);
-        gateApply(currentView); blip("go");
-      }, function (e) {
-        say(e instanceof TypeError ? netHelp() : e.message);
-        timer = setInterval(tick, 1000); tick();
-      });
-    }
-    return m.result;
-  }
-  function askCheck() {
-    var a = askGet(); if (!a || !siOn() || typeof fetch !== "function") return;
-    fetch(siRelay() + "/guest/ask/status?id=" + encodeURIComponent(a.id) + "&key=" + encodeURIComponent(a.key), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
-      if (j.state === "approved" && j.pass) {
-        lsv(ASK_KEY, null);
-        msgAdd("ask-" + a.id + "-ok", "Guest pass approved", "Your request as " + a.name + " was approved: guest pass " + j.pass.id + ", LV" + j.pass.lvl + ".", "ok");
-        status("Guest pass approved");
-        /* Bound to this browser's key already: move the key to the pass and show the credential */
-        if (j.pass.bound) return gkGet("ask:" + a.id).then(function (pair) {
-          if (!pair) { sgInUse(j.pass.name); return; }
-          return gkPut(j.pass.id, pair).then(function () { gkDel("ask:" + a.id); sgGranted(null, { id: j.pass.id, lvl: j.pass.lvl, exp: j.pass.exp, name: j.pass.name, by: "" }); });
-        });
-        /* Not bound (this browser could not keep a key): open the pass's link to claim it */
-        if (j.link) location.hash = "#/" + j.link;
-      } else if (j.state === "declined") {
-        lsv(ASK_KEY, null); msgAdd("ask-" + a.id + "-no", "Guest pass declined", "The owner declined your request as " + a.name + ". You can still sign in with GitHub for LV2.", "bad");
-        gateApply(currentView);
-      } else if (j.state === "gone") { lsv(ASK_KEY, null); gateApply(currentView); }
-    }, function () { /* offline, or the relay is not updated yet: try again later */ });
-  }
-  setInterval(function () { if (!document.hidden && askGet()) askCheck(); }, 20 * 1000);
-
   /* ---- Messages: a small list in the top bar, kept in this browser (clearance changes, guest passes, requests) ---- */
   /* Once you open the menu, each message shows a bar that runs out; when it does, the message clears itself */
   var MSG_KEY = "hp.msgs", MSG_LIFE = 20 * 1000;
@@ -3420,53 +2989,6 @@
     msgDraw();
     return true;
   }
-  /* A message when a clearance is reached for the first time in this browser */
-  function msgLevel() {
-    var c = siCard(); if (!c) return;
-    var who = c.guest ? "guest" : c.github_id, lvl = +String(c.card).slice(2), lv = KC_LV[c.card] || KC_LV.LV2;
-    msgAdd("lv-" + who + "-" + lvl, "Clearance granted · " + c.card + " " + lv[0], c.guest ? "Guest pass: LV3 (Staff) clearance in this tab, for 24 hours." : "Your Hound ID now holds " + c.card + " (" + lv[0] + ") clearance. See what it opens on your Profile.", "ok");
-  }
-  /* LV7: a message for each new guest pass request (checked when the site opens, then every five minutes) */
-  function asksWatch() {
-    if (!siOwner() || document.hidden) return;
-    sgOwnerApi("/guest/asks").then(function (j) {
-      (j.asks || []).filter(function (x) { return x.state === "pending"; }).forEach(function (x) { msgAdd("req-" + x.id, "Guest pass request", x.name + " asks for a guest pass. Approve or decline it on your Profile.", "req"); });
-      (j.extensions || []).forEach(function (x) { msgAdd("ext-" + x.id + "-" + x.ext.at, "Extension request", x.name + " asks for 24 more hours on " + x.id + " (LV" + x.lvl + "). Approve or decline it on your Profile.", "req"); });
-    }, function () { /* relay not updated yet */ });
-  }
-  setInterval(asksWatch, 5 * 60 * 1000);
-  /* The relay's health: its version against the one this site expects (config signin.relayVersion). An older relay
-     answers /health with its plain greeting, so anything that is not JSON counts as older than version 3. */
-  var RH = null;
-  function relayHealth() {
-    if (RH) return RH;
-    var want = +(siCfg().relayVersion || 0);
-    RH = !siOn() || typeof fetch !== "function" ? Promise.resolve({ state: "off", want: want }) : fetch(siRelay() + "/health", { cache: "no-store" }).then(function (r) {
-      return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) { j = null; } return j; });
-    }).then(function (j) {
-      var v = j && j.ok ? +j.relay || 0 : 0;
-      return { state: v >= want ? "ok" : "behind", v: v, want: want, kv: !!(j && j.kv) };
-    }, function () { return { state: "down", want: want }; });
-    return RH;
-  }
-  function relayLine(h) {
-    return h.state === "ok" ? "Up to date (version " + h.v + ")" + (h.kv ? "" : " · storage not connected")
-      : h.state === "behind" ? (h.v ? "Runs version " + h.v + ", this site needs " + h.want : "Runs older code, this site needs version " + h.want) + ": deploy the current worker.js"
-      : h.state === "down" ? "Not reachable from this browser. A firewall or privacy tool (Portmaster, uBlock Origin, Pi-hole) may be blocking " + relayHost() : "Sign-in is off";
-  }
-  /* LV7 is told once per relay version when the relay is behind the site */
-  function relayWatch() {
-    if (!siOwner()) return;
-    relayHealth().then(function (h) {
-      if (h.state === "behind") msgAdd("relay-old-" + h.want, "The sign-in relay needs its update", relayLine(h) + ". Until then, guest pass requests, Clear and claims may not work. Steps: sign-in setup, section 6b.", "bad");
-      else if (h.state === "ok" && !h.kv) msgAdd("relay-nokv", "The relay has no storage", "Bind the KV namespace as HP_KV on the relay (sign-in setup, section 6).", "bad");
-    });
-  }
-  function gateBoot() {
-    setTimeout(relayWatch, 2500);
-    askCheck(); setTimeout(asksWatch, 3000);
-    setTimeout(gateWelcome, 1200);
-  }
 
   /* ---------------- Handbook previews ----------------
      Hovering or focusing any button that links to a Handbook document shows a small preview of that sheet, as wide
@@ -3494,393 +3016,6 @@
   document.addEventListener("focusout", function (e) { if (hbpTarget(e)) hbpHide(); });
   window.addEventListener("hashchange", function () { hbpHide(true); });
   document.addEventListener("scroll", function () { hbpHide(true); }, true);
-
-  /* ---------------- Guest Pass 2.0 (tools/signin-relay/worker.js, docs/signin.md section 6) ----------------
-     LV7 grants numbered passes (GC-00001 ...) at LV2, LV3, LV5 or LV6. The link is <site>#/GC-00001-7KQ4XW: the number and a
-     6-character secret. Opening it shows the clearance; the recipient writes their name (required, for the pass index) and
-     claims it. The claim binds the pass to this browser with a key pair made here, whose private half can never be read
-     out (WebCrypto, non-extractable, kept in IndexedDB). Every request to the relay is signed with it, so the link is
-     useless on any other device, which is told the pass is in use and by whom. The pass runs 24 hours from the claim; an
-     hour before the end the guest is warned and may ask for 24 more hours, which only LV7 can approve, one at a time. */
-  var SG_KEY = "hp.guest2", SG = null;
-  try { SG = JSON.parse(localStorage.getItem(SG_KEY) || "null"); } catch (e) { SG = null; }
-  try { sessionStorage.removeItem("hp.guest"); sessionStorage.removeItem("hp.guest.issued"); } catch (e) { /* the old tab-only passes, before Site 1.3.0 */ }
-  function sgSave() { try { if (SG) localStorage.setItem(SG_KEY, JSON.stringify(SG)); else localStorage.removeItem(SG_KEY); } catch (e) { /* this page only */ } }
-  function sgIn() { return !!(SG && SG.id && SG.exp > Date.now()); }
-  function siRelay() { return String(siCfg().relay || "").replace(/\/$/, ""); }
-  var GP_LV_NAME = { 2: "Guest Pass", 3: "Guest Pass", 5: "Guest Pass · Low Clearance", 6: "Guest Pass · High Clearance" };
-  var GP_LV_OPENS = { 2: "Every section; no restricted documents", 3: "Staff documents", 5: "Staff and Leads documents", 6: "Staff, Leads and Administration documents" };
-  function sgLvName(l) { return GP_LV_NAME[l] || "Guest Pass"; }
-  function sgWhen(t) { return fmtDate(new Date(t).toISOString().slice(0, 10)) + " at " + new Date(t).toTimeString().slice(0, 5); }
-  function sgLink(id, code) { return (cfg.siteUrl || "https://hound-protocol.github.io/joint-operations-web/") + "#/" + id + "-" + code; }
-
-  /* ---- The device key, in IndexedDB. The private half is made non-extractable: not even this page can read it out. ---- */
-  function gkDb() {
-    return new Promise(function (ok, no) {
-      if (!window.indexedDB) { no(new Error("no_idb")); return; }
-      var r; try { r = indexedDB.open("hp-guest", 1); } catch (e) { no(new Error("no_idb")); return; }
-      r.onupgradeneeded = function () { r.result.createObjectStore("keys"); };
-      r.onsuccess = function () { ok(r.result); };
-      r.onerror = function () { no(new Error("no_idb")); };
-    });
-  }
-  function gkDo(mode, fn) {
-    return gkDb().then(function (db) {
-      return new Promise(function (ok, no) {
-        var tx = db.transaction("keys", mode), q = fn(tx.objectStore("keys"));
-        tx.oncomplete = function () { ok(q && q.result); };
-        tx.onerror = tx.onabort = function () { no(new Error("no_idb")); };
-      });
-    });
-  }
-  function gkGet(id) { return gkDo("readonly", function (st) { return st.get(id); }).then(function (v) { return v || null; }, function () { return null; }); }
-  function gkPut(id, pair) { return gkDo("readwrite", function (st) { return st.put(pair, id); }); }
-  function gkDel(id) { return gkDo("readwrite", function (st) { return st.delete(id); }).then(null, function () { /* nothing to remove */ }); }
-  function gkNew() {
-    if (!(window.crypto && crypto.subtle && window.TextEncoder)) return Promise.reject(new Error("no_crypto"));
-    return crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, false, ["sign", "verify"]).then(function (pair) {
-      return crypto.subtle.exportKey("jwk", pair.publicKey).then(function (j) { return { pair: pair, pub: { kty: "EC", crv: "P-256", x: j.x, y: j.y } }; });
-    });
-  }
-  function gkB64u(buf) { var s = "", u = new Uint8Array(buf); for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
-  function gkErr(e) { return e && (e.message === "no_crypto" || e.message === "no_idb") ? "This browser cannot keep a device key (a private window, or an old browser). Open the link in an up-to-date browser, in a normal window." : e instanceof TypeError ? netHelp() : (e && e.message) || "Something went wrong."; }
-
-  /* ---- Signed requests: "<pass>.<time>.<signature over time, method, path and query>" ---- */
-  function sgApi(path, raw, method) {
-    method = method || "GET";
-    if (!sgIn()) { var e0 = new Error("No guest pass"); e0.status = 401; return Promise.reject(e0); }
-    var u = new URL(siRelay() + path), id = SG.id, ts = Date.now();
-    return gkGet(id).then(function (pair) {
-      if (!pair) { var e1 = new Error("This browser no longer holds the key for this pass."); e1.code = "nokey"; throw e1; }
-      return crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, pair.privateKey, new TextEncoder().encode(ts + "\n" + method + "\n" + u.pathname + u.search));
-    }).then(function (sig) {
-      return fetch(u.href, { method: method, headers: { "X-HP-Guest": id + "." + ts + "." + gkB64u(sig) }, cache: "no-store" });
-    }).then(function (r) {
-      if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { var e = new Error(j.error || "HTTP " + r.status); e.status = r.status; e.code = j.code; throw e; });
-      return raw ? r.text() : r.json();
-    }).then(null, function (e) { if ((e.status === 401 && e.code !== "clock") || e.code === "nokey") sgLost(e); throw e; });
-  }
-  /* The pass no longer works here: tell the holder why, once, and forget it on this device */
-  function sgLost(e) {
-    if (!SG) return;
-    var id = SG.id; SG = null; sgSave(); gkDel(id); siBadge();
-    if (e.code === "ended") { if (currentView === "profile" || currentView === "docs") route(); return; }
-    var t = { revoked: ["Your guest pass has been revoked", "LV7 has ended guest pass " + id + ". Its clearance is closed to you now."], expired: ["Your guest pass has ended", "Guest pass " + id + " has run its time. Ask the person who sent it if you need a new one."] }[e.code] ||
-      ["This guest pass no longer works here", "Guest pass " + id + " is not valid on this device any more. If you cleared this browser's data, ask the person who sent it for a new code."];
-    var m = hpModal({ kicker: "Hound ID · Guest Pass", title: t[0], tone: "danger", html: "<p>" + esc(t[1]) + "</p>", actions: [{ label: "OK", primary: true, value: true }] });
-    m.result.then(function () { if (currentView === "profile" || currentView === "docs") route(); });
-  }
-  /* Check the pass now and then: a revoked pass closes within a minute, an approved extension shows up */
-  function sgCheck() {
-    var before = SG && SG.ext ? SG.ext.state : "";
-    return sgApi("/guest/check").then(function (j) {
-      if (!SG) return j;
-      Object.assign(SG, { lvl: j.lvl, exp: j.exp, name: j.name, by: j.by, ext: j.ext, exts: j.exts, repos: j.repos || [] }); sgSave(); siBadge();
-      var now = j.ext ? j.ext.state : "";
-      if (before === "pending" && now === "approved") { msgAdd("gpx-" + SG.id + "-" + j.ext.at, "Extension approved", "Guest pass " + SG.id + " now runs until " + sgWhen(j.exp) + ".", "ok"); status("Guest pass extended"); if (currentView === "profile") route(); }
-      if (before === "pending" && now === "declined") { msgAdd("gpx-" + SG.id + "-" + j.ext.at, "Extension declined", "LV7 declined your request. Guest pass " + SG.id + " ends at " + sgWhen(j.exp) + ".", "bad"); if (currentView === "profile") route(); }
-      return j;
-    });
-  }
-  setInterval(function () {
-    if (!sgIn()) return;
-    if (!document.hidden) sgCheck().then(null, function () { /* handled in sgApi */ });
-    /* One hour before the end: a message and a window offering the extension */
-    var left = SG.exp - Date.now(), wk = "hp.gwarn." + SG.id + "." + SG.exp;
-    if (left > 0 && left < 3600 * 1000 && !lsv(wk)) {
-      lsv(wk, "1");
-      msgAdd("gpw-" + SG.id + "-" + SG.exp, "Guest pass ends soon", "Guest pass " + SG.id + " ends at " + new Date(SG.exp).toTimeString().slice(0, 5) + ". You can ask LV7 for 24 more hours on your Profile.", "req");
-      var pend = SG.ext && SG.ext.state === "pending";
-      var m = hpModal({ kicker: "Hound ID · Guest Pass", title: "Your guest pass ends within the hour",
-        html: "<p>Guest pass <b>" + esc(SG.id) + "</b> ends at <b>" + esc(new Date(SG.exp).toTimeString().slice(0, 5)) + "</b>.</p><p>" + (pend ? "Your extension request is already waiting for LV7." : "You can ask LV7 for 24 more hours. Only LV7 can approve it.") + "</p>",
-        actions: pend ? [{ label: "OK", primary: true, value: true }] : [{ label: "Not now", value: null }, { label: "Request 24 h extension", primary: true, run: function () { m.close(true); sgExtend(); } }] });
-    }
-  }, 60 * 1000);
-  document.addEventListener("visibilitychange", function () { if (!document.hidden && sgIn()) sgCheck().then(null, function () { /* handled in sgApi */ }); });
-  function sgExtend() {
-    return sgApi("/guest/extend", false, "POST").then(function (j) {
-      SG.ext = j.ext; sgSave();
-      msgAdd("gpr-" + SG.id + "-" + j.ext.at, "Extension requested", "Your request for 24 more hours on guest pass " + SG.id + " is waiting for LV7.", "info");
-      status("Extension requested"); blip("go"); if (currentView === "profile") route();
-    }, function (e) { if (e.code === "pending") status("An extension request is already waiting"); else if (e.status !== 401) hpModal({ kicker: "Hound ID · Guest Pass", title: "No extension requested", html: "<p>" + esc(gkErr(e)) + "</p>", actions: [{ label: "OK", primary: true, value: true }] }); });
-  }
-  function sgEnd() {
-    var id = SG && SG.id;
-    return sgApi("/guest/end", false, "POST").then(null, function () { /* ends here either way */ }).then(function () { SG = null; sgSave(); if (id) gkDel(id); siBadge(); status("Guest pass ended"); route(); });
-  }
-  /* The guest's card, from the pass */
-  function sgCard() { return { id: SG.id, login: "guest", name: SG.name || "Guest", github_id: 0, avatar: "", card: "LV" + SG.lvl, department: sgLvName(SG.lvl), since: "", status: "active", guest: true, exp: SG.exp }; }
-  function sgRepos() { return (SG && SG.repos) || []; }
-  function sgTree(repo) { return sgApi("/guest/tree?repo=" + encodeURIComponent(repo)).then(function (j) { return j.paths || []; }); }
-  function sgFile(repo, path) { return sgApi("/guest/file?repo=" + encodeURIComponent(repo) + "&path=" + encodeURIComponent(path), true); }
-  /* The Profile's facts for a guest, with the extension request and End pass */
-  function sgFacts(c) {
-    var ext = SG.ext, es = ext ? ext.state : "", n = SG.exts || 0;
-    var extTxt = es === "pending" ? "Your request for 24 more hours is waiting for LV7 (since " + new Date(ext.at).toTimeString().slice(0, 5) + ")." : es === "declined" ? "LV7 declined your last request." + (n ? " Extended " + plural(n, "time") + " before." : "") : n ? "Extended " + plural(n, "time") + ". You can ask for 24 more hours." : "You can ask LV7 for 24 more hours. Only LV7 can approve it.";
-    return '<dl class="kc-facts"><div><dt>Pass</dt><dd><b>' + esc(SG.id) + "</b> · LV" + esc(SG.lvl) + " " + esc(sgLvName(SG.lvl)) + (SG.by ? ", granted by " + esc(SG.by) : "") + ".</dd></div>" +
-      "<div><dt>Holder</dt><dd>" + esc(SG.name || "Guest") + " (as written in the pass index)</dd></div>" +
-      "<div><dt>Expires</dt><dd>" + esc(sgWhen(c.exp)) + " · " + esc(sgLeft(c.exp)) + " left.</dd></div>" +
-      "<div><dt>Extension</dt><dd>" + esc(extTxt) + "</dd></div>" +
-      "<div><dt>Device</dt><dd>Bound to this browser. The pass works nowhere else.</dd></div></dl>" +
-      '<div class="toolbar gp-own"><button type="button" class="btn" id="gpExt"' + (es === "pending" ? " disabled" : "") + ">Request 24 h extension</button></div>" +
-      '<button type="button" class="si-out" id="siOut"><i aria-hidden="true"></i><span>End pass<small>End guest clearance</small></span></button>';
-  }
-  function sgFactsWire() {
-    var b = $("#gpExt"); if (b) b.addEventListener("click", function () { if (b.disabled) return; b.disabled = true; sgExtend(); });
-  }
-
-  /* ---- Opening a pass link: #/GC-00001-7KQ4XW ---- */
-  function sgDenied(msg) {
-    $("#vb").innerHTML = '<div class="ad gp-bad"><div class="ad-box"><small>Security</small><strong>Access denied</strong><em>' + esc(msg) + "</em><p>Ask the person who sent it for a new one, or contact Administration.</p>" +
-      '<div class="ad-act"><a class="btn small" href="#/briefing">About Joint Operations</a><a class="btn small" href="#/guides/hp-gde-015">Using the website</a></div></div></div>';
-  }
-  function sgInUse(name) {
-    sgDenied("This pass is already in use" + (name ? " by " + name : "") + ".");
-    hpModal({ kicker: "Hound ID · Guest Pass", title: "This pass is already in use", tone: "danger",
-      html: "<p>This pass is already in use by <b>" + esc(name || "someone else") + "</b>.</p><p class=\"hm-note\">A guest pass works on one device only: the one that claimed it. If this is your pass and you changed browser or cleared its data, ask the person who sent it for a new code.</p>",
-      actions: [{ label: "OK", primary: true, value: true }] });
-  }
-  function viewGuest(param) {
-    var v = $("#view");
-    v.innerHTML = shell("Hound ID", "Guest Pass", loading("Checking your guest pass"));
-    var m = /^(GC-\d{5})-([2-9A-HJ-NP-Z]{6})$/i.exec(String(param || "")), id = m && m[1].toUpperCase(), code = m && m[2].toUpperCase();
-    if (!siOn()) { sgDenied("Guest passes are not switched on yet."); return; }
-    if (!m) { sgDenied("This link does not hold a valid guest pass. Links from before Site 1.3.0 no longer work."); return; }
-    fetch(siRelay() + "/guest/peek?id=" + id + "&code=" + code, { cache: "no-store" }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (x) {
-      if (currentView !== "guest") return;
-      var j = x.j;
-      if (!x.ok || !j.state) { sgDenied(j.error && j.code === "invalid" ? j.error : "This guest pass is not valid."); return; }
-      if (j.state === "unclaimed") { sgClaim(id, code, j); return; }
-      if (j.state === "active") {
-        /* Claimed already: on the device that claimed it, carry on; anywhere else, say who holds it */
-        return gkGet(id).then(function (pair) {
-          if (!pair) { sgInUse(j.name); return; }
-          SG = { id: id, lvl: j.lvl, exp: j.exp, name: j.name, by: j.by }; sgSave();
-          return sgCheck().then(function () { siBadge(); location.replace("#/profile"); }, function () { sgInUse(j.name); });
-        });
-      }
-      sgDenied({ revoked: "This guest pass has been revoked.", ended: "This guest pass was ended by its holder.", expired: "This guest pass has run its time.", lapsed: "This guest pass was not claimed within 72 hours." }[j.state] || "This guest pass is no longer valid.");
-    }, function (e) { if (currentView === "guest") sgDenied(e instanceof TypeError ? netHelp() : "This guest pass could not be checked. Try again in a minute."); });
-  }
-  /* The claim window: the clearance, a name (required), Claim. Then the credential rises in the middle of the window. */
-  function sgClaim(id, code, j) {
-    $("#vb").innerHTML = '<div class="gp-await"><span class="gp-await-id">' + esc(id) + "</span></div>";
-    var lv = KC_LV["LV" + j.lvl] || KC_LV.LV3, busy = false;
-    var m = hpModal({ kicker: "Hound ID · Guest Pass", title: "You have been granted temporary clearance via Guest Pass",
-      html: '<div class="gc-lv" style="--hk:' + lv[1] + '"><b>LV' + esc(j.lvl) + "</b><span>" + esc(sgLvName(j.lvl)) + "<small>" + esc(GP_LV_OPENS[j.lvl] || "") + " · " + esc(id) + "</small></span></div>" +
-        "<p>Granted by <b>" + esc(j.by || "LV7") + "</b>. It lasts <b>24 hours</b> from the moment you claim it, and is bound to <b>this device</b>: once claimed, it works in this browser only.</p>" +
-        '<label class="ga-f"><span>Your name</span><input id="gcName" type="text" maxlength="40" autocomplete="name" spellcheck="false" placeholder="Kept in the pass index"></label><p class="ga-msg" id="gcMsg" aria-live="polite"></p>' +
-        '<p class="hm-note">Claim before ' + esc(sgWhen(j.claimBy)) + ". Do not share this link.</p>",
-      actions: [{ label: "Not now", value: null }, { label: "Claim", primary: true, run: claim }] });
-    m.el.classList.add("hm-blur", "hm-gate");
-    var inp = $("#gcName"); if (inp) { inp.focus(); inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); claim(); } }); }
-    function say(t) { var el = $("#gcMsg"); if (el) el.textContent = t; }
-    function claim() {
-      if (busy) return;
-      var name = String((inp && inp.value) || "").replace(/\s+/g, " ").trim(), btn = $("#hpModal .hm-act .primary");
-      if (name.length < 2) { say("Write your name. It is kept in the pass index, and the pass cannot be claimed without it."); if (inp) inp.focus(); return; }
-      busy = true; if (btn) btn.disabled = true; say("Binding the pass to this device…");
-      var made;
-      /* The key is stored before the claim, so a claimed pass never ends up without its key on this device */
-      gkNew().then(function (k) { made = k; return gkPut(id, k.pair); }).then(function () {
-        return fetch(siRelay() + "/guest/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: id, code: code, name: name, pub: made.pub }), cache: "no-store" });
-      }).then(function (r) { return r.json().then(function (k) { if (!r.ok) { var e = new Error(k.error || "HTTP " + r.status); e.code = k.code; e.holder = k.name; throw e; } return k; }); }).then(function (k) {
-        sgGranted(m, { id: id, lvl: k.lvl, exp: k.exp, name: k.name, by: j.by });
-      }, function (e) {
-        busy = false; if (btn) btn.disabled = false; gkDel(id);
-        if (e.code === "in_use") { m.close(null); sgInUse(e.holder); return; }
-        say(gkErr(e));
-      });
-    }
-  }
-  /* Access granted: the guest's credential in the middle of the window, with the sign-in reveal, then the Profile */
-  function sgGranted(m, p) {
-    SG = { id: p.id, lvl: p.lvl, exp: p.exp, name: p.name, by: p.by }; sgSave(); siFresh = Date.now(); siBadge();
-    msgAdd("gpg-" + p.id, "Clearance granted · LV" + p.lvl + " guest pass", "Guest pass " + p.id + " (" + sgLvName(p.lvl) + ") is yours on this device until " + sgWhen(p.exp) + ".", "ok");
-    sgCheck().then(null, function () { /* the Profile checks again */ });
-    if (!m) m = hpModal({ kicker: "Hound ID · Guest Pass", title: "You have been granted temporary clearance via Guest Pass", html: "", actions: [] });
-    $(".hm-win", m.el).classList.add("hm-wide");
-    $("#hmTitle", m.el).textContent = "Access granted";
-    m.body('<div class="gc-reveal">' + keycard(sgCard(), { big: true }) + '</div><p class="gc-done">LV' + esc(p.lvl) + " · " + esc(sgLvName(p.lvl)) + " · until " + esc(sgWhen(p.exp)) + "</p>");
-    kcReveal($(".gc-reveal .hk", m.el));
-    m.actions([{ label: "Open my profile", primary: true, value: true }]);
-    m.result.then(function () { location.replace("#/profile"); });
-    blip("go");
-  }
-
-  /* ---- LV7: the guest pass desk ---- */
-  function sgOwnerApi(path, method, body) {
-    var o = { method: method || "GET", headers: { Authorization: "Bearer " + SI.token }, cache: "no-store" };
-    if (body) { o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(body); }
-    return fetch(siRelay() + path, o).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) {
-        if (!r.ok) {
-          /* An older relay does not know these commands */
-          var old = j.code === "invalid" || /guest pass is not valid|Unknown request|Unknown pass\b/.test(j.error || "");
-          var e = new Error(old ? "The sign-in relay runs older code: Guest Pass 2.0 needs its update (sign-in setup, section 6)." : j.error || "HTTP " + r.status);
-          e.code = old ? "old_relay" : j.code; throw e;
-        }
-        return j;
-      });
-    });
-  }
-  function sgPanel() {
-    return '<section class="gp"><header><span class="gp-ico" aria-hidden="true"></span><div><b>Guest passes</b><small>LV7 only · LV2, LV3, LV5 or LV6 for 24 hours from the claim. Each pass is claimed once, by name, and works on that one device.</small></div>' +
-      '<button class="btn primary" id="gpGrant">Grant Guest Pass</button></header><p class="sub" id="gpMsg" aria-live="polite"></p>' +
-      '<div class="gp-cols"><div class="gp-col"><div class="gp-ch"><b>Passes</b><button class="btn small danger" id="gpAll" type="button">Clear all</button></div><ul class="gp-list" id="gpList"><li class="none"><span>Loading…</span></li></ul></div>' +
-      '<div class="gp-col"><div class="gp-ch"><b>Requests</b><small>Visitors and extensions</small></div><ul class="gp-list gp-asks" id="gpAsks"><li class="none"><span>Loading…</span></li></ul></div></div>' +
-      '<details class="gp-hist"><summary>History <small id="gpHistN"></small></summary><div class="gp-hist-w" id="gpHist"></div></details></section>';
-  }
-  var GP_STATE = { active: ["Active", "ok"], unclaimed: ["Not claimed", "wait"], expired: ["Expired", "ex"], revoked: ["Revoked", "rv"], ended: ["Ended by holder", "ex"], lapsed: ["Never claimed", "ex"] };
-  function sgLvTag(l) { return '<span class="gp-lv" style="--hk:' + (KC_LV["LV" + l] || KC_LV.LV3)[1] + '">LV' + esc(l) + "</span>"; }
-  function sgLoad() {
-    var ul = $("#gpList"); if (!ul) return;
-    sgOwnerApi("/guest/list").then(function (j) {
-      var ps = j.passes || [], live = ps.filter(function (x) { return !x.hidden && (x.state === "active" || x.state === "unclaimed"); });
-      ul.innerHTML = (live.map(function (x) {
-        var st = GP_STATE[x.state] || [x.state, ""];
-        return '<li class="' + st[1] + '"><span class="gp-st">' + st[0] + "</span><code>" + esc(x.id) + "</code>" + sgLvTag(x.lvl) +
-          '<span class="gp-who"><b>' + esc(x.name || "Not claimed yet") + "</b><small>" + (x.state === "active" ? "Until " + esc(sgWhen(x.exp)) + " · " + esc(sgLeft(x.exp)) + " left" + (x.ext && x.ext.state === "pending" ? " · extension asked" : "") : "Claim by " + esc(sgWhen(x.claimBy))) + " · by " + esc(x.by) + "</small></span>" +
-          '<span class="gp-btns"><button class="btn small" data-gpnew="' + esc(x.id) + '" data-live="' + (x.state === "active" ? 1 : 0) + '">New code</button><button class="btn small danger" data-gprv="' + esc(x.id) + '">Revoke</button><button class="btn small" data-gpclr="' + esc(x.id) + '">Clear</button></span></li>';
-      }).join("") || '<li class="none"><span>No live guest passes.</span></li>');
-      sgHistory(ps);
-      sgWireList();
-    }, function (e) { $("#gpMsg").textContent = e instanceof TypeError ? netHelp() : e.message; ul.innerHTML = ""; });
-  }
-  /* Every pass ever issued: to whom, at which level, and what became of it */
-  function sgHistory(ps) {
-    var box = $("#gpHist"); if (!box) return;
-    $("#gpHistN").textContent = plural(ps.length, "pass") + " issued";
-    function out(x) {
-      if (x.state === "active") return "Active until " + sgWhen(x.exp);
-      if (x.state === "unclaimed") return "Not claimed yet";
-      if (x.state === "revoked") return "Revoked by " + (x.revokedBy || "LV7") + ", " + sgWhen(x.revokedAt);
-      if (x.state === "ended") return "Ended by the holder, " + sgWhen(x.endedAt);
-      if (x.state === "expired") return "Ran out of time, " + sgWhen(x.exp);
-      return "Never claimed";
-    }
-    box.innerHTML = ps.length ? '<table class="gp-ht"><thead><tr><th>Pass</th><th>Level</th><th>Holder</th><th>Issued</th><th>Claimed</th><th>Outcome</th><th>Ext.</th><th></th></tr></thead><tbody>' + ps.map(function (x) {
-      var live = x.state === "active" || x.state === "unclaimed";
-      return "<tr><td><code>" + esc(x.id) + "</code>" + (x.fromAsk ? ' <small title="From a visitor request">req</small>' : "") + "</td><td>" + sgLvTag(x.lvl) + "</td><td>" + esc(x.name || "–") + "</td><td>" + esc(sgWhen(x.at)) + "<small>by " + esc(x.by) + "</small></td><td>" + (x.claimedAt ? esc(sgWhen(x.claimedAt)) : "–") + '</td><td class="gp-o-' + esc(x.state) + '">' + esc(out(x)) + "</td><td>" + (x.exts || 0) + "</td><td>" + (live ? "" : '<button class="btn small" data-gpfg="' + esc(x.id) + '" title="Delete this pass from the history">Forget</button>') + "</td></tr>";
-    }).join("") + "</tbody></table>" : '<p class="sub">No guest pass has been issued yet.</p>';
-    $$("[data-gpfg]", box).forEach(function (b) {
-      b.onclick = function () {
-        var id = b.getAttribute("data-gpfg");
-        hpConfirm("Forget " + id + "?", "It is deleted from the history for good, with the holder's name. Use this when someone asks for their name to be removed.", "Forget", "Keep it", "danger").then(function (y) {
-          if (!y) return; b.disabled = true;
-          sgOwnerApi("/guest/forget?id=" + encodeURIComponent(id), "POST").then(function () { status(id + " forgotten"); sgLoad(); }, function (e) { b.disabled = false; $("#gpMsg").textContent = e.message; });
-        });
-      };
-    });
-  }
-  /* The link window for LV7, after a grant or a new code: shown once, with Copy */
-  function sgShowLink(m, k) {
-    var u = sgLink(k.id, k.code);
-    $("#hmTitle", m.el).textContent = "Guest pass " + k.id + " issued";
-    m.body('<p class="gp-lead">' + sgLvTag(k.lvl) + " <b>" + esc(sgLvName(k.lvl)) + "</b> · " + esc(GP_LV_OPENS[k.lvl] || "") + ". It runs 24 hours from the claim, and can be claimed once, by one device, before " + esc(sgWhen(k.claimBy)) + ".</p>" +
-      '<div class="gp-link"><textarea id="gpUrl" readonly rows="2" spellcheck="false" aria-label="Guest pass link">' + esc(u) + '</textarea><button type="button" class="btn small primary" id="gpCopy">Copy</button></div>' +
-      '<p class="hm-note">Send it privately. This link is shown only now; if it is lost, use <b>New code</b> on the pass.</p>');
-    m.actions([{ label: "Done", primary: true, value: true }]);
-    var inp = $("#gpUrl"), cb = $("#gpCopy");
-    inp.addEventListener("focus", function () { inp.select(); });
-    cb.addEventListener("click", function () {
-      function done() { cb.textContent = "Copied"; status("Guest link copied"); blip("go"); }
-      function fallback() { inp.focus(); inp.select(); var ok2 = false; try { ok2 = document.execCommand("copy"); } catch (e) { ok2 = false; } if (ok2) done(); else cb.textContent = "Press Ctrl+C"; }
-      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(u).then(done, fallback); else fallback();
-    });
-    setTimeout(function () { inp.focus(); inp.select(); }, 60);
-  }
-  function sgLvPick(name, sel) {
-    return '<div class="gl-pick" role="radiogroup">' + [2, 3, 5, 6].map(function (l) {
-      return '<label class="gl-opt" style="--hk:' + (KC_LV["LV" + l] || KC_LV.LV3)[1] + '"><input type="radio" name="' + name + '" value="' + l + '"' + (l === sel ? " checked" : "") + "><b>LV" + l + "</b><span>" + esc(sgLvName(l)) + "<small>" + esc(GP_LV_OPENS[l]) + "</small></span></label>";
-    }).join("") + "</div>";
-  }
-  function sgWireList() {
-    $$("[data-gprv]").forEach(function (b) {
-      b.onclick = function () {
-        var id = b.getAttribute("data-gprv");
-        hpConfirm("Revoke guest pass " + id + "?", "Its holder loses access within a minute. This cannot be undone.", "Revoke pass", "Keep it", "danger").then(function (y) {
-          if (!y) return; b.disabled = true;
-          sgOwnerApi("/guest/revoke?id=" + encodeURIComponent(id), "POST").then(function () { status("Guest pass revoked"); blip("go"); sgLoad(); }, function (e) { b.disabled = false; $("#gpMsg").textContent = e.message; });
-        });
-      };
-    });
-    $$("[data-gpclr]").forEach(function (b) {
-      b.onclick = function () {
-        var id = b.getAttribute("data-gpclr");
-        hpConfirm("Clear guest pass " + id + "?", "It is revoked at once and leaves this list. It stays in the history.", "Clear pass", "Keep it", "danger").then(function (y) {
-          if (!y) return; b.disabled = true;
-          sgOwnerApi("/guest/delete?id=" + encodeURIComponent(id), "POST").then(function () { status("Guest pass cleared"); sgLoad(); }, function (e) { b.disabled = false; $("#gpMsg").textContent = e.message; });
-        });
-      };
-    });
-    $$("[data-gpnew]").forEach(function (b) {
-      b.onclick = function () {
-        var id = b.getAttribute("data-gpnew"), live = b.getAttribute("data-live") === "1";
-        hpConfirm("A new code for " + id + "?", live ? "Its holder loses access now; the pass becomes unclaimed again, with a new link for whoever should hold it." : "The old link stops working, and a new one is shown once.", "New code", "Cancel", live ? "danger" : "").then(function (y) {
-          if (!y) return; b.disabled = true;
-          var m = hpModal({ kicker: "Hound ID · Guest Pass", title: "New code", html: '<div class="hm-wait"><span class="spin"></span><b>Making a new code…</b></div>', actions: [] });
-          sgOwnerApi("/guest/reissue?id=" + encodeURIComponent(id), "POST").then(function (k) { sgShowLink(m, k); sgLoad(); }, function (e) { m.body('<div class="hm-err"><b>No new code</b><small>' + esc(e.message) + "</small></div>"); m.actions([{ label: "Close", value: null }]); b.disabled = false; });
-        });
-      };
-    });
-  }
-  function sgAsks() {
-    var ul = $("#gpAsks"); if (!ul) return;
-    sgOwnerApi("/guest/asks").then(function (j) {
-      var a = j.asks || [], open = a.filter(function (x) { return x.state === "pending"; }), done = a.filter(function (x) { return x.state !== "pending"; }), ex = j.extensions || [];
-      function t(at) { return esc(new Date(at).toTimeString().slice(0, 5)) + " · " + esc(msgAgo(at)); }
-      ul.innerHTML = '<li class="gp-h"><b>Extensions</b><span>' + ex.length + "</span></li>" +
-        (ex.map(function (x) { return '<li class="ok"><span class="gp-st">+24 h</span><code>' + esc(x.id) + "</code>" + sgLvTag(x.lvl) + '<span class="gp-who"><b>' + esc(x.name) + "</b><small>Asked " + t(x.ext.at) + " · ends " + esc(sgWhen(x.exp)) + '</small></span><button class="btn small primary" data-exok="' + esc(x.id) + '">Approve</button><button class="btn small" data-exno="' + esc(x.id) + '">Decline</button></li>'; }).join("") || '<li class="none"><span>No extension requests.</span></li>') +
-        '<li class="gp-h"><b>Visitors</b><span>' + open.length + "</span></li>" +
-        (open.map(function (x) { return '<li class="ok"><span class="gp-st">New</span><span class="gp-who"><b>' + esc(x.name) + "</b><small>Asked " + t(x.at) + '</small></span><select class="field gp-sel" data-asklv="' + esc(x.id) + '" aria-label="Clearance for ' + esc(x.name) + '"><option value="2">LV2</option><option value="3" selected>LV3</option><option value="5">LV5 · Low</option><option value="6">LV6 · High</option></select><button class="btn small primary" data-ok="' + esc(x.id) + '">Approve</button><button class="btn small" data-no="' + esc(x.id) + '">Decline</button></li>'; }).join("") || '<li class="none"><span>No visitor requests waiting.</span></li>') +
-        (done.length ? '<li class="gp-h"><b>Answered</b><span>' + done.length + " · kept 2 days</span></li>" + done.map(function (x) { return '<li class="' + (x.state === "approved" ? "ex" : "rv") + '"><span class="gp-st">' + (x.state === "approved" ? "Approved" : "Declined") + '</span><span class="gp-who"><b>' + esc(x.name) + "</b><small>" + t(x.at) + (x.by ? " · by " + esc(x.by) : "") + (x.pass ? " · " + esc(x.pass) + (x.lvl ? " LV" + esc(x.lvl) : "") : "") + "</small></span></li>"; }).join("") : "");
-      $$("[data-ok],[data-no]", ul).forEach(function (b) {
-        b.onclick = function () {
-          var ok2 = b.hasAttribute("data-ok"), id = b.getAttribute(ok2 ? "data-ok" : "data-no"), sel = $('[data-asklv="' + id + '"]', ul), lvl = sel ? sel.value : "3";
-          $$("button, select", b.parentNode).forEach(function (x) { x.disabled = true; });
-          sgOwnerApi("/guest/" + (ok2 ? "approve" : "decline") + "?id=" + encodeURIComponent(id) + (ok2 ? "&lvl=" + encodeURIComponent(lvl) : ""), "POST").then(function (k) {
-            $("#gpMsg").textContent = ok2 ? "Approved as " + k.pass + " at LV" + lvl + ". The pass opens on the visitor's device by itself." : "Declined. They are told on their side.";
-            status(ok2 ? "Guest pass approved" : "Request declined"); blip("go"); sgLoad(); sgAsks();
-          }, function (e) { $("#gpMsg").textContent = e.message; $$("button, select", b.parentNode).forEach(function (x) { x.disabled = false; }); });
-        };
-      });
-      $$("[data-exok],[data-exno]", ul).forEach(function (b) {
-        b.onclick = function () {
-          var ok2 = b.hasAttribute("data-exok"), id = b.getAttribute(ok2 ? "data-exok" : "data-exno");
-          $$("button", b.parentNode).forEach(function (x) { x.disabled = true; });
-          sgOwnerApi("/guest/extend-" + (ok2 ? "approve" : "decline") + "?id=" + encodeURIComponent(id), "POST").then(function () {
-            $("#gpMsg").textContent = ok2 ? id + " runs 24 hours longer. The holder is told within a minute." : "Extension declined. The holder is told within a minute.";
-            status(ok2 ? "Extension approved" : "Extension declined"); blip("go"); sgLoad(); sgAsks();
-          }, function (e) { $("#gpMsg").textContent = e.message; $$("button", b.parentNode).forEach(function (x) { x.disabled = false; }); });
-        };
-      });
-    }, function (e) { ul.innerHTML = '<li class="none"><span>' + esc(e.code === "no_kv" ? "Guest passes need the KV storage on the relay (sign-in setup, section 6)." : e instanceof TypeError ? netHelp() : e.message) + "</span></li>"; });
-  }
-  function sgPanelWire() {
-    sgLoad(); sgAsks();
-    var g = $("#gpGrant");
-    if (g) g.addEventListener("click", function () {
-      if (g.disabled) return;
-      var m = hpModal({ kicker: "Hound ID · Guest Pass", title: "Grant a guest pass", html: "<p>Choose the clearance. The pass runs 24 hours from the claim, on the one device that claims it.</p>" + sgLvPick("gpLv", 3),
-        actions: [{ label: "Cancel", value: null }, { label: "Grant", primary: true, run: grant }] });
-      function grant() {
-        var pick = $('input[name="gpLv"]:checked'), lvl = pick ? +pick.value : 3;
-        g.disabled = true;
-        m.body('<div class="hm-wait"><span class="spin"></span><b>Issuing a guest pass…</b></div>'); m.actions([]);
-        sgOwnerApi("/guest/grant", "POST", { lvl: lvl }).then(function (k) { sgShowLink(m, k); sgLoad(); blip("go"); }, function (e) {
-          m.body('<div class="hm-err"><b>No pass issued</b><small>' + esc(e instanceof TypeError ? netHelp() : e.message) + "</small></div>"); m.actions([{ label: "Close", value: null }]);
-        }).then(function () { setTimeout(function () { g.disabled = false; }, 1500); });
-      }
-    });
-    var all = $("#gpAll");
-    if (all) all.addEventListener("click", function () {
-      hpConfirm("Clear every guest pass?", "Every live pass is revoked at once and leaves the list. The history keeps them all. Requests are not touched.", "Clear all", "Cancel", "danger").then(function (y) {
-        if (!y) return; all.disabled = true;
-        sgOwnerApi("/guest/purge?all=1", "POST").then(function (j) { status(plural(j.cleared || 0, "guest pass") + " cleared"); sgLoad(); }, function (e) { $("#gpMsg").textContent = e.message; }).then(function () { all.disabled = false; });
-      });
-    });
-  }
 
   /* ---------------- Hound ID by GitHub username (ADR 0021: GitHub is the login) ----------------
      The site runs no sign-in and keeps no server. It looks people up by their public GitHub account and shows their
@@ -4034,7 +3169,7 @@
   }
 
   /* ---------------- Router ---------------- */
-  var VIEWS = { briefing: viewBriefing, roadmap: viewRoadmap, team: viewTeam, devlog: function () { location.replace("#/docs/devlog"); }, download: viewDownload, sessions: viewSessions, contribute: viewContribute, verify: viewVerify, profile: viewProfile, guest: viewGuest, g: viewGuest, guides: viewGuides, mods: viewMods, docs: viewDocs, options: viewOptions };
+  var VIEWS = { briefing: viewBriefing, roadmap: viewRoadmap, team: viewTeam, devlog: function () { location.replace("#/docs/devlog"); }, download: viewDownload, sessions: viewSessions, contribute: viewContribute, verify: viewVerify, profile: viewProfile, guides: viewGuides, mods: viewMods, docs: viewDocs, options: viewOptions };
   var goTimer;
   function flash() {
     var st = $("#stage");
@@ -4060,8 +3195,6 @@
     if (booted) flash();
     booted = true;
     var parts = (location.hash || "").replace(/^#\/?/, "").split("/"), name = parts[0];
-    /* A guest pass link: <site>#/GC-00001-7KQ4XW */
-    if (/^GC-\d{5}-/i.test(name)) { parts = ["guest", name]; name = "guest"; }
     var menu = $("#menuView"), view = $("#view");
     $("#keys").innerHTML = VIEWS[name] ? "<kbd>←</kbd><kbd>→</kbd>Section<kbd>Esc</kbd>Menu" : "<kbd>↑</kbd><kbd>↓</kbd>Select<kbd>Enter</kbd>Confirm";
     if (!VIEWS[name]) {
@@ -4084,7 +3217,6 @@
     led($("#ledInfo"), item ? item.title : "");
     document.title = (item ? item.title + " · " : "") + cfg.project;
     VIEWS[name](parts[1]);
-    gateApply(name);
     /* Screen readers hear the new section's name (one short line, not the whole page), and focus moves to its heading */
     if (!same) {
       var sr = $("#srNav"); if (sr) sr.textContent = item ? item.title : "";
@@ -4230,7 +3362,7 @@
   (EMBED && EMBED.config ? Promise.resolve(EMBED.config) : fetchJSON("data/config.json")).then(function (c) {
     cfg = Object.assign({}, DEFAULT_CFG, c, { links: Object.assign({}, DEFAULT_CFG.links, c.links), logo: Object.assign({}, DEFAULT_CFG.logo, c.logo), milestones: Object.assign({}, c.milestones) });
   }, function () { /* keep defaults */ }).then(function () {
-    loadLocal("build").then(function () { applyConfig(); siBadge(); siOrg(); renderMenu(); select(cur, false); route(); preload(); gateBoot(); scrollMarkBoot(); });
+    loadLocal("build").then(function () { applyConfig(); siBadge(); renderMenu(); select(cur, false); route(); preload(); scrollMarkBoot(); });
   });
   window.addEventListener("hashchange", route);
 })();

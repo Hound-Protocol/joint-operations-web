@@ -2,6 +2,11 @@
 
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** starts at **0.1**, the first playable build, with its own changelog.
 
+## Site 2.1.1 · Clean sweep · 2026-12-03
+- **The old sign-in is gone from the code too:** the relay was deleted on Cloudflare and the GitHub App *Hound ID Sign-in* removed, so the site's dormant sign-in, guest pass and clearance-gate code (about 1,100 lines, including `19h-guest.js`) is removed. What stays is the Hound ID core (cards, access rules, certificates) and the top-bar messages.
+- Old guest pass links (`#/GC-…`) now open the main menu.
+- The security policy note in the page now names only GitHub and Discord.
+
 ## Site 2.1.0 · Proof, not trust · 2026-12-03
 - **"This is me" is gone:** anyone could type anyone's GitHub username, so a remembered name proved nothing. Every looked-up card now says **Not proven**, and the top bar shows a card only once it is proven.
 - **Prove it's you:** on your card, **Prove it's you** gives a one-time challenge and the command to sign it with an SSH signing key on your GitHub account. Paste the signature and the browser checks it against GitHub's public key list; only the account's owner can pass. The proof lasts for that tab (at most 8 hours). Your private key never leaves your computer, and there is still no server.

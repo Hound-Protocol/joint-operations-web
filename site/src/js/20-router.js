@@ -1,5 +1,5 @@
   /* ---------------- Router ---------------- */
-  var VIEWS = { briefing: viewBriefing, roadmap: viewRoadmap, team: viewTeam, devlog: function () { location.replace("#/docs/devlog"); }, download: viewDownload, sessions: viewSessions, contribute: viewContribute, verify: viewVerify, profile: viewProfile, guest: viewGuest, g: viewGuest, guides: viewGuides, mods: viewMods, docs: viewDocs, options: viewOptions };
+  var VIEWS = { briefing: viewBriefing, roadmap: viewRoadmap, team: viewTeam, devlog: function () { location.replace("#/docs/devlog"); }, download: viewDownload, sessions: viewSessions, contribute: viewContribute, verify: viewVerify, profile: viewProfile, guides: viewGuides, mods: viewMods, docs: viewDocs, options: viewOptions };
   var goTimer;
   function flash() {
     var st = $("#stage");
@@ -25,8 +25,6 @@
     if (booted) flash();
     booted = true;
     var parts = (location.hash || "").replace(/^#\/?/, "").split("/"), name = parts[0];
-    /* A guest pass link: <site>#/GC-00001-7KQ4XW */
-    if (/^GC-\d{5}-/i.test(name)) { parts = ["guest", name]; name = "guest"; }
     var menu = $("#menuView"), view = $("#view");
     $("#keys").innerHTML = VIEWS[name] ? "<kbd>←</kbd><kbd>→</kbd>Section<kbd>Esc</kbd>Menu" : "<kbd>↑</kbd><kbd>↓</kbd>Select<kbd>Enter</kbd>Confirm";
     if (!VIEWS[name]) {
@@ -49,7 +47,6 @@
     led($("#ledInfo"), item ? item.title : "");
     document.title = (item ? item.title + " · " : "") + cfg.project;
     VIEWS[name](parts[1]);
-    gateApply(name);
     /* Screen readers hear the new section's name (one short line, not the whole page), and focus moves to its heading */
     if (!same) {
       var sr = $("#srNav"); if (sr) sr.textContent = item ? item.title : "";
