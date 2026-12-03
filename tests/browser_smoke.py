@@ -137,6 +137,29 @@ async def check(browser, name, size):
     if not await old_page.locator("#legacy").is_visible():
         failures.append("legacy: fallback page not shown")
     await old_page.close()
+    # Download: the newest probe-* pre-release is offered, newest by probe order, Windows and Linux kits, Discord join
+    rel = '[{"tag_name":"probe-3-0a","draft":false,"prerelease":true,"published_at":"2026-12-03T20:00:00Z","html_url":"https://github.com/x/3a","assets":[]},' \
+          '{"tag_name":"probe-3-0b","draft":false,"prerelease":true,"published_at":"2026-12-03T23:00:00Z","html_url":"https://github.com/x/3b","assets":[' \
+          '{"name":"JO_Workbench-Probe-3-0B-windows.zip","size":2000000,"browser_download_url":"https://github.com/x/w.zip"},' \
+          '{"name":"JO_Workbench-Probe-3-0B-linux.tar.gz","size":2800000,"browser_download_url":"https://github.com/x/l.tgz"},' \
+          '{"name":"SHA256SUMS.txt","size":300,"browser_download_url":"https://github.com/x/s.txt"}]},' \
+          '{"tag_name":"v0.0.1","draft":false,"prerelease":false,"published_at":"2026-10-01T00:00:00Z","html_url":"x","assets":[]}]'
+    for body, want in [(rel, "Probe 3-0B"), ("[]", "Test kits")]:
+        dl = await browser.new_page(viewport=size)
+        def answer(b):
+            return lambda r: r.fulfill(status=200, body=b, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"})
+        await dl.route("https://api.github.com/repos/**/releases*", answer(body))
+        await dl.goto(BASE + "#/download"); await dl.wait_for_timeout(1200)
+        h = await dl.locator(".dl-probe h3").inner_text() if await dl.locator(".dl-probe h3").count() else ""
+        if h.strip() != want:
+            failures.append(f"download: probe panel shows {h!r}, expected {want!r}")
+        if not await dl.locator(".dl-probe .dc-join").count():
+            failures.append("download: probe panel has no Join Discord button")
+        if want.startswith("Probe") and await dl.locator(".dl-probe .dl-files a").count() != 2:
+            failures.append("download: probe panel should offer 2 kits")
+        if await dl.locator(".dl-hero.ready").count():
+            failures.append("download: a probe must not show as a game release")
+        await dl.close()
     return failures
 
 
