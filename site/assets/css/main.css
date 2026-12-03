@@ -2221,3 +2221,10 @@ html.booting .center, html.booting .bar { opacity: 0; }
 .mb-gull { fill: none; stroke: #c9d2d6; stroke-width: 1.1; stroke-linecap: round; opacity: .7; animation: mbGull 140s linear infinite; }
 @keyframes mbGull { 0% { transform: translate(-40px, 220px); } 60% { transform: translate(1240px, 120px); } 100% { transform: translate(1240px, 120px); } }
 .no-motion .mb-gull { display: none; }
+.hid-proof { margin: 12px 0 0; padding: 10px 12px; border-left: 3px solid #c9a24a; background: rgba(201,162,74,.08); font: 300 14px/1.5 var(--ui); color: var(--fg-2); }
+.hid-proof.ok { border-left-color: #7fbf8a; background: rgba(127,191,138,.08); }
+.hid-proof b { color: var(--fg); font-weight: 600; }
+.linkish { background: none; border: 0; padding: 0; color: var(--jo); font: inherit; text-decoration: underline; cursor: pointer; }
+.hid-pbox { margin-top: 14px; display: grid; gap: 8px; }
+.hid-pbox .code { white-space: pre-wrap; word-break: break-all; }
+.hid-pbox textarea { width: 100%; font: 400 12px var(--mono); }

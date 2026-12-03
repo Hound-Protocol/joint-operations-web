@@ -2,6 +2,11 @@
 
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** starts at **0.1**, the first playable build, with its own changelog.
 
+## Site 2.1.0 · Proof, not trust · 2026-12-03
+- **"This is me" is gone:** anyone could type anyone's GitHub username, so a remembered name proved nothing. Every looked-up card now says **Not proven**, and the top bar shows a card only once it is proven.
+- **Prove it's you:** on your card, **Prove it's you** gives a one-time challenge and the command to sign it with an SSH signing key on your GitHub account. Paste the signature and the browser checks it against GitHub's public key list; only the account's owner can pass. The proof lasts for that tab (at most 8 hours). Your private key never leaves your computer, and there is still no server.
+- Anything stored by Site 2.0.0's "This is me" is deleted on the first visit.
+
 ## Site 2.0.0 · GitHub is the login · 2026-12-03
 - **No more sign-in:** a Hound ID is now simply your **GitHub account** ([ADR 0021](https://github.com/Hound-Protocol/Joint-Operations/blob/main/docs/decisions/0021-github-is-the-login.md)). The sign-in window, guest passes, the LV1 clearance window and the Cloudflare relay are gone. The site runs no server and holds no secret; its security policy now allows only GitHub and Discord.
 - **Hound ID lookup:** Profile asks for a GitHub username and shows that account's card (a signed staff card, the owner card or a member card), certificates, contracts and what its clearance opens. **This is me** remembers your username in this browser to show your card in the top bar; **Forget me on this browser** removes it. It proves nothing and opens nothing, and the page says so.
