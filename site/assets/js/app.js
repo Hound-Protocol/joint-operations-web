@@ -892,7 +892,7 @@
       '<g class="mb-water">' + waves + '<g id="mbRings"></g><g id="mbBuoys"></g><g id="mbBoats"></g><g id="mbShips"></g></g>' +
       '<g class="mb-bridges">' + bridges + '<g id="mbWalk"></g></g>' +
       '<g class="mb-plats">' + plats + "</g>" +
-      '<g class="mb-fx" aria-hidden="true"><ellipse class="mb-shade" cx="0" cy="0" rx="190" ry="70"/><g class="mb-tanker" transform="translate(520 760)"><path d="M-34 0 L30 0 L36 -5 L-36 -5 Z"/><rect x="-30" y="-11" width="9" height="6"/><line x1="-25" y1="-11" x2="-25" y2="-15"/><circle cx="-34" cy="-3" r="1.3"/></g><g class="mb-wake" transform="translate(905 470)"><path d="M0 0 Q-30 6 -64 4"/><path d="M0 0 Q-30 -6 -64 -4"/></g><rect class="mb-fog" x="0" y="0" width="520" height="34" rx="17"/><circle class="mb-ring" cx="628" cy="613" r="3.2"/><g class="mb-bollards" transform="translate(600 613)"><path class="mbb-rope" d="M-18 0 Q0 7 18 0"/><circle cx="-18" cy="0" r="2.6"/><circle cx="18" cy="0" r="2.6"/></g><g class="mb-buoy" transform="translate(450 700)"><g class="mby-bob"><path class="mby-body" d="M-6 0 L6 0 L3 -12 L-3 -12 Z"/><line x1="0" y1="-12" x2="0" y2="-17"/><circle class="mby-light" cx="0" cy="-18" r="2"/></g></g><g class="mb-lantern" transform="translate(790 330)"><g class="ml-bob"><path class="ml-hull" d="M-12 0 L12 0 L8 5 L-8 5 Z"/><line x1="0" y1="0" x2="0" y2="-10"/><circle class="ml-light" cx="0" cy="-11" r="2"/></g></g><g id="mbPile"></g><g id="mbCrew"></g><g id="mbCarry"></g><g id="mbCranes"></g><g id="mbComms" class="mb-comms"><rect x="-6" y="-6" width="12" height="12"/><circle class="mb-beacon" cx="0" cy="0" r="2.4"/><line x1="0" y1="0" x2="18" y2="0"/><circle cx="18" cy="0" r="2.2"/><g class="mb-radar" transform="translate(-16 -11)"><circle class="rd" r="8.5"/><g class="mb-rad-spin"><line x1="0" y1="0" x2="8.5" y2="0"/></g></g></g><g id="mbVent"></g><g id="mbWin"></g><line id="mbStar" class="mb-star" x1="0" y1="0" x2="0" y2="0" opacity="0"/><g id="mbFlag" class="mb-flag"><line x1="0" y1="0" x2="0" y2="-26"/><path d="M0 -26 L16 -23 L0 -19 Z"/></g><g id="mbDrop" class="mb-drop" opacity="0"><path class="cn" d="M-11 -20 Q0 -33 11 -20 Z"/><path class="ln" d="M-11 -20 L-3 -5 M11 -20 L3 -5"/><rect class="cr" x="-4" y="-5" width="8" height="7"/></g><g id="mbSearch" class="mb-search"><path d="M0 0 L150 -20 A151 151 0 0 1 150 20 Z"/></g><g id="mbPadL"></g><g id="mbBridgeL"></g><g id="mbSock" class="mb-sock"><line x1="0" y1="0" x2="0" y2="-1"/><path d="M0 0 L16 -3 L16 3 Z"/><circle class="mb-sockl" cx="0" cy="0" r="1.9"/></g><g id="mbSel"><circle class="r1"/><circle class="r2"/></g><g id="mbHeli"></g><g id="mbGulls"></g></g>' +
+      '<g class="mb-fx" aria-hidden="true"><ellipse class="mb-shade" cx="0" cy="0" rx="190" ry="70"/><g class="mb-tanker" transform="translate(520 760)"><path d="M-34 0 L30 0 L36 -5 L-36 -5 Z"/><rect x="-30" y="-11" width="9" height="6"/><line x1="-25" y1="-11" x2="-25" y2="-15"/><circle cx="-34" cy="-3" r="1.3"/></g><g class="mb-wake" transform="translate(905 470)"><path d="M0 0 Q-30 6 -64 4"/><path d="M0 0 Q-30 -6 -64 -4"/></g><path class="mb-gull" d="M-6 0 Q-3 -3 0 0 Q3 -3 6 0"/><rect class="mb-fog" x="0" y="0" width="520" height="34" rx="17"/><circle class="mb-ring" cx="628" cy="613" r="3.2"/><g class="mb-bollards" transform="translate(600 613)"><path class="mbb-rope" d="M-18 0 Q0 7 18 0"/><circle cx="-18" cy="0" r="2.6"/><circle cx="18" cy="0" r="2.6"/></g><g class="mb-buoy" transform="translate(450 700)"><g class="mby-bob"><path class="mby-body" d="M-6 0 L6 0 L3 -12 L-3 -12 Z"/><line x1="0" y1="-12" x2="0" y2="-17"/><circle class="mby-light" cx="0" cy="-18" r="2"/></g></g><g class="mb-lantern" transform="translate(790 330)"><g class="ml-bob"><path class="ml-hull" d="M-12 0 L12 0 L8 5 L-8 5 Z"/><line x1="0" y1="0" x2="0" y2="-10"/><circle class="ml-light" cx="0" cy="-11" r="2"/></g></g><g id="mbPile"></g><g id="mbCrew"></g><g id="mbCarry"></g><g id="mbCranes"></g><g id="mbComms" class="mb-comms"><rect x="-6" y="-6" width="12" height="12"/><circle class="mb-beacon" cx="0" cy="0" r="2.4"/><line x1="0" y1="0" x2="18" y2="0"/><circle cx="18" cy="0" r="2.2"/><g class="mb-radar" transform="translate(-16 -11)"><circle class="rd" r="8.5"/><g class="mb-rad-spin"><line x1="0" y1="0" x2="8.5" y2="0"/></g></g></g><g id="mbVent"></g><g id="mbWin"></g><line id="mbStar" class="mb-star" x1="0" y1="0" x2="0" y2="0" opacity="0"/><g id="mbFlag" class="mb-flag"><line x1="0" y1="0" x2="0" y2="-26"/><path d="M0 -26 L16 -23 L0 -19 Z"/></g><g id="mbDrop" class="mb-drop" opacity="0"><path class="cn" d="M-11 -20 Q0 -33 11 -20 Z"/><path class="ln" d="M-11 -20 L-3 -5 M11 -20 L3 -5"/><rect class="cr" x="-4" y="-5" width="8" height="7"/></g><g id="mbSearch" class="mb-search"><path d="M0 0 L150 -20 A151 151 0 0 1 150 20 Z"/></g><g id="mbPadL"></g><g id="mbBridgeL"></g><g id="mbSock" class="mb-sock"><line x1="0" y1="0" x2="0" y2="-1"/><path d="M0 0 L16 -3 L16 3 Z"/><circle class="mb-sockl" cx="0" cy="0" r="1.9"/></g><g id="mbSel"><circle class="r1"/><circle class="r2"/></g><g id="mbHeli"></g><g id="mbGulls"></g></g>' +
       '<g class="mb-clouds" aria-hidden="true"><ellipse rx="300" ry="170" fill="url(#mbCloudG)"/><ellipse rx="240" ry="140" fill="url(#mbCloudG)"/><ellipse rx="340" ry="190" fill="url(#mbCloudG)"/></g>' +
       '<g class="mb-hud" aria-hidden="true"><path d="M14 44V14h30M1586 44V14h-30M14 856v30h30M1586 856v30h-30"/>' +
       '<g transform="translate(1080 70)"><circle r="20"/><path d="M0 -15L5 4 0 0-5 4z"/><text y="-28">N</text></g></g>' +
@@ -1485,11 +1485,24 @@
       }).join("") + "</ul>" + (c.agents && c.agents.length ? '<p class="kp-agent">With ' + esc(c.agents.join(", ")) + " (credited as the contributors' tool)</p>" : "") + "</details>";
   }
   function conClaimBtn(c) {
+    /* GitHub is the login (ADR 0021): a contract is claimed on its GitHub issue with /claim, which the claims workflow
+       turns into an assignment. The button copies /claim and opens the issue; the board shows the claim on its next check. */
+    if (!siOn()) {
+      if (!c.live) return '<span class="kc-soon">Claims open once it is published on GitHub</span>';
+      return c.status === "done" ? "" : '<a class="btn small primary" data-gh-claim="' + esc(c.id) + '" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">Claim on GitHub</a>';
+    }
     if (!conClaimOn) return "";
     if (!siIn()) return '<button type="button" class="btn small primary" data-claim-in="' + esc(c.id) + '">Sign in to claim</button>';
     return conMine(c) ? '<button type="button" class="btn small" data-unclaim="' + esc(c.id) + '">Unclaim</button>' : '<button type="button" class="btn small primary" data-claim="' + esc(c.id) + '">Claim</button>';
   }
   function conClaimWire() {
+    $$("[data-gh-claim]").forEach(function (a) {
+      a.addEventListener("click", function () {
+        var said = "Comment /claim on the issue to claim " + a.getAttribute("data-gh-claim") + "; /unclaim to leave it";
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText("/claim").then(function () { status("/claim copied. " + said); }, function () { status(said); });
+        else status(said);
+      });
+    });
     $$("[data-claim-in]").forEach(function (b) { b.addEventListener("click", function () { siStart().then(function () { if (currentView === "contribute") drawContribute(); }); }); });
     $$("[data-claim], [data-unclaim]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -1512,6 +1525,16 @@
     cardsAnim = true;
     Promise.all([loadContracts(), loadLocal("contracts"), conLoadClaims()]).then(function () { if (currentView === "contribute") drawContribute(); refreshInfo(); });
   }
+  /* Live board: while the board is open and visible, ask GitHub again every two minutes (the same rhythm as the cache,
+     inside GitHub's limit of 60 requests an hour for visitors) and redraw only when a claim, review or completion changed */
+  function conSig() { return JSON.stringify((data.issues || []).map(function (c) { return [c.num, c.status, (c.by || []).join(",")]; })); }
+  setInterval(function () {
+    if (currentView !== "contribute" || document.hidden || $("#hpModal")) return;
+    var before = conSig(); data.issues = undefined;
+    loadContracts().then(function () {
+      if (currentView === "contribute" && conSig() !== before) { cardsAnim = false; drawContribute(); status("Contract board updated from GitHub"); }
+    }, function () { /* offline: try again next time */ });
+  }, 2 * 60 * 1000 + 5000);
   function drawContribute() {
     var list = contractList(), live = !!(data.issues && data.issues.length);
     var counts = { open: 0, planned: 0, claimed: 0, review: 0, done: 0 };
@@ -1772,6 +1795,7 @@
       if (st && st.who !== who) st = cabX[i] = null;
       var base = { group: a.title, restricted: { area: i, repo: a.repo, card: a.card, need: need } };
       function lock(why) { return [Object.assign({ id: "r" + i + "-restricted", title: a.title + " files", locked: why }, base)]; }
+      if (typeof siOn === "function" && !siOn()) { out = out.concat(lock("gh")); return; }
       if (lvl < need) { out = out.concat(lock("level")); return; }
       if (!st) {
         st = cabX[i] = { who: who, state: "loading", docs: [] };
@@ -1969,6 +1993,17 @@
     var x = doc.restricted, why = doc.locked, signed = typeof siIn === "function" && siIn();
     if (why === "loading") { body.innerHTML = cabClr(true, x).replace("Access granted", "Checking clearance") + loading("Checking your clearance with GitHub"); return; }
     if (why === "empty") { body.innerHTML = cabClr(true, x) + '<div class="empty">No documents here yet<small>' + esc(x.repo) + " is empty.</small></div>"; return; }
+    /* GitHub is the login (ADR 0021): restricted documents are read on GitHub, which lets in the accounts of the right team */
+    if (why === "gh") {
+      body.innerHTML = cabClr(false, x, x.card).replace("Access denied", "Opens on GitHub") +
+        '<div class="ds-tab"><b>' + esc(c[0]) + "</b>" + esc(doc.group) + '</div><div class="ds-folder"><div class="ds-page">' +
+        '<header class="ds-head"><span><img src="assets/brand/hound-protocol-mark-light.svg" alt="" width="20" height="20">Hound Protocol</span>' + cabStamp(x) + '<span class="ds-class">Restricted · ' + esc(x.card) + "</span></header>" +
+        '<h1 class="ds-title">' + esc(doc.group) + ' documents</h1><div class="sh-body ds-body"><p>These documents are for <b>' + esc(x.card) + "</b> and up. They live in a private GitHub repository, and GitHub opens it for the accounts in the matching Hound-Protocol team.</p>" +
+        '<div class="toolbar"><a class="btn primary" href="https://github.com/' + esc(x.repo) + '" target="_blank" rel="noopener noreferrer">Open on GitHub</a><a class="btn" href="#/guides/hp-gde-009">How clearance works</a></div>' +
+        '<p class="sub">GitHub shows <i>404</i> when your account is not in the team yet. Ask Administration.</p></div></div></div>';
+      body.classList.remove("is-denied"); body.classList.remove("in"); void body.offsetWidth; body.classList.add("in");
+      return;
+    }
     var lines = ""; for (var n = 0; n < 14; n++) lines += '<span style="width:' + (55 + (n * 37) % 40) + '%"></span>';
     var msg = why === "level" ? "LV" + x.need + " clearance required." : why === "github" ? "Your card allows it, but GitHub has not given your account access yet." : "Could not reach GitHub to check your clearance.";
     body.innerHTML = cabClr(false, x, x.card) +
@@ -2141,12 +2176,12 @@
         '<section class="ogroup"><div class="label">Data</div>' +
           '<div class="orow"><span>GitHub data<small>Releases and contracts are cached for ' + (cfg.cacheMinutes || 10) + ' minutes</small></span><button class="btn small" id="oclr">Refresh now</button></div>' +
           '<div class="orow"><span>Site build<small>' + esc(buildLabel()) + " · " + esc(cfg.stage) + (data.build && data.build.date ? " · " + esc(fmtDate(data.build.date)) : "") + "</small></span><a class=\"btn small\" href=\"#/docs/devlog\">Dev log</a></div>" +
-          '<div class="orow"><span>Sign-in relay<small id="oRelay">Checking…</small></span><a class="btn small" href="#/docs/signin">Setup</a></div>' +
+          (siOn() ? '<div class="orow"><span>Sign-in relay<small id="oRelay">Checking…</small></span><a class="btn small" href="#/docs/signin">Setup</a></div>' : "") +
           '<div class="orow"><span>Privacy<small>No cookies, analytics or trackers. Settings stay in this browser</small></span><a class="btn small" href="#/docs/privacy">Read</a></div>' +
           '<div class="orow"><span>Restore defaults<small>Resets every setting on this page</small></span><button class="btn small" id="orst">Reset</button></div>' +
         "</section>" +
       "</div>");
-    relayHealth().then(function (h) { var el = $("#oRelay"); if (el) el.textContent = relayLine(h); });
+    if (siOn()) relayHealth().then(function (h) { var el = $("#oRelay"); if (el) el.textContent = relayLine(h); });
     function changed(msg) { store.set(OPT_KEY, opts); applyOpts(); status(msg); var p = presetNow(); $$("[data-preset]").forEach(function (b) { b.classList.toggle("on", b.dataset.preset === p); }); }
     $$("[data-opt]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -3036,7 +3071,7 @@
   }
   /* The badge in the top bar: "Sign in", or the person's level and name */
   function siBadge() {
-    if (!siOn()) { var t = $("#tbId"); if (t) t.remove(); return; }
+    if (!siOn()) { hidBadge(); return; }
     if (!tbMount()) return;
     var b = $("#siBadge"), c = siCard();
     if (c && siSettled()) msgLevel();
@@ -3072,8 +3107,14 @@
   }
   function siTitle(path) { return path.replace(/\.md$/i, "").split("/").pop().replace(/[-_]+/g, " ").replace(/^\w/, function (c) { return c.toUpperCase(); }); }
 
-  function viewProfile() {
+  function viewProfile(who) {
     var v = $("#view");
+    /* GitHub is the login (ADR 0021): with no relay configured, the profile is a Hound ID lookup by GitHub username */
+    if (!siOn()) {
+      v.innerHTML = shell("Hound ID", "Profile", loading("Opening Hound ID"));
+      Promise.all([loadLocal("staff"), loadLocal("records-key"), loadLocal("certificates")]).then(function () { if (currentView === "profile") hidView(who ? decodeURIComponent(who) : ""); });
+      return;
+    }
     v.innerHTML = shell("Hound ID", "Profile", loading("Opening your profile"));
     Promise.all([loadLocal("staff"), loadLocal("records"), loadLocal("records-key"), loadLocal("contracts"), loadLocal("certificates")]).then(function (res) {
       if (currentView !== "profile") return;
@@ -3160,14 +3201,14 @@
   }
   /* For visitors: every card lined up, with one line on how clearance works */
   var SI_LV_INFO = {
-    LV0: "Banned: refused at sign-in, on every linked account.", LV1: "Everyone at first: read every section; acting needs LV2.", LV2: "Signed in with GitHub: your profile and keycard.", LV3: "Contractors: Staff documents, claiming contracts.",
+    LV0: "Banned: cannot claim contracts or join sessions, on any linked account.", LV1: "Everyone: read every section and look up any Hound ID.", LV2: "Every GitHub account: your Hound ID, claiming contracts on GitHub.", LV3: "Contractors: Staff documents on GitHub.",
     LV4: "Quality: reviews and testing.", LV5: "Development: Leads documents, site and contract data.", LV6: "Administration: moderation, Administration documents.", LV7: "The owner: everything."
   };
   function siLevelsIntro() {
     var lv = ["LV0", "LV1", "LV2", "LV3", "LV4", "LV5", "LV6", "LV7"];
     return '<section class="si-levels"><div class="label">Clearance levels</div>' +
-      '<ol class="si-how"><li><b>Sign in with GitHub</b> and you hold a member card, <b>LV2</b>.</li><li><b>Higher cards are earned:</b> a completed contract brings LV3; LV4 to LV6 come with a department. Each staff card is signed, so it cannot be faked.</li>' +
-      '<li><b>GitHub guards the doors:</b> restricted documents live in private repositories that open at their level. A <b>guest pass</b> opens LV2, LV3, LV5 or LV6 for 24 hours; banned accounts are <b>LV0</b>.</li></ol>' +
+      '<ol class="si-how"><li><b>Your GitHub account is your Hound ID</b>: every account holds a member card, <b>LV2</b>.</li><li><b>Higher cards are earned:</b> a completed contract brings LV3; LV4 to LV6 come with a department. Each staff card is signed, so it cannot be faked.</li>' +
+      '<li><b>GitHub guards the doors:</b> restricted documents live in private repositories, and GitHub opens each one to the team at its level. Guests the owner knows get a temporary team invitation; banned accounts are <b>LV0</b>.</li></ol>' +
       '<div class="si-lvrow">' + lv.map(function (l, k) {
         var n = +l.slice(2), spec = { id: n > 2 ? "HND-000" + n : ["REVOKED", "VISITOR", "MEMBER"][n], login: "agent", name: "Agent", github_id: 0, card: l, department: (KC_LV[l] || [""])[0], since: "", status: n === 0 ? "revoked" : "active" };
         return '<figure style="--k:' + k + '">' + keycard(spec, { specimen: true }) + "<figcaption><b>" + esc(l) + " · " + esc((KC_LV[l] || [""])[0]) + "</b>" + esc(SI_LV_INFO[l]) + "</figcaption></figure>";
@@ -3839,6 +3880,129 @@
         sgOwnerApi("/guest/purge?all=1", "POST").then(function (j) { status(plural(j.cleared || 0, "guest pass") + " cleared"); sgLoad(); }, function (e) { $("#gpMsg").textContent = e.message; }).then(function () { all.disabled = false; });
       });
     });
+  }
+
+  /* ---------------- Hound ID by GitHub username (ADR 0021: GitHub is the login) ----------------
+     The site runs no sign-in and keeps no server. It looks people up by their public GitHub account and shows their
+     card (a signed staff card, the owner card named in the site's configuration, or a member card), their certificates
+     and their contracts. "This is me" remembers a username in this browser only, to show that card in the top bar: it
+     proves nothing and opens nothing. Everything that needs proof of who you are happens on GitHub, which checks it:
+     claiming a contract (/claim on its issue) and reading restricted documents (private repositories, by team). */
+  var HID_KEY = "hp.hid";
+  function hidMe() { try { var u = JSON.parse(localStorage.getItem(HID_KEY) || "null"); return u && u.login ? u : null; } catch (e) { return null; } }
+  function hidSetMe(u) {
+    try { if (u) localStorage.setItem(HID_KEY, JSON.stringify({ id: u.id, login: u.login, name: u.name || "", avatar: u.avatar || "" })); else localStorage.removeItem(HID_KEY); } catch (e) { /* storage blocked: this visit only */ }
+    siBadge();
+  }
+  /* GitHub's public profile of one account (cached for an hour per tab) */
+  function hidUser(login) {
+    return gh("/users/" + encodeURIComponent(login), 60).then(function (u) {
+      if (!u || !u.login) throw new Error("No such GitHub account");
+      return { id: u.id, login: u.login, name: u.name || "", avatar: u.avatar_url, type: u.type };
+    });
+  }
+  /* A person's card: their active staff card once its signature checks out, the owner card, or a member card (LV2) */
+  function hidCard(u) {
+    if (!u) return null;
+    var staff = (data.staff && data.staff.staff) || [];
+    var s = staff.filter(function (x) { return x.github_id === u.id && x.status === "active"; })[0];
+    if (s) {
+      var v = siV[s.id];
+      if (!v) siVerify(s);
+      else if (v === "ok" || v === "unsupported") return Object.assign({}, s, { avatar: u.avatar, name: s.name || u.name, unchecked: v === "unsupported" });
+    }
+    if (String(u.id) === String(siCfg().owner || ""))
+      return { id: "OWNER", login: u.login, name: u.name, github_id: u.id, avatar: u.avatar, card: "LV7", department: "Administration", since: "", status: "active", owner: true };
+    return { id: "MEMBER", login: u.login, name: u.name, github_id: u.id, avatar: u.avatar, card: "LV2", department: "Member", since: "", status: "active", member: true };
+  }
+  /* The top bar: the remembered person's card, or a way to look yourself up */
+  function hidBadge() {
+    if (!tbMount()) return;
+    var b = $("#siBadge"), me = hidMe(), c = me ? hidCard(me) : null, lv = c ? KC_LV[c.card] || KC_LV.LV2 : null;
+    b.style.setProperty("--hk", lv ? lv[1] : "var(--jo)");
+    $("#tbId").style.setProperty("--hk", lv ? lv[1] : "var(--jo)");
+    b.innerHTML = c
+      ? '<span class="sb-pic"><img src="' + esc(kcPhoto(c)) + '" alt="" referrerpolicy="no-referrer" data-err="remove"></span>' +
+        '<span class="sb-txt"><b>' + esc(c.name || c.login) + "</b><small>Hound ID · " + esc(lv[0]) + "</small></span>" +
+        '<span class="sb-lv"><small>LV</small>' + esc(String(c.card).slice(2)) + "</span>"
+      : '<span class="sb-pic id">ID</span><span class="sb-txt"><b>Hound ID</b><small>Look up your card</small></span>';
+    b.classList.toggle("in", !!c); b.classList.remove("guest");
+    b.setAttribute("aria-label", c ? "Hound ID of " + (c.name || c.login) + ", " + c.card : "Hound ID: look up your card");
+  }
+  /* Contracts that name this person on GitHub: working on (assigned) or completed (closed while assigned) */
+  function hidContracts(login) {
+    var me = String(login).toLowerCase();
+    return (data.issues || []).filter(function (c) { return (c.by || []).some(function (b) { return String(b).toLowerCase() === me; }); });
+  }
+  function hidContractList(list) {
+    if (!list.length) return '<p class="sub">No contracts yet. Pick one on the <a href="#/contribute">contract board</a> and comment <code>/claim</code> on its GitHub issue.</p>';
+    return '<ul class="hid-cons">' + list.map(function (c) {
+      return '<li class="st-' + esc(c.status) + '"><a href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(c.id) + "</b>" + esc(c.title) + "</a><em>" + (c.status === "done" ? "Completed" : c.status === "review" ? "In review" : "Working on it") + "</em></li>";
+    }).join("") + "</ul>";
+  }
+  /* The profile: one person's Hound ID, or the lookup when nobody is named */
+  function hidView(login) {
+    var me = hidMe();
+    if (!login && me) login = me.login;
+    $("#vb").innerHTML = loading(login ? "Looking up " + login + " on GitHub" : "Opening Hound ID");
+    if (!login) { hidLookup(); return; }
+    Promise.all([hidUser(login), loadContracts().then(null, function () { return null; })]).then(function (res) {
+      if (currentView !== "profile") return;
+      var u = res[0], c = hidCard(u), mine = !!(me && String(me.id) === String(u.id)), lvl = +String(c.card).slice(2);
+      var cardLine = c.owner ? "Owner card, as named in this site's configuration." : c.member ? 'Member card: anyone with a GitHub account. Staff cards are issued by Administration (<a href="#/guides/hp-gde-009">how</a>).' : 'Signed staff card <a href="#/verify/' + esc(c.id) + '">' + esc(c.id) + "</a>, checked against the published records key.";
+      $("#vb").innerHTML =
+        '<div class="kc-profile">' + keycard(c, { big: true }) +
+        '<div class="kc-side"><dl class="kc-facts">' +
+          '<div><dt>GitHub</dt><dd><a href="https://github.com/' + encodeURIComponent(u.login) + '" target="_blank" rel="noopener noreferrer">' + esc(u.login) + "</a> · account #" + esc(u.id) + "</dd></div>" +
+          "<div><dt>Card</dt><dd>" + cardLine + "</dd></div>" +
+          "<div><dt>Contracts</dt><dd>" + hidContractList(hidContracts(u.login)) + "</dd></div></dl>" +
+          '<div class="toolbar hid-act">' + (mine ? '<button type="button" class="btn" id="hidForget">Forget me on this browser</button>' : '<button type="button" class="btn primary" id="hidMine">This is me</button>') +
+          '<button type="button" class="btn" id="hidOther">Look up someone else</button></div>' +
+          '<p class="sub hid-note">Hound IDs come from public GitHub accounts. "This is me" only remembers the name in this browser; GitHub checks who you are when you claim a contract or open a restricted document.</p>' +
+        "</div></div>" +
+        siCerts(c) + hidAccess(lvl);
+      var keysP = loadLocal("records-key");
+      if (!c.member && !c.owner) keysP.then(function (k) { if (k && k.keys && k.keys.length) markVerified([c], k.keys); });
+      else $$('.kc-profile [data-rid] .vs').forEach(function (el) { el.innerHTML = '<span class="status ' + (c.owner ? "done" : "planned") + '">' + (c.owner ? "Owner" : "Member") + "</span>"; });
+      var mb = $("#hidMine"); if (mb) mb.addEventListener("click", function () { hidSetMe(u); status("Remembered as " + u.login); hidView(u.login); });
+      var fb = $("#hidForget"); if (fb) fb.addEventListener("click", function () { hidSetMe(null); status("Forgotten on this browser"); location.hash = "#/profile"; hidView(""); });
+      $("#hidOther").addEventListener("click", function () { hidLookup(); });
+      if (location.hash.replace(/^#\/?/, "") !== "profile/" + u.login) history.replaceState(null, "", "#/profile/" + encodeURIComponent(u.login));
+    }, function (e) {
+      if (currentView !== "profile") return;
+      hidLookup(e && /404/.test(String(e.message)) ? "There is no GitHub account called " + login + "." : "Could not reach GitHub. Try again in a minute.", login);
+    });
+  }
+  function hidLookup(err, value) {
+    $("#vb").innerHTML =
+      '<div class="kc-profile">' + keycard(KC_SPECIMEN, { big: true, specimen: true }) +
+      '<div class="si-intro"><h3>Your Hound ID</h3>' +
+        "<p>Your Hound ID is your GitHub account. Type a GitHub username to see its card, certificates and contracts.</p>" +
+        '<form class="hid-form" id="hidForm"><label><span>GitHub username</span><input id="hidName" type="text" maxlength="39" autocomplete="username" spellcheck="false" autocapitalize="off" placeholder="your-github-name" value="' + esc(value || "") + '"></label>' +
+        '<label class="hm-check"><input type="checkbox" id="hidRem" checked><span><b>This is me</b><small>Remember it in this browser, to show your card in the top bar. Leave it off on shared computers.</small></span></label>' +
+        '<p class="ga-msg" id="hidMsg" aria-live="polite">' + esc(err || "") + '</p><div class="toolbar"><button class="btn primary" type="submit">Show my Hound ID</button>' +
+        '<a class="btn" href="https://github.com/signup" target="_blank" rel="noopener noreferrer">No GitHub account? Create one</a></div></form>' +
+        '<p class="sub">How it works and what is kept: <a href="#/docs/signin">Hound ID</a> · <a href="#/docs/privacy">privacy</a></p></div></div>' + siLevelsIntro();
+    var f = $("#hidForm"), inp = $("#hidName");
+    if (inp && !value) inp.focus();
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var n = String(inp.value || "").trim().replace(/^@/, "");
+      if (!/^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/.test(n)) { $("#hidMsg").textContent = "That is not a GitHub username: letters, digits and single hyphens, up to 39 characters."; inp.focus(); return; }
+      var rem = $("#hidRem").checked;
+      $("#hidMsg").textContent = "Looking up " + n + "…";
+      hidUser(n).then(function (u) {
+        if (rem) hidSetMe(u);
+        location.hash = "#/profile/" + encodeURIComponent(u.login);
+      }, function (er) { $("#hidMsg").textContent = er && /404/.test(String(er.message)) ? "There is no GitHub account called " + n + "." : "Could not reach GitHub. Try again in a minute."; });
+    });
+  }
+  /* What each card opens: the rights from ADR 0011 (config.signin.access), restricted areas as their GitHub repositories */
+  function hidAccess(lvl) {
+    var areas = siCfg().areas || [];
+    return siAccess(lvl, areas).replace(/<p class="sub ax-note">[\s\S]*?<\/p>/, "") +
+      '<p class="sub ax-note">GitHub decides who can read the restricted documents, through the teams of the Hound-Protocol organization: ' +
+      areas.map(function (a) { return '<a href="https://github.com/' + esc(a.repo) + '" target="_blank" rel="noopener noreferrer">' + esc(a.title) + "</a> (" + esc(a.card) + ")"; }).join(" · ") + ".</p>";
   }
 
   /* ---------------- Router ---------------- */

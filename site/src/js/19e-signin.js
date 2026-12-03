@@ -155,7 +155,7 @@
   }
   /* The badge in the top bar: "Sign in", or the person's level and name */
   function siBadge() {
-    if (!siOn()) { var t = $("#tbId"); if (t) t.remove(); return; }
+    if (!siOn()) { hidBadge(); return; }
     if (!tbMount()) return;
     var b = $("#siBadge"), c = siCard();
     if (c && siSettled()) msgLevel();
@@ -191,8 +191,14 @@
   }
   function siTitle(path) { return path.replace(/\.md$/i, "").split("/").pop().replace(/[-_]+/g, " ").replace(/^\w/, function (c) { return c.toUpperCase(); }); }
 
-  function viewProfile() {
+  function viewProfile(who) {
     var v = $("#view");
+    /* GitHub is the login (ADR 0021): with no relay configured, the profile is a Hound ID lookup by GitHub username */
+    if (!siOn()) {
+      v.innerHTML = shell("Hound ID", "Profile", loading("Opening Hound ID"));
+      Promise.all([loadLocal("staff"), loadLocal("records-key"), loadLocal("certificates")]).then(function () { if (currentView === "profile") hidView(who ? decodeURIComponent(who) : ""); });
+      return;
+    }
     v.innerHTML = shell("Hound ID", "Profile", loading("Opening your profile"));
     Promise.all([loadLocal("staff"), loadLocal("records"), loadLocal("records-key"), loadLocal("contracts"), loadLocal("certificates")]).then(function (res) {
       if (currentView !== "profile") return;
@@ -279,14 +285,14 @@
   }
   /* For visitors: every card lined up, with one line on how clearance works */
   var SI_LV_INFO = {
-    LV0: "Banned: refused at sign-in, on every linked account.", LV1: "Everyone at first: read every section; acting needs LV2.", LV2: "Signed in with GitHub: your profile and keycard.", LV3: "Contractors: Staff documents, claiming contracts.",
+    LV0: "Banned: cannot claim contracts or join sessions, on any linked account.", LV1: "Everyone: read every section and look up any Hound ID.", LV2: "Every GitHub account: your Hound ID, claiming contracts on GitHub.", LV3: "Contractors: Staff documents on GitHub.",
     LV4: "Quality: reviews and testing.", LV5: "Development: Leads documents, site and contract data.", LV6: "Administration: moderation, Administration documents.", LV7: "The owner: everything."
   };
   function siLevelsIntro() {
     var lv = ["LV0", "LV1", "LV2", "LV3", "LV4", "LV5", "LV6", "LV7"];
     return '<section class="si-levels"><div class="label">Clearance levels</div>' +
-      '<ol class="si-how"><li><b>Sign in with GitHub</b> and you hold a member card, <b>LV2</b>.</li><li><b>Higher cards are earned:</b> a completed contract brings LV3; LV4 to LV6 come with a department. Each staff card is signed, so it cannot be faked.</li>' +
-      '<li><b>GitHub guards the doors:</b> restricted documents live in private repositories that open at their level. A <b>guest pass</b> opens LV2, LV3, LV5 or LV6 for 24 hours; banned accounts are <b>LV0</b>.</li></ol>' +
+      '<ol class="si-how"><li><b>Your GitHub account is your Hound ID</b>: every account holds a member card, <b>LV2</b>.</li><li><b>Higher cards are earned:</b> a completed contract brings LV3; LV4 to LV6 come with a department. Each staff card is signed, so it cannot be faked.</li>' +
+      '<li><b>GitHub guards the doors:</b> restricted documents live in private repositories, and GitHub opens each one to the team at its level. Guests the owner knows get a temporary team invitation; banned accounts are <b>LV0</b>.</li></ol>' +
       '<div class="si-lvrow">' + lv.map(function (l, k) {
         var n = +l.slice(2), spec = { id: n > 2 ? "HND-000" + n : ["REVOKED", "VISITOR", "MEMBER"][n], login: "agent", name: "Agent", github_id: 0, card: l, department: (KC_LV[l] || [""])[0], since: "", status: n === 0 ? "revoked" : "active" };
         return '<figure style="--k:' + k + '">' + keycard(spec, { specimen: true }) + "<figcaption><b>" + esc(l) + " · " + esc((KC_LV[l] || [""])[0]) + "</b>" + esc(SI_LV_INFO[l]) + "</figcaption></figure>";

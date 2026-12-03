@@ -23,36 +23,23 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 BASE = f"http://127.0.0.1:{server.server_address[1]}/"
 
 
-RELAY = "https://hp-signin.trueman-truetown.workers.dev/**"
-NO_KV = lambda r: r.fulfill(status=503, body='{"error":"test","code":"no_kv"}', content_type="application/json", headers={"Access-Control-Allow-Origin": "*"})
 
 
 async def check(browser, name, size):
     failures = []
-    # LV1 (not signed in): the welcome window; every section readable; acting (claiming) asks for LV2
+    # A visitor (ADR 0021, GitHub is the login): no clearance window, every section open, the Hound ID lookup on Profile
     gate = await browser.new_page(viewport=size)
-    await gate.route(RELAY, lambda r: r.fulfill(status=200, body='{"claims":{}}', content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}) if "/claims" in r.request.url else NO_KV(r))
     await gate.goto(BASE + "#/contribute"); await gate.wait_for_timeout(2200)
-    if await gate.locator("#gate").count():
-        failures.append("gate: Contribute should be readable at LV1")
-    if not await gate.locator("#hpModal.hm-gate").count():
-        failures.append("gate: welcome window missing at LV1")
-    await gate.keyboard.press("Escape"); await gate.wait_for_timeout(400)
-    if not await gate.locator("[data-claim-in]").count():
-        failures.append("gate: LV1 should see 'Sign in to claim' on contract cards")
-    await gate.goto(BASE + "#/roadmap"); await gate.wait_for_timeout(700)
-    if await gate.locator("#gate").count():
-        failures.append("gate: Roadmap should be open at LV1")
+    if await gate.locator("#gate").count() or await gate.locator("#hpModal.hm-gate").count():
+        failures.append("visitor: no clearance window or gate should show")
     await gate.goto(BASE + "#/profile"); await gate.wait_for_timeout(900)
-    if not await gate.locator("#vb .hk").count() or not await gate.locator("#siGo, .si-intro .note").count():
-        failures.append("profile: signed-out view missing")
+    if not await gate.locator("#vb .hk").count() or not await gate.locator("#hidForm #hidName").count():
+        failures.append("profile: Hound ID lookup missing")
     await gate.close()
-    # Everything else as a signed-in member (LV2), with the GitHub API answered locally
+    # Everything else as someone who said "This is me", with GitHub's public profile answered locally
     page = await browser.new_page(viewport=size)
-    await page.add_init_script("try{localStorage.setItem('hp.verified','1');sessionStorage.setItem('hp.signin',JSON.stringify({token:'test',exp:Date.now()+3600e3,user:{id:1,login:'tester',name:'Tester',avatar:''},org:{at:Date.now(),role:''}}))}catch(e){}")
-    await page.route("https://api.github.com/user**", lambda r: r.fulfill(status=404, body="{}", content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}))
-    # Never call the live sign-in relay from tests: answer as a relay without storage would, with CORS headers
-    await page.route("https://hp-signin.trueman-truetown.workers.dev/**", lambda r: r.fulfill(status=503, body='{"error":"test","code":"no_kv"}', content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}))
+    await page.add_init_script("try{localStorage.setItem('hp.hid',JSON.stringify({id:1,login:'tester',name:'Tester',avatar:''}))}catch(e){}")
+    await page.route("https://api.github.com/users/tester", lambda r: r.fulfill(status=200, body='{"id":1,"login":"tester","name":"Tester","avatar_url":"","type":"User"}', content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}))
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     await page.goto(BASE)
@@ -84,8 +71,8 @@ async def check(browser, name, size):
     if "#/docs/devlog" not in page.url or await page.locator("#docBody[data-id=devlog]").count() != 1:
         failures.append("devlog: old link does not open the Dev Log document")
     await page.goto(BASE + "#/profile"); await page.wait_for_timeout(900)
-    if not await page.locator("#vb .hk").count() or not await page.locator("#siOut").count():
-        failures.append("profile: signed-in view missing")
+    if not await page.locator("#vb .hk").count() or not await page.locator("#hidForget").count() or "Tester" not in (await page.get_attribute("#siBadge", "aria-label") or ""):
+        failures.append("profile: the remembered Hound ID is missing")
     await page.goto(BASE + "#/verify"); await page.wait_for_timeout(900)
     if not await page.locator(".hks .hk").count() or not await page.locator("#kcCh").inner_text():
         failures.append("verify: keycards or Hound ID challenge missing")
@@ -123,8 +110,9 @@ async def check(browser, name, size):
     if "ACCESS GRANTED" not in (await page.inner_text("#docBody")).upper():
         failures.append("docs: clearance line missing above a public document")
     await page.goto(BASE + "#/docs/r1-restricted"); await page.wait_for_timeout(1500)
-    if not await page.locator("#docBody .ad-box").count() or "LV5" not in await page.inner_text("#docBody .ad-box"):
-        failures.append("docs: a restricted area did not show access denied with its level")
+    body = await page.inner_text("#docBody")
+    if "OPEN ON GITHUB" not in body.upper() or "LV5" not in body:
+        failures.append("docs: a restricted area should point to GitHub, with its level")
     await page.goto(BASE + "#/guides"); await page.wait_for_timeout(1200)
     await page.fill("#hq", "linux"); await page.wait_for_timeout(1500)
     codes = await page.locator("#hbList .mini .m-top b").all_inner_texts()

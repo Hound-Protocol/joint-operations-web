@@ -85,11 +85,24 @@
       }).join("") + "</ul>" + (c.agents && c.agents.length ? '<p class="kp-agent">With ' + esc(c.agents.join(", ")) + " (credited as the contributors' tool)</p>" : "") + "</details>";
   }
   function conClaimBtn(c) {
+    /* GitHub is the login (ADR 0021): a contract is claimed on its GitHub issue with /claim, which the claims workflow
+       turns into an assignment. The button copies /claim and opens the issue; the board shows the claim on its next check. */
+    if (!siOn()) {
+      if (!c.live) return '<span class="kc-soon">Claims open once it is published on GitHub</span>';
+      return c.status === "done" ? "" : '<a class="btn small primary" data-gh-claim="' + esc(c.id) + '" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">Claim on GitHub</a>';
+    }
     if (!conClaimOn) return "";
     if (!siIn()) return '<button type="button" class="btn small primary" data-claim-in="' + esc(c.id) + '">Sign in to claim</button>';
     return conMine(c) ? '<button type="button" class="btn small" data-unclaim="' + esc(c.id) + '">Unclaim</button>' : '<button type="button" class="btn small primary" data-claim="' + esc(c.id) + '">Claim</button>';
   }
   function conClaimWire() {
+    $$("[data-gh-claim]").forEach(function (a) {
+      a.addEventListener("click", function () {
+        var said = "Comment /claim on the issue to claim " + a.getAttribute("data-gh-claim") + "; /unclaim to leave it";
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText("/claim").then(function () { status("/claim copied. " + said); }, function () { status(said); });
+        else status(said);
+      });
+    });
     $$("[data-claim-in]").forEach(function (b) { b.addEventListener("click", function () { siStart().then(function () { if (currentView === "contribute") drawContribute(); }); }); });
     $$("[data-claim], [data-unclaim]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -112,6 +125,16 @@
     cardsAnim = true;
     Promise.all([loadContracts(), loadLocal("contracts"), conLoadClaims()]).then(function () { if (currentView === "contribute") drawContribute(); refreshInfo(); });
   }
+  /* Live board: while the board is open and visible, ask GitHub again every two minutes (the same rhythm as the cache,
+     inside GitHub's limit of 60 requests an hour for visitors) and redraw only when a claim, review or completion changed */
+  function conSig() { return JSON.stringify((data.issues || []).map(function (c) { return [c.num, c.status, (c.by || []).join(",")]; })); }
+  setInterval(function () {
+    if (currentView !== "contribute" || document.hidden || $("#hpModal")) return;
+    var before = conSig(); data.issues = undefined;
+    loadContracts().then(function () {
+      if (currentView === "contribute" && conSig() !== before) { cardsAnim = false; drawContribute(); status("Contract board updated from GitHub"); }
+    }, function () { /* offline: try again next time */ });
+  }, 2 * 60 * 1000 + 5000);
   function drawContribute() {
     var list = contractList(), live = !!(data.issues && data.issues.length);
     var counts = { open: 0, planned: 0, claimed: 0, review: 0, done: 0 };

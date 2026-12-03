@@ -2,6 +2,14 @@
 
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** starts at **0.1**, the first playable build, with its own changelog.
 
+## Site 2.0.0 · GitHub is the login · 2026-12-03
+- **No more sign-in:** a Hound ID is now simply your **GitHub account** ([ADR 0021](https://github.com/Hound-Protocol/Joint-Operations/blob/main/docs/decisions/0021-github-is-the-login.md)). The sign-in window, guest passes, the LV1 clearance window and the Cloudflare relay are gone. The site runs no server and holds no secret; its security policy now allows only GitHub and Discord.
+- **Hound ID lookup:** Profile asks for a GitHub username and shows that account's card (a signed staff card, the owner card or a member card), certificates, contracts and what its clearance opens. **This is me** remembers your username in this browser to show your card in the top bar; **Forget me on this browser** removes it. It proves nothing and opens nothing, and the page says so.
+- **Claiming on GitHub:** contract cards that are published as GitHub issues show **Claim on GitHub**: it copies `/claim` and opens the issue. The claims workflow assigns you. The board asks GitHub again every two minutes while it is open and redraws when a claim, review or completion changes.
+- **Restricted documents on GitHub:** the Library's Staff, Leads and Administration drawers show **Open on GitHub**. GitHub opens the private repositories to the members of the right team.
+- **Removed:** the relay row in Options, the relay tests and the relay's code. The handbooks, privacy page and sign-in setup are updated in the mod repository.
+- **Roadmap:** this release's base detail is a gull gliding across the base every few minutes, drawn by CSS alone.
+
 ## Site 1.8.0 · Own quarters · 2026-10-25
 - **The website has its own repository:** the site code, build tools, tests and this changelog moved to [joint-operations-web](https://github.com/Hound-Protocol/joint-operations-web). The [Joint-Operations](https://github.com/Hound-Protocol/Joint-Operations) repository is for the mod itself: its documents, research, handbook and project records.
 - **New address:** https://hound-protocol.github.io/joint-operations-web/. The old address forwards every page to the same page here, keeping links in Discord and elsewhere working.

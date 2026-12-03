@@ -2,7 +2,7 @@
   "project": "Joint Operations",
   "team": "Hound Protocol",
   "tagline": "Metal Gear Solid V, now with up to 16 players",
-  "version": "1.8.0",
+  "version": "2.0.0",
   "stage": "Mod 0.1 in development",
   "repo": "Hound-Protocol/Joint-Operations",
   "branch": "main",
@@ -77,7 +77,7 @@
     }
   },
   "signin": {
-    "relay": "https://hp-signin.trueman-truetown.workers.dev",
+    "relay": "",
     "areas": [
       {
         "repo": "Hound-Protocol/hp-staff",
@@ -103,8 +103,7 @@
             "t": "Read every section, the Library and the Handbook"
           },
           {
-            "t": "Request a guest pass",
-            "s": "LV2, LV3, LV5 or LV6, approved by LV7"
+            "t": "Look up any Hound ID by GitHub username"
           }
         ]
       },
@@ -112,14 +111,15 @@
         "card": "LV2",
         "items": [
           {
-            "t": "Your profile and keycard"
+            "t": "Your Hound ID: your GitHub account, with your profile and keycard"
           },
           {
-            "t": "Claim contracts and download builds"
+            "t": "Claim contracts on GitHub",
+            "s": "Comment /claim on the issue"
           },
           {
-            "t": "Report content",
-            "s": "Planned"
+            "t": "Download builds",
+            "s": "From 0.1"
           },
           {
             "t": "Follow sessions",
@@ -132,10 +132,6 @@
         "items": [
           {
             "area": 0
-          },
-          {
-            "t": "Claim contracts",
-            "s": "After 0.1"
           },
           {
             "t": "Upload mods for review",
@@ -204,7 +200,6 @@
       "login": "Forge77",
       "name": "TrueMan",
       "department": "Administration"
-    },
-    "relayVersion": 4
+    }
   }
 }
