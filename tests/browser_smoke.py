@@ -22,6 +22,13 @@ server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 BASE = f"http://127.0.0.1:{server.server_address[1]}/"
 
+# Sign-in test passes: signed by a throwaway key made only for this test (never used by the real Worker)
+SI_PUB = "4upLcfnuRlLVmQ48JuUVG67sNd6NBy1y3mVpsDcLQDM="
+SI_N = "testnonce_0123456789abcd"
+SI_GH = "eyJ2IjoxLCJuIjoidGVzdG5vbmNlXzAxMjM0NTY3ODlhYmNkIiwiaWF0IjoxNzY0ODAwMDAwLCJleHAiOjQxMDI0NDQ4MDAsInAiOiJnaXRodWIiLCJpZCI6IjQyNDIiLCJsb2dpbiI6InRlc3RlciIsIm5hbWUiOiJUZXN0IEVyIiwiYXZhdGFyIjoiaHR0cHM6Ly9hdmF0YXJzLmdpdGh1YnVzZXJjb250ZW50LmNvbS91LzQyNDIifQ.kF_tV-94ymGFtWV6gkJX6jx8piE5mQTV2PScysFU3aEGnflGV9s51dysDZzhO1qi8tZiWn2HkTa3qfDbsLl7DA"
+SI_STEAM = "eyJ2IjoxLCJuIjoidGVzdG5vbmNlXzAxMjM0NTY3ODlhYmNkIiwiaWF0IjoxNzY0ODAwMDAwLCJleHAiOjQxMDI0NDQ4MDAsInAiOiJzdGVhbSIsImlkIjoiNzY1NjExOTc5NjAyODc5MzAiLCJsb2dpbiI6IiIsIm5hbWUiOiIifQ.bLHnhao6se6anXygzw3zPmoUqK-C0UA11rnjk_iYfzuH-6SVIbp8vwD06vfCouzbWpECytnXIJsRnPOzaiiSCQ"
+SI_OLD = "eyJ2IjoxLCJuIjoidGVzdG5vbmNlXzAxMjM0NTY3ODlhYmNkIiwiaWF0IjoxNzY0ODAwMDAwLCJleHAiOjE3NjQ4MDAxMDAsInAiOiJnaXRodWIiLCJpZCI6IjQyNDIiLCJsb2dpbiI6InRlc3RlciIsIm5hbWUiOiIifQ.fH8exui62DlBTSooM0_gvego-jgKrztQusWQq617USFmELLtAaJPxi9UAVoShcxdwpUFxMEI6pAJ684jvmdRAQ"
+
 
 
 
@@ -160,6 +167,46 @@ async def check(browser, name, size):
         if await dl.locator(".dl-hero.ready").count():
             failures.append("download: a probe must not show as a game release")
         await dl.close()
+    # Sign-in (ADR 0022): hidden until configured; passes signed by a throwaway test key, checked in the browser
+    si = await browser.new_page(viewport=size)
+    await si.goto(BASE + "#/signin"); await si.wait_for_timeout(900)
+    if not await si.locator("#vb .si-prov").count() == 3 or await si.locator("#vb [data-in]:not([disabled])").count():
+        failures.append("signin: without a configured Worker the three buttons should show, switched off")
+    await si.close()
+    si = await browser.new_page(viewport=size)
+    async def cfg_auth(route):
+        r = await route.fetch(); c = await r.json()
+        c["signin"]["auth"] = {"url": "https://hp-auth.test.workers.dev", "passKey": SI_PUB}
+        await route.fulfill(response=r, json=c)
+    await si.route("**/data/config.json*", cfg_auth)
+    await si.route("https://hp-auth.test.workers.dev/**", lambda r: r.fulfill(status=200, body="worker", content_type="text/plain"))
+    await si.goto(BASE + "#/signin"); await si.wait_for_timeout(900)
+    await si.evaluate("n => sessionStorage.setItem('hp.signin.n', n)", SI_N)
+    for bad, why in [(SI_GH[:-6] + "AAAAAA", "tampered"), (SI_OLD, "expired")]:
+        await si.goto(BASE + "#/signin/" + bad); await si.wait_for_timeout(700)
+        if not await si.locator("#vb .ga-msg[role=alert]").count() or "signed in" in (await si.locator("#siBadge").text_content() or "").lower():
+            failures.append(f"signin: a {why} pass must be refused")
+    await si.evaluate("n => sessionStorage.setItem('hp.signin.n', n)", SI_N)
+    await si.goto(BASE + "#/signin/" + SI_STEAM); await si.wait_for_timeout(900)
+    if "steam" not in (await si.locator("#siBadge").text_content() or "").lower():
+        failures.append("signin: Steam pass not shown in the top bar")
+    await si.goto(BASE + "#/signin/" + SI_GH); await si.wait_for_timeout(900)
+    if await si.locator("#vb .ga-msg[role=alert]").count() == 0 and "signed in" in (await si.locator("#siBadge").text_content() or "").lower():
+        failures.append("signin: a pass whose one-time number was used must not be accepted again")
+    await si.evaluate("n => sessionStorage.setItem('hp.signin.n', n)", SI_N)
+    await si.goto(BASE + "#/signin/" + SI_GH); await si.wait_for_timeout(1200)
+    t = (await si.locator("#siBadge").text_content() or "").lower()
+    if "signed in" not in t or "test er" not in t:
+        failures.append(f"signin: GitHub pass should show the Hound ID in the top bar, got {t!r}")
+    if "#/signin/" in si.url:
+        failures.append("signin: the pass must not stay in the address bar")
+    await si.goto(BASE + "#/signin"); await si.wait_for_timeout(700)
+    if await si.locator("#vb .si-prov.in").count() != 2:
+        failures.append("signin: GitHub and Steam should show as signed in")
+    await si.locator('#vb [data-in="discord"]').click(); await si.wait_for_timeout(700)
+    if not si.url.startswith("https://hp-auth.test.workers.dev/start/discord?n="):
+        failures.append(f"signin: Sign in with Discord should go to the Worker, went to {si.url}")
+    await si.close()
     return failures
 
 
