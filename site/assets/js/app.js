@@ -1291,22 +1291,28 @@
     windows: ["Install Metal Gear Solid V from Steam and start it once.", "Download the latest release.", "Run the installer. It backs up your saves first.", "Start the game, then host a session or join one from the Session Browser."],
     linux: ["Install Metal Gear Solid V in Steam and start it once with Proton.", "Download the same release as Windows and install it into the game folder.", 'In Steam, open MGSV → Properties → Launch Options and paste:<br><code>WINEDLLOVERRIDES="dinput8=n,b" %command%</code>', 'Start the game. Full steps and Bazzite notes: <a href="#/guides/hp-gde-002">Linux and Proton Guide</a>.']
   };
-  /* Probes: test kits published as GitHub pre-releases tagged probe-<n>-<m><x> (JO_Workbench). The newest one is shown
-     here, so the page updates itself when a probe is published. Probes are not game releases (isPlayable ignores them). */
+  /* Probes: test kits published as GitHub pre-releases tagged probe-<n>-<m><x> (JO_Workbench), and a later fixed build of
+     the same probe probe-<n>-<m><x>-v<Workbench version>. The newest one is shown here, so the page updates itself when
+     a probe is published. Probes are not game releases (isPlayable ignores them). */
+  var PROBE_TAG = /^probe-(\d+)-(\d+)([a-z]?)(?:-v(\d+)\.(\d+)\.(\d+))?$/i;
   function probeKey(tag) {
-    var m = /^probe-(\d+)-(\d+)([a-z]?)$/i.exec(tag || "");
-    return m ? +m[1] * 1e6 + +m[2] * 1e3 + (m[3] ? m[3].toLowerCase().charCodeAt(0) - 96 : 0) : -1;
+    var m = PROBE_TAG.exec(tag || "");
+    return m ? +m[1] * 1e12 + +m[2] * 1e9 + (m[3] ? m[3].toLowerCase().charCodeAt(0) - 96 : 0) * 1e7 + (+m[4] || 0) * 1e4 + (+m[5] || 0) * 1e2 + (+m[6] || 0) : -1;
+  }
+  function probeName(tag) {
+    var m = PROBE_TAG.exec(tag || "");
+    return "Probe " + m[1] + "-" + m[2] + (m[3] || "").toUpperCase() + (m[4] ? " \u00b7 Workbench " + m[4] + "." + m[5] + "." + m[6] : "");
   }
   function latestProbe(rel) {
     return (rel || []).filter(function (r) { return probeKey(r.tag_name) >= 0; })
       .sort(function (a, b) { return probeKey(b.tag_name) - probeKey(a.tag_name); })[0] || null;
   }
   var PROBE_STEPS = {
-    windows: ["Download the Windows kit and unzip it. Run <code>JO_Workbench.exe</code>. If Windows warns, choose More info → Run anyway: test kits are not code-signed yet.",
+    windows: ["Already have a kit from Probe 5-0C on? Press <b>Update now</b> in its banner instead. Otherwise: download the Windows kit and unzip it. Run <code>JO_Workbench.exe</code>. If Windows warns, choose More info → Run anyway: test kits are not code-signed yet.",
       "Type your name and press <b>Install</b>. The Build tile should show 1.0.15.4.",
       "Press <b>Launch game</b>, play about 5 minutes, then quit the game fully.",
       "Tick <b>Include crash dumps</b>, press <b>Make report</b>, and post the zip from your Desktop in <b>#probe-reports</b> on our Discord."],
-    linux: ["Download the Linux kit, unpack it and run <code>jo-workbench</code> (Steam Deck: desktop mode).",
+    linux: ["Already have a kit from Probe 5-0C on? Press <b>Update now</b> in its banner instead. Otherwise: download the Linux kit, unpack it and run <code>jo-workbench</code> (Steam Deck: desktop mode).",
       "Type your name and press <b>Install</b>, then <b>Copy</b> the Proton launch option into Steam → MGSV → Properties → Launch Options.",
       "Press <b>Launch game</b>, play about 5 minutes, then quit the game fully.",
       "Tick <b>Include crash dumps</b>, press <b>Make report</b>, and post the zip in <b>#probe-reports</b> on our Discord."]
@@ -1318,7 +1324,7 @@
       return '<section class="panel dl-probe">' + head + "<h3>Test kits</h3><p>" + intro + "</p>" +
         '<p class="sub">' + (rel === null ? "GitHub could not be reached, so the current probe is not shown. Try again later, or ask on Discord." : "The next probe is being prepared. It appears here as soon as it is published.") + "</p>" + joinDiscord() + "</section>";
     }
-    var name = "Probe " + p.tag_name.replace(/^probe-/i, "").toUpperCase();
+    var name = probeName(p.tag_name);
     var files = (p.assets || []).filter(function (a) { return /\.(zip|tar\.gz)$/i.test(a.name); }).sort(function (a, b) {
       return (new RegExp(os, "i").test(b.name) ? 1 : 0) - (new RegExp(os, "i").test(a.name) ? 1 : 0);
     });
