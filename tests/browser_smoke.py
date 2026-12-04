@@ -156,7 +156,12 @@ async def check(browser, name, size):
           '{"name":"JO_Workbench-Probe-3-0B-windows.zip","size":2000000,"browser_download_url":"https://github.com/x/w2.zip"},' \
           '{"name":"JO_Workbench-Probe-3-0B-linux.tar.gz","size":2800000,"browser_download_url":"https://github.com/x/l2.tgz"},' \
           '{"name":"JO_Workbench.exe","size":9000000,"browser_download_url":"https://github.com/x/wb.exe"}]},{"tag_name":"probe-3-0a"', 1)
-    for body, want in [(rel, "Probe 3-0B"), (rel_fix, "Probe 3-0B \u00b7 Workbench 0.8.1"), ("[]", "Test kits")]:
+    # a single-file kit (from 5-1A): the program files are offered, one per system
+    rel_single = '[{"tag_name":"probe-5-1a","draft":false,"prerelease":true,"published_at":"2026-12-05T00:00:00Z","html_url":"https://github.com/x/51a","assets":[' \
+          '{"name":"JO_Workbench.exe","size":9000000,"browser_download_url":"https://github.com/x/JO_Workbench.exe"},' \
+          '{"name":"jo-workbench","size":12000000,"browser_download_url":"https://github.com/x/jo-workbench"},' \
+          '{"name":"SHA256SUMS.txt","size":300,"browser_download_url":"https://github.com/x/s.txt"}]}]'
+    for body, want in [(rel, "Probe 3-0B"), (rel_fix, "Probe 3-0B \u00b7 Workbench 0.8.1"), (rel_single, "Probe 5-1A"), ("[]", "Test kits")]:
         dl = await browser.new_page(viewport=size)
         def answer(b):
             return lambda r: r.fulfill(status=200, body=b, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"})
