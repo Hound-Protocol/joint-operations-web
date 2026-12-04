@@ -1,0 +1,15 @@
+# hp-auth: Hound Protocol sign-in (ADR 0022). Setup: tools/hp-auth/README.md.
+# Public settings only. Everything else is set with `npx wrangler secret put <NAME>` and kept by Cloudflare across
+# deploys: GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, PASS_SIGNING_KEY
+# (the two client IDs are not secret, but keeping them there means a deploy never blanks them).
+name = "hp-auth"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+
+[observability]
+enabled = false
+
+[vars]
+SITE_URL = "https://hound-protocol.github.io/joint-operations-web/"

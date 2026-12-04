@@ -2,6 +2,12 @@
 
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** starts at **0.1**, the first playable build, with its own changelog.
 
+## Site 2.4.0 · Sign in · 2026-12-04
+- **Sign in with GitHub, Steam or Discord** ([ADR 0022](https://github.com/Hound-Protocol/Joint-Operations/blob/main/docs/decisions/0022-sign-in-returns.md)): a new **Sign in** page (from Profile, or `#/signin`). **GitHub** is your Hound ID: your card shows in the top bar as *Signed in*, without the SSH steps. **Steam** and **Discord** are player and community identities and open nothing on the contributor side. Contracts are still claimed on GitHub with `/claim`, and *Prove it's you* stays as the way to prove a Hound ID without signing in.
+- **How it works:** a small Cloudflare Worker, `hp-auth` (`tools/hp-auth`), confirms the account and sends back a pass signed with its own key, valid for 12 hours, which this tab checks in the browser and keeps in session storage only. It asks GitHub and Discord for nothing beyond who you are and withdraws that access straight away; Steam shares only your Steam ID. The Worker keeps no storage and no logs, and the site's security policy for data is unchanged.
+- Sign-in stays switched off until the Worker's address and public key are set in `signin.auth`; the page says so meanwhile.
+- Tests: `tests/auth_test.mjs` (the Worker, with GitHub, Discord and Steam faked) in Checks, and sign-in passes, refusals and the start of a sign-in in all three browser engines.
+
 ## Site 2.2.1 · Report channel · 2026-12-03
 - The probe steps on Download now send report zips to **#probe-reports** on Discord, the new channel for them.
 

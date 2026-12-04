@@ -27,6 +27,8 @@ jobs:
         run: python3 tools/build_js.py --check
       - name: Check site script syntax
         run: node -e "new Function(require('fs').readFileSync('site/assets/js/app.js','utf8'))"
+      - name: Sign-in Worker tests (ADR 0022)
+        run: node tests/auth_test.mjs
       - name: CSS fallbacks for older browsers
         run: python3 tools/css_compat.py --check
       - name: Changelog updated with every release (HP-SOP-003)

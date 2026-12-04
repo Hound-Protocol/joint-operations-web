@@ -9,7 +9,7 @@
   try { localStorage.removeItem("hp.hid"); } catch (e) { /* the old unproven "This is me" from Site 2.0.0 */ }
   function hidMe() { try { var u = JSON.parse(sessionStorage.getItem(HID_KEY) || "null"); return u && u.login && u.exp > Date.now() ? u : null; } catch (e) { return null; } }
   function hidSetMe(u) {
-    try { if (u) sessionStorage.setItem(HID_KEY, JSON.stringify({ id: u.id, login: u.login, name: u.name || "", avatar: u.avatar || "", fp: u.fp, exp: Date.now() + 8 * 3600 * 1000 })); else sessionStorage.removeItem(HID_KEY); } catch (e) { /* storage blocked: this page only */ }
+    try { if (u) sessionStorage.setItem(HID_KEY, JSON.stringify({ id: u.id, login: u.login, name: u.name || "", avatar: u.avatar || "", fp: u.fp, via: u.via || "", exp: u.exp || Date.now() + 8 * 3600 * 1000 })); else sessionStorage.removeItem(HID_KEY); } catch (e) { /* storage blocked: this page only */ }
     siBadge();
   }
   /* GitHub's public profile of one account (cached for an hour per tab) */
@@ -37,15 +37,17 @@
   function hidBadge() {
     if (!tbMount()) return;
     var b = $("#siBadge"), me = hidMe(), c = me ? hidCard(me) : null, lv = c ? KC_LV[c.card] || KC_LV.LV2 : null;
+    var pl = !c && typeof siPlayers === "function" ? siPlayers()[0] : null;
     b.style.setProperty("--hk", lv ? lv[1] : "var(--jo)");
     $("#tbId").style.setProperty("--hk", lv ? lv[1] : "var(--jo)");
     b.innerHTML = c
       ? '<span class="sb-pic"><img src="' + esc(kcPhoto(c)) + '" alt="" referrerpolicy="no-referrer" data-err="remove"></span>' +
-        '<span class="sb-txt"><b>' + esc(c.name || c.login) + "</b><small>Proven · " + esc(lv[0]) + "</small></span>" +
+        '<span class="sb-txt"><b>' + esc(c.name || c.login) + "</b><small>" + (me.via === "github" ? "Signed in" : "Proven") + " · " + esc(lv[0]) + "</small></span>" +
         '<span class="sb-lv"><small>LV</small>' + esc(String(c.card).slice(2)) + "</span>"
-      : '<span class="sb-pic id">ID</span><span class="sb-txt"><b>Hound ID</b><small>Look up · prove it\'s you</small></span>';
+      : pl ? '<span class="sb-pic id">' + (pl.p === "steam" ? "ST" : "DC") + '</span><span class="sb-txt"><b>' + esc(siLabel(pl)) + "</b><small>Signed in · " + esc(SI_PROV[pl.p].t) + "</small></span>"
+      : '<span class="sb-pic id">ID</span><span class="sb-txt"><b>Hound ID</b><small>' + (siAuth() ? "Sign in · look up" : "Look up · prove it\'s you") + "</small></span>";
     b.classList.toggle("in", !!c); b.classList.remove("guest");
-    b.setAttribute("aria-label", c ? "Proven Hound ID of " + (c.name || c.login) + ", " + c.card : "Hound ID: look up a card or prove it is you");
+    b.setAttribute("aria-label", c ? (me.via === "github" ? "Signed in: Hound ID of " : "Proven Hound ID of ") + (c.name || c.login) + ", " + c.card : pl ? "Signed in with " + SI_PROV[pl.p].t + " as " + siLabel(pl) : "Hound ID: sign in, look up a card or prove it is you");
   }
   /* Contracts that name this person on GitHub: working on (assigned) or completed (closed while assigned) */
   function hidContracts(login) {
@@ -67,7 +69,8 @@
     Promise.all([hidUser(login), loadContracts().then(null, function () { return null; })]).then(function (res) {
       if (currentView !== "profile") return;
       var u = res[0], c = hidCard(u), mine = !!(me && String(me.id) === String(u.id)), lvl = +String(c.card).slice(2);
-      var proof = mine ? '<p class="hid-proof ok"><b>Proven in this tab</b> with signing key ' + esc(me.fp) + '. <button type="button" class="linkish" id="hidForget">End</button></p>'
+      var proof = mine ? (me.via === "github" ? '<p class="hid-proof ok"><b>Signed in with GitHub</b> in this tab. <button type="button" class="linkish" id="hidForget">Sign out</button></p>'
+          : '<p class="hid-proof ok"><b>Proven in this tab</b> with signing key ' + esc(me.fp) + '. <button type="button" class="linkish" id="hidForget">End</button></p>')
         : '<p class="hid-proof"><b>Not proven.</b> Anyone can look up any GitHub account, so this card says nothing about who is looking at it.</p>';
       var cardLine = c.owner ? "Owner card, as named in this site's configuration." : c.member ? 'Member card: anyone with a GitHub account. Staff cards are issued by Administration (<a href="#/guides/hp-gde-009">how</a>).' : 'Signed staff card <a href="#/verify/' + esc(c.id) + '">' + esc(c.id) + "</a>, checked against the published records key.";
       $("#vb").innerHTML =
@@ -76,7 +79,7 @@
           '<div><dt>GitHub</dt><dd><a href="https://github.com/' + encodeURIComponent(u.login) + '" target="_blank" rel="noopener noreferrer">' + esc(u.login) + "</a> · account #" + esc(u.id) + "</dd></div>" +
           "<div><dt>Card</dt><dd>" + cardLine + "</dd></div>" +
           "<div><dt>Contracts</dt><dd>" + hidContractList(hidContracts(u.login)) + "</dd></div></dl>" + proof +
-          '<div class="toolbar hid-act">' + (mine ? "" : '<button type="button" class="btn primary" id="hidProve">Prove it\'s you</button>') +
+          '<div class="toolbar hid-act">' + (mine ? "" : (siAuth() ? '<a class="btn primary" href="#/signin">Sign in with GitHub</a>' : "") + '<button type="button" class="btn' + (siAuth() ? "" : " primary") + '" id="hidProve">Prove it\'s you</button>') +
           '<button type="button" class="btn" id="hidOther">Look up someone else</button></div>' +
           '<div id="hidProofBox" hidden></div>' +
         "</div></div>" +
@@ -85,7 +88,7 @@
       if (!c.member && !c.owner) keysP.then(function (k) { if (k && k.keys && k.keys.length) markVerified([c], k.keys); });
       else $$('.kc-profile [data-rid] .vs').forEach(function (el) { el.innerHTML = '<span class="status ' + (c.owner ? "done" : "planned") + '">' + (c.owner ? "Owner" : "Member") + "</span>"; });
       var pb = $("#hidProve"); if (pb) pb.addEventListener("click", function () { pb.disabled = true; hidProveOpen(u); });
-      var fb = $("#hidForget"); if (fb) fb.addEventListener("click", function () { hidSetMe(null); status("Proof ended in this tab"); hidView(u.login); });
+      var fb = $("#hidForget"); if (fb) fb.addEventListener("click", function () { hidSetMe(null); status(me.via === "github" ? "Signed out" : "Proof ended in this tab"); hidView(u.login); });
       $("#hidOther").addEventListener("click", function () { hidLookup(); });
       if (location.hash.replace(/^#\/?/, "") !== "profile/" + u.login) history.replaceState(null, "", "#/profile/" + encodeURIComponent(u.login));
     }, function (e) {
@@ -97,7 +100,8 @@
     $("#vb").innerHTML =
       '<div class="kc-profile">' + keycard(KC_SPECIMEN, { big: true, specimen: true }) +
       '<div class="si-intro"><h3>Your Hound ID</h3>' +
-        "<p>Your Hound ID is your GitHub account. Type a GitHub username to see its card, certificates and contracts. To show that a card is yours, open it and choose <b>Prove it's you</b>.</p>" +
+        "<p>Your Hound ID is your GitHub account. Type a GitHub username to see its card, certificates and contracts. To show that a card is yours, " + (siAuth() ? "<b>sign in</b>, or open it and choose <b>Prove it's you</b>." : "open it and choose <b>Prove it's you</b>.") + "</p>" +
+        (siAuth() ? '<div class="toolbar"><a class="btn primary" href="#/signin">Sign in</a></div>' : "") +
         '<form class="hid-form" id="hidForm"><label><span>GitHub username</span><input id="hidName" type="text" maxlength="39" autocomplete="username" spellcheck="false" autocapitalize="off" placeholder="your-github-name" value="' + esc(value || "") + '"></label>' +
 
         '<p class="ga-msg" id="hidMsg" aria-live="polite">' + esc(err || "") + '</p><div class="toolbar"><button class="btn primary" type="submit">Look up</button>' +

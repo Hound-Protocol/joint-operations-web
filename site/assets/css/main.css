@@ -2234,3 +2234,12 @@ html.booting .center, html.booting .bar { opacity: 0; }
 .hid-pbox { margin-top: 14px; display: grid; gap: 8px; }
 .hid-pbox .code { white-space: pre-wrap; word-break: break-all; }
 .hid-pbox textarea { width: 100%; font: 400 12px var(--mono); }
+/* Sign-in, Site 2.4.0 (ADR 0022): one row per account, in the Hound ID panel's existing style */
+.si-panel { max-width: 760px; }
+.si-provs { list-style: none; margin: 16px 0 14px; padding: 0; display: grid; gap: 8px; }
+.si-prov { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px; border: 1px solid var(--line); border-left: 3px solid var(--line); background: rgba(8,10,11,.55); }
+.si-prov.in { border-left-color: #7fbf8a; }
+.si-prov b { display: block; font: 600 15px/1.3 var(--ui); letter-spacing: .06em; text-transform: uppercase; color: var(--fg); }
+.si-prov small { display: block; margin-top: 2px; font: 300 13px/1.45 var(--ui); color: var(--fg-2); }
+.si-prov .btn { flex: none; }
+@media (max-width: 560px) { .si-prov { flex-direction: column; align-items: stretch; } }
