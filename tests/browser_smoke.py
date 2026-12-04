@@ -181,6 +181,16 @@ async def check(browser, name, size):
     await si.route("**/data/config.json*", cfg_auth)
     await si.route("https://hp-auth.test.workers.dev/**", lambda r: r.fulfill(status=200, body="worker", content_type="text/plain"))
     await si.goto(BASE + "#/signin"); await si.wait_for_timeout(900)
+    ed = await si.evaluate("() => crypto.subtle.importKey('raw', new Uint8Array(32), {name: 'Ed25519'}, false, ['verify']).then(() => true, e => e.name !== 'NotSupportedError' && e.name !== 'TypeError')")
+    if not ed:
+        # Engines without Ed25519 (Chromium before 137) must say so instead of signing anyone in
+        await si.evaluate("n => sessionStorage.setItem('hp.signin.n', n)", SI_N)
+        await si.goto(BASE + "#/signin/" + SI_GH); await si.wait_for_timeout(900)
+        msg = await si.locator("#vb .ga-msg[role=alert]").text_content() if await si.locator("#vb .ga-msg[role=alert]").count() else ""
+        if "browser" not in (msg or ""):
+            failures.append(f"signin: without Ed25519 the page should say the browser cannot check passes, got {msg!r}")
+        await si.close()
+        return failures
     await si.evaluate("n => sessionStorage.setItem('hp.signin.n', n)", SI_N)
     for bad, why in [(SI_GH[:-6] + "AAAAAA", "tampered"), (SI_OLD, "expired")]:
         await si.goto(BASE + "#/signin/" + bad); await si.wait_for_timeout(700)
