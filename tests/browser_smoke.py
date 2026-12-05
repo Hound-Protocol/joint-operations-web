@@ -177,6 +177,25 @@ async def check(browser, name, size):
         if await dl.locator(".dl-hero.ready").count():
             failures.append("download: a probe must not show as a game release")
         await dl.close()
+    # A probe kept open (config probesOpen, 5-1A) shows below the newest probe, with its own two files
+    rel_open = rel_single.replace('[{"tag_name":"probe-5-1a"', '[{"tag_name":"probe-6-0a","draft":false,"prerelease":true,"published_at":"2026-12-05T12:00:00Z","html_url":"https://github.com/x/60a","assets":[' \
+          '{"name":"JO_Workbench.exe","size":9000000,"browser_download_url":"https://github.com/x/6/JO_Workbench.exe"},' \
+          '{"name":"jo-workbench","size":12000000,"browser_download_url":"https://github.com/x/6/jo-workbench"}]},' \
+          '{"tag_name":"probe-5-1a-v0.9.1","draft":false,"prerelease":true,"published_at":"2026-12-05T01:00:00Z","html_url":"https://github.com/x/51af","assets":[' \
+          '{"name":"JO_Workbench.exe","size":9000000,"browser_download_url":"https://github.com/x/51f/JO_Workbench.exe"},' \
+          '{"name":"jo-workbench","size":12000000,"browser_download_url":"https://github.com/x/51f/jo-workbench"}]},{"tag_name":"probe-5-1a"', 1)
+    dl = await browser.new_page(viewport=size)
+    await dl.route("https://api.github.com/repos/**/releases*", lambda r: r.fulfill(status=200, body=rel_open, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}))
+    async def cfg_open(route):
+        r = await route.fetch(); c = await r.json(); c["probesOpen"] = [{"probe": "5-1A", "note": "Two-player link test."}]
+        await route.fulfill(response=r, json=c)
+    await dl.route("**/data/config.json*", cfg_open)
+    await dl.goto(BASE + "#/download"); await dl.wait_for_timeout(1200)
+    h = await dl.locator(".dl-probe h3").inner_text() if await dl.locator(".dl-probe h3").count() else ""
+    o = await dl.locator(".dl-open h4").inner_text() if await dl.locator(".dl-open h4").count() == 1 else ""
+    if h.strip() != "Probe 6-0A" or o.strip() != "Probe 5-1A \u00b7 Workbench 0.9.1" or await dl.locator(".dl-open .dl-files a").count() != 2:
+        failures.append(f"download: open probe panel wrong (newest {h!r}, open {o!r})")
+    await dl.close()
     # Sign-in (ADR 0022): hidden until configured; passes signed by a throwaway test key, checked in the browser
     si = await browser.new_page(viewport=size)
     await si.goto(BASE + "#/signin"); await si.wait_for_timeout(900)
