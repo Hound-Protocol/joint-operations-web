@@ -1,9 +1,12 @@
 name: Checks
 
+# Pull requests and main get the short health check only (the "checks" job, about a minute). The browser tests in
+# three engines take several minutes: they run when started by hand (Actions > Checks > Run workflow).
 on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -48,6 +51,7 @@ jobs:
 
   browsers:
     name: Browsers (Chromium, Firefox, WebKit)
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:

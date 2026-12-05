@@ -35,4 +35,5 @@ node tests/auth_test.mjs
 rm -rf _site && python3 tools/sync_mod.py ../Joint-Operations && python3 tools/assemble_site.py _site
 python3 tests/browser_smoke.py _site chromium firefox webkit                         # needs Playwright
 ```
+GitHub runs only the short health check on pull requests. The browser tests run on GitHub only when started by hand (Actions > Checks > Run workflow), so run them locally before a PR that touches the site's code.
 Every push to `main` deploys to GitHub Pages; the docs from the mod repository refresh every three hours or with a manual **Deploy site** run.
