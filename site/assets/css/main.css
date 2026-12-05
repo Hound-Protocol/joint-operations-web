@@ -795,6 +795,10 @@ mark.key { background: none; color: var(--amb); }
 .dl-probe > p { max-width: 52em; font: 300 16.5px/1.55 var(--ui); color: var(--fg-2); }
 .dl-probe .btn svg { width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.3; }
 .dl-probe .dc-wrap { margin: 16px 0 6px; }
+/* a probe kept open next to the newest one while its results come in */
+.dl-open { margin-bottom: 14px; border-left: 3px solid var(--line); }
+.dl-open h4 { margin: 4px 0 6px; font: 300 20px/1.2 var(--ui); letter-spacing: .05em; color: var(--fg); }
+.dl-open .btn svg { width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.3; }
 @media (max-width: 860px) { .dl-grid { grid-template-columns: 1fr; } .dl-hero { padding: 22px 18px; } }
 
 /* Mods */

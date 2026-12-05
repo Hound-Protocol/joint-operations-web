@@ -1317,6 +1317,26 @@
       "Press <b>Launch game</b>, play about 5 minutes, then quit the game fully.",
       "Tick <b>Include crash dumps</b>, press <b>Make report</b>, and post the zip in <b>#probe-reports</b> on our Discord."]
   };
+  /* Probes that stay open next to the newest one while their results come in (config.json probesOpen: [{probe, note}]).
+     Each shows the newest build of that probe, its two files and a one-line note. Remove the entry to close it. */
+  function probeId(tag) { var m = PROBE_TAG.exec(tag || ""); return m ? (m[1] + "-" + m[2] + (m[3] || "")).toUpperCase() : ""; }
+  function openProbes(rel, os) {
+    var main = latestProbe(rel), list = (cfg.probesOpen || []);
+    return list.map(function (o) {
+      var p = (rel || []).filter(function (r) { return probeId(r.tag_name) === String(o.probe || "").toUpperCase() && (!main || r.tag_name !== main.tag_name); })
+        .sort(function (a, b) { return probeKey(b.tag_name) - probeKey(a.tag_name); })[0];
+      if (!p) return "";
+      var files = (p.assets || []).filter(function (a) { return a.name === "JO_Workbench.exe" || a.name === "jo-workbench"; })
+        .sort(function (x, y) { return ((y.name === "jo-workbench" ? "linux" : "windows") === os ? 1 : 0) - ((x.name === "jo-workbench" ? "linux" : "windows") === os ? 1 : 0); });
+      if (files.length < 2) return "";
+      return '<section class="panel dl-open"><span class="kicker">Still open · ' + fmtDate(p.published_at) + "</span><h4>" + esc(probeName(p.tag_name)) + "</h4>" +
+        (o.note ? '<p class="sub">' + esc(o.note) + "</p>" : "") +
+        '<div class="dl-files">' + files.map(function (a) {
+          var lnx = a.name === "jo-workbench";
+          return '<a class="btn" data-dl href="' + esc(a.browser_download_url) + '" download="' + esc(a.name) + '">' + (lnx ? ICON_LNX : ICON_WIN) + (lnx ? "Linux · jo-workbench" : "Windows · .exe") + " <small>" + fmtBytes(a.size) + "</small></a>";
+        }).join("") + '</div><p class="sub"><a href="' + esc(p.html_url) + '" target="_blank" rel="noopener noreferrer">probe notes</a></p></section>';
+    }).join("");
+  }
   function probePanel(rel, os) {
     var p = latestProbe(rel), intro = "We are currently in probing phase, discovering how the game communicates with our loader and mapping out the interactions. Join here.";
     var head = '<div class="label">Probing phase</div>';
@@ -1368,7 +1388,7 @@
             (total ? '<div class="dl-progress"><div class="meter"><i style="width:' + Math.round(done / total * 100) + '%"></i></div><small>Road to 0.1: ' + done + " of " + total + " roadmap tasks done</small></div>" : "") +
             '<div class="toolbar"><a class="btn primary" href="#/roadmap">Follow the road to 0.1</a><a class="btn" href="#/contribute">Contribute to Joint Operations</a></div></div></div>';
       var req = [["Game", "Your own copy of MGSV: The Phantom Pain on Steam"], ["Windows", "Windows 10 or 11"], ["Linux", "Through Proton, including Steam Deck and Bazzite"], ["Online", "Steam running. No ports to open"], ["Players", "Up to 16 per session"], ["Price", "Free"]];
-      var body = hero + probePanel(rel, dlOS) +
+      var body = hero + probePanel(rel, dlOS) + openProbes(rel, dlOS) +
         '<div class="dl-grid"><section class="panel"><div class="label">Install</div>' +
           '<div class="tabs small" role="tablist">' + [["windows", "Windows"], ["linux", "Linux · Proton"]].map(function (t) {
             return '<button role="tab" data-os="' + t[0] + '" aria-selected="' + (dlOS === t[0]) + '">' + (t[0] === "windows" ? ICON_WIN : ICON_LNX) + t[1] + "</button>";
