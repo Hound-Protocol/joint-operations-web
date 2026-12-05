@@ -1308,11 +1308,11 @@
       .sort(function (a, b) { return probeKey(b.tag_name) - probeKey(a.tag_name); })[0] || null;
   }
   var PROBE_STEPS = {
-    windows: ["Already have a kit from Probe 5-0C on? Press <b>Update now</b> in its banner instead. Otherwise: download the Windows kit and unzip it. Run <code>JO_Workbench.exe</code>. If Windows warns, choose More info → Run anyway: test kits are not code-signed yet.",
+    windows: ["Already have a kit from Probe 5-0C on? Press <b>Update now</b> in its banner instead. Otherwise: download <code>JO_Workbench.exe</code> (one file) and run it. If Windows warns, choose More info → Run anyway: test kits are not code-signed yet.",
       "Type your name and press <b>Install</b>. The Build tile should show 1.0.15.4.",
       "Press <b>Launch game</b>, play about 5 minutes, then quit the game fully.",
       "Tick <b>Include crash dumps</b>, press <b>Make report</b>, and post the zip from your Desktop in <b>#probe-reports</b> on our Discord."],
-    linux: ["Already have a kit from Probe 5-0C on? Press <b>Update now</b> in its banner instead. Otherwise: download the Linux kit, unpack it and run <code>jo-workbench</code> (Steam Deck: desktop mode).",
+    linux: ["Already have a kit from Probe 5-0C on? Press <b>Update now</b> in its banner instead. Otherwise: download <code>jo-workbench</code> (one file), allow it to run (Properties → Executable, or <code>chmod +x</code>) and start it (Steam Deck: desktop mode). <b>Add to app menu</b> gives it an icon.",
       "Type your name and press <b>Install</b>, then <b>Copy</b> the Proton launch option into Steam → MGSV → Properties → Launch Options.",
       "Press <b>Launch game</b>, play about 5 minutes, then quit the game fully.",
       "Tick <b>Include crash dumps</b>, press <b>Make report</b>, and post the zip in <b>#probe-reports</b> on our Discord."]
@@ -1325,16 +1325,19 @@
         '<p class="sub">' + (rel === null ? "GitHub could not be reached, so the current probe is not shown. Try again later, or ask on Discord." : "The next probe is being prepared. It appears here as soon as it is published.") + "</p>" + joinDiscord() + "</section>";
     }
     var name = probeName(p.tag_name);
-    var files = (p.assets || []).filter(function (a) { return /\.(zip|tar\.gz)$/i.test(a.name); }).sort(function (a, b) {
-      return (new RegExp(os, "i").test(b.name) ? 1 : 0) - (new RegExp(os, "i").test(a.name) ? 1 : 0);
-    });
+    // From Probe 5-1A the kit is one file per system (JO_Workbench.exe, jo-workbench); older probes had zips
+    var single = (p.assets || []).filter(function (a) { return a.name === "JO_Workbench.exe" || a.name === "jo-workbench"; });
+    if (single.length < 2) single = [];                         // both systems, or the zips
+    var files = (single.length ? single : (p.assets || []).filter(function (a) { return /\.(zip|tar\.gz)$/i.test(a.name); })).map(function (a) {
+      return { a: a, lnx: a.name === "jo-workbench" || /linux/i.test(a.name) };
+    }).sort(function (x, y) { return ((y.lnx ? "linux" : "windows") === os ? 1 : 0) - ((x.lnx ? "linux" : "windows") === os ? 1 : 0); });
     var sums = (p.assets || []).filter(function (a) { return /SHA256SUMS/i.test(a.name); })[0];
     return '<section class="panel dl-probe">' + head +
       '<div class="dl-probe-top"><div><span class="kicker">Current probe · ' + fmtDate(p.published_at) + "</span><h3>" + esc(name) + "</h3></div></div>" +
       "<p>" + intro + "</p>" +
-      '<div class="dl-files">' + (files.length ? files.map(function (a, i) {
-        var lnx = /linux/i.test(a.name);
-        return '<a class="btn' + (i === 0 ? " primary" : "") + '" data-dl href="' + esc(a.browser_download_url) + '">' + (lnx ? ICON_LNX : ICON_WIN) + (lnx ? "Linux" : "Windows") + " kit <small>" + fmtBytes(a.size) + "</small></a>";
+      '<div class="dl-files">' + (files.length ? files.map(function (f, i) {
+        var a = f.a, lnx = f.lnx;
+        return '<a class="btn' + (i === 0 ? " primary" : "") + '" data-dl href="' + esc(a.browser_download_url) + '"' + (single.length ? ' download="' + esc(a.name) + '"' : "") + ">" + (lnx ? ICON_LNX : ICON_WIN) + (lnx ? "Linux" : "Windows") + (single.length ? (lnx ? " · jo-workbench" : " · .exe") : " kit") + " <small>" + fmtBytes(a.size) + "</small></a>";
       }).join("") : '<span class="sub">This probe has no files attached yet.</span>') + "</div>" +
       '<ol class="steps" id="probeSteps">' + PROBE_STEPS[os].map(function (s) { return "<li>" + s + "</li>"; }).join("") + "</ol>" +
       joinDiscord() +
