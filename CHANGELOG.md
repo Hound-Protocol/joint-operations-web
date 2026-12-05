@@ -2,6 +2,9 @@
 
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** starts at **0.1**, the first playable build, with its own changelog.
 
+## Unreleased
+- **GitHub checks:** pull requests run only the short health check. The browser tests in three engines run when started by hand.
+
 ## Site 2.4.2 · One-file kits · 2026-12-05
 - **Download page:** from Probe 5-1A the test kit is one file per system. The page offers **Windows · .exe** and **Linux · jo-workbench**, with plain steps (no unzipping), and still shows the zips of older probes.
 
