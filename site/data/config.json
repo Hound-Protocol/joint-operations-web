@@ -2,7 +2,7 @@
   "project": "Joint Operations",
   "team": "Hound Protocol",
   "tagline": "Metal Gear Solid V, now with up to 16 players",
-  "version": "2.4.3",
+  "version": "2.4.4",
   "stage": "Mod 0.1 in development",
   "repo": "Hound-Protocol/Joint-Operations",
   "branch": "main",
@@ -206,10 +206,5 @@
       "department": "Administration"
     }
   },
-  "probesOpen": [
-    {
-      "probe": "5-1A",
-      "note": "Two-player link test: results are still coming in. Probe 6-0A runs the same link test, so a partner on either kit links with you."
-    }
-  ]
+  "probesOpen": []
 }
