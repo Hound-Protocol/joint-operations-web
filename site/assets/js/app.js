@@ -1295,11 +1295,19 @@
      the same probe probe-<n>-<m><x>-v<Workbench version>. The newest one is shown here, so the page updates itself when
      a probe is published. Probes are not game releases (isPlayable ignores them). */
   var PROBE_TAG = /^probe-(\d+)-(\d+)([a-z]?)(?:-v(\d+)\.(\d+)\.(\d+))?$/i;
+  /* Tiers (ADR 0028): bronze-<n>, a hotfix bronze-<n>a, a fixed build bronze-<n>-v<Workbench version>. They rank above every
+     old probe tag, so the newest Bronze build is the one shown. */
+  var TIER_TAG = /^(bronze)-(\d+)([a-z]?)(?:-v(\d+)\.(\d+)\.(\d+))?$/i;
+  function isTier(tag) { return TIER_TAG.test(tag || ""); }
   function probeKey(tag) {
+    var t = TIER_TAG.exec(tag || "");
+    if (t) return 1e15 + +t[2] * 1e9 + (t[3] ? t[3].toLowerCase().charCodeAt(0) - 96 : 0) * 1e7 + (+t[4] || 0) * 1e4 + (+t[5] || 0) * 1e2 + (+t[6] || 0);
     var m = PROBE_TAG.exec(tag || "");
     return m ? +m[1] * 1e12 + +m[2] * 1e9 + (m[3] ? m[3].toLowerCase().charCodeAt(0) - 96 : 0) * 1e7 + (+m[4] || 0) * 1e4 + (+m[5] || 0) * 1e2 + (+m[6] || 0) : -1;
   }
   function probeName(tag) {
+    var t = TIER_TAG.exec(tag || "");
+    if (t) return "Bronze " + t[2] + (t[3] || "").toLowerCase() + (t[4] ? " \u00b7 Workbench " + t[4] + "." + t[5] + "." + t[6] : "");
     var m = PROBE_TAG.exec(tag || "");
     return "Probe " + m[1] + "-" + m[2] + (m[3] || "").toUpperCase() + (m[4] ? " \u00b7 Workbench " + m[4] + "." + m[5] + "." + m[6] : "");
   }
@@ -1319,7 +1327,7 @@
   };
   /* Probes that stay open next to the newest one while their results come in (config.json probesOpen: [{probe, note}]).
      Each shows the newest build of that probe, its two files and a one-line note. Remove the entry to close it. */
-  function probeId(tag) { var m = PROBE_TAG.exec(tag || ""); return m ? (m[1] + "-" + m[2] + (m[3] || "")).toUpperCase() : ""; }
+  function probeId(tag) { var t = TIER_TAG.exec(tag || ""); if (t) return ("BRONZE-" + t[2] + (t[3] || "")).toUpperCase(); var m = PROBE_TAG.exec(tag || ""); return m ? (m[1] + "-" + m[2] + (m[3] || "")).toUpperCase() : ""; }
   function openProbes(rel, os) {
     var main = latestProbe(rel), list = (cfg.probesOpen || []);
     return list.map(function (o) {
@@ -1339,7 +1347,11 @@
   }
   function probePanel(rel, os) {
     var p = latestProbe(rel), intro = "We are currently in probing phase, discovering how the game communicates with our loader and mapping out the interactions. Join here.";
-    var head = '<div class="label">Probing phase</div>';
+    var head = '<div class="label">Probing phase</div>', tier = !!(p && isTier(p.tag_name));
+    if (tier) {
+      intro = "Bronze is the first tier of Joint Operations (ALPHA): two players in one game. These are pre-release builds for testers. Join here.";
+      head = '<div class="label">Bronze \u00b7 ALPHA</div>';
+    }
     if (!p) {
       return '<section class="panel dl-probe">' + head + "<h3>Test kits</h3><p>" + intro + "</p>" +
         '<p class="sub">' + (rel === null ? "GitHub could not be reached, so the current probe is not shown. Try again later, or ask on Discord." : "The next probe is being prepared. It appears here as soon as it is published.") + "</p>" + joinDiscord() + "</section>";
@@ -1353,7 +1365,7 @@
     }).sort(function (x, y) { return ((y.lnx ? "linux" : "windows") === os ? 1 : 0) - ((x.lnx ? "linux" : "windows") === os ? 1 : 0); });
     var sums = (p.assets || []).filter(function (a) { return /SHA256SUMS/i.test(a.name); })[0];
     return '<section class="panel dl-probe">' + head +
-      '<div class="dl-probe-top"><div><span class="kicker">Current probe · ' + fmtDate(p.published_at) + "</span><h3>" + esc(name) + "</h3></div></div>" +
+      '<div class="dl-probe-top"><div><span class="kicker">' + (tier ? "Current build" : "Current probe") + ' · ' + fmtDate(p.published_at) + "</span><h3>" + esc(name) + "</h3></div></div>" +
       "<p>" + intro + "</p>" +
       '<div class="dl-files">' + (files.length ? files.map(function (f, i) {
         var a = f.a, lnx = f.lnx;
@@ -1362,7 +1374,7 @@
       '<ol class="steps" id="probeSteps">' + PROBE_STEPS[os].map(function (s) { return "<li>" + s + "</li>"; }).join("") + "</ol>" +
       joinDiscord() +
       '<p class="sub">The kit changes nothing in the game and contains no game files; <b>Remove</b> puts the game folder back as it was. Every kit is built and signed off by GitHub from our public code: ' +
-        '<a href="' + esc(p.html_url) + '" target="_blank" rel="noopener noreferrer">probe notes</a>' + (sums ? ', <a href="' + esc(sums.browser_download_url) + '">SHA-256 checksums</a>' : "") +
+        '<a href="' + esc(p.html_url) + '" target="_blank" rel="noopener noreferrer">' + (tier ? "release notes" : "probe notes") + '</a>' + (sums ? ', <a href="' + esc(sums.browser_download_url) + '">SHA-256 checksums</a>' : "") +
         ', or <code>gh attestation verify &lt;file&gt; -R ' + esc(cfg.repo) + "</code>.</p></section>";
   }
   function viewDownload() {
