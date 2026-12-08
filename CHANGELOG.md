@@ -2,6 +2,12 @@
 
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** starts at **0.1**, the first playable build, with its own changelog.
 
+## Site 2.5.0 · Security fixes (CodeQL) · 2026-12-08
+- **Router:** an unknown or inherited name in the address (`#/constructor`, `#/__proto__`) is no longer looked up as a view; only the site's own views run. Such addresses show the menu, as any unknown address did.
+- **Markdown renderer:** lines that begin like an HTML tag or comment are skipped by a simpler test that cannot be fooled by a missing `>` or `-->`. The renderer still escapes all text and never emits raw HTML.
+- **Escaping:** `esc()` is written as the standard chain of replacements (same output as before), so code scanning recognises it.
+- No change to the look or to any page's content.
+
 ## Site 2.4.4 · Probe 5-1A retired · 2026-12-05
 - **Download page:** Probe 5-1A (Workbench 0.9.1) is no longer kept open; the page offers only the newest probe, 6-2A. Its release stays on GitHub.
 
