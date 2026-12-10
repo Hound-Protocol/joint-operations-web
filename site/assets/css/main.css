@@ -2247,3 +2247,24 @@ html.booting .center, html.booting .bar { opacity: 0; }
 .si-prov small { display: block; margin-top: 2px; font: 300 13px/1.45 var(--ui); color: var(--fg-2); }
 .si-prov .btn { flex: none; }
 @media (max-width: 560px) { .si-prov { flex-direction: column; align-items: stretch; } }
+
+
+/* Team hierarchy: classic, centered pyramid */
+.chain.pyramid { align-items: center; padding-left: 0; gap: 8px; }
+.chain.pyramid::before { left: 50%; top: 16px; bottom: 16px; }
+.chain.pyramid .tier { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.chain.pyramid .tier-lv { margin: 0; }
+.chain.pyramid .tier-nodes { width: 100%; justify-content: center; }
+.chain.pyramid .node { flex: 1 1 100%; max-width: none; }
+.chain.pyramid .node::before { display: none; }
+.chain.pyramid .tier:nth-child(1) { width: min(100%, 360px); }
+.chain.pyramid .tier:nth-child(2) { width: min(100%, 500px); }
+.chain.pyramid .tier:nth-child(3) { width: min(100%, 620px); }
+.chain.pyramid .tier:nth-child(4) { width: min(100%, 740px); }
+.chain.pyramid .tier:nth-child(5) { width: min(100%, 860px); }
+.chain.pyramid .tier:nth-child(6) { width: 100%; }
+.chain.pyramid .tier:nth-child(2) .node { flex: 1 1 210px; }
+@media (max-width: 700px) {
+  .chain.pyramid .tier { width: 100% !important; }
+  .chain.pyramid .tier:nth-child(2) .node { flex-basis: 100%; }
+}
