@@ -287,7 +287,7 @@ def main():
             )
             for doc_id, _source in renderable:
                 page.goto(base + f"_og-render/{doc_id}.html", wait_until="networkidle")
-                page.evaluate("() => document.fonts.ready")
+                page.evaluate("() => document.fonts.ready.then(() => true)")
                 page.screenshot(
                     path=str(output_dir / f"{doc_id}.png"),
                     type="png",
