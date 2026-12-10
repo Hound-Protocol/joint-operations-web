@@ -29,7 +29,7 @@
     (t.departments || []).forEach(function (d) { depts[d.id] = d; });
     return '<section class="bf-sec"><div class="label">Chain of command</div>' +
       '<div class="principles">' + (t.principles || []).map(function (p) { return "<div><b>" + esc(p[0]) + "</b><span>" + esc(p[1]) + "</span></div>"; }).join("") + "</div>" +
-      '<div class="chain">' + t.hierarchy.map(function (tier, k) {
+      '<div class="chain pyramid">' + t.hierarchy.map(function (tier, k) {
         return '<div class="tier" style="--k:' + k + '"><span class="tier-lv">' + esc(tier.card) + '</span><div class="tier-nodes">' + tier.nodes.map(function (n) {
           var d = n.dept && /Department/.test(n.sub || "") ? depts[n.dept] : null;
           return '<article class="node' + (n.authority.length ? "" : " plain") + '"><header><h3>' + esc(n.title) + "</h3><small>" + esc(n.sub || "") + "</small></header>" +
