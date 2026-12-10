@@ -38,6 +38,7 @@ shutil.copy(root / "CHANGELOG.md", content / "CHANGELOG.md")
 for folder in ["docs", "research"]:
     shutil.copytree(mod / folder, content / folder)
 run("tools/prerender_docs.py", str(out), args.url)
+run("tools/prerender_routes.py", str(out), args.url)
 if args.woff2:
     run("tools/fonts_woff2.py", str(out))
 print(f"Site assembled in {out}")
