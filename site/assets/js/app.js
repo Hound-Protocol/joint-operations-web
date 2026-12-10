@@ -2252,6 +2252,7 @@
             '<div><div class="m-role">' + esc(m.role) + '</div><h3 class="m-name">' + esc(m.name) + '</h3><p>' + esc(m.bio) + "</p></div></article>";
         }).join("") + "</section>" +
         (t.hierarchy ? teamChain(t) : "") +
+        (t.roleGroups ? teamRoleGroups(t.roleGroups) : "") +
         (t.positions ? teamPositions(t.positions) : "") + "</div>";
       revealSections();
       teamRoster();
@@ -2276,6 +2277,16 @@
       }).join("") + "</div>" +
       '<div class="auth-key">' + Object.keys(A).map(function (k) { return '<span><i class="au ' + k + '">' + esc(A[k][0]) + "</i>" + esc(A[k][1]) + "</span>"; }).join("") + "</div>" +
       '<p class="source">Authority only flows down, and only in its own kind. Anyone can talk to anyone. See <a href="#/guides/hp-pol-007">HP-POL-007 Chain of Command</a> and <a href="https://hound-protocol.github.io/hound-protocol-web/docs.html#departments">departments and grades</a>.</p></section>';
+  }
+
+  // Public role catalogue: separates authority, departments, units, testing and contribution grades.
+  function teamRoleGroups(groups) {
+    return '<section class="bf-sec"><div class="label">Roles &amp; units</div>' +
+      '<div class="posgrid">' + groups.map(function (g) {
+        return '<section class="posdept"><header><h3>' + esc(g.name) + '</h3></header>' +
+          '<ul class="chips small">' + g.roles.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' +
+          (g.note ? '<p class="sub">' + esc(g.note) + '</p>' : '') + '</section>';
+      }).join('') + '</div></section>';
   }
 
   // Open positions, grouped by department: seats show filled slots; open roles take anyone
