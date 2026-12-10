@@ -2675,7 +2675,7 @@
   function hbZoom(a) {
     if (!opts.motion || !a.animate || hbBusy) return false;
     hbBusy = true; if (typeof hbpHide === "function") hbpHide(true);
-    var href = a.getAttribute("href"), fade = { duration: 320, fill: "forwards", easing: "cubic-bezier(.4,0,.2,1)" };
+    var href = a.getAttribute("href"), routeAt = href.indexOf("#/"), targetHash = routeAt >= 0 ? href.slice(routeAt) : href, fade = { duration: 320, fill: "forwards", easing: "cubic-bezier(.4,0,.2,1)" };
     $$("#hbList .mini").forEach(function (m) { if (m !== a) m.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(.96)" }], fade); });
     [".zones", ".hb-tools", "#hbCount", "#hbFolders", "#vb > p.sub", ".vh"].forEach(function (sel) { $$(sel).forEach(function (el) { el.animate([{ opacity: 1 }, { opacity: 0 }], fade); }); });
     var r = a.getBoundingClientRect(), dx = window.innerWidth / 2 - (r.left + r.width / 2), dy = window.innerHeight / 2 - (r.top + r.height / 2);
@@ -2687,7 +2687,7 @@
       { offset: 0.55, transform: mid, opacity: 1, easing: "cubic-bezier(.55,0,.7,.4)" },
       { transform: "translate(" + dx + "px," + dy + "px) scale(3.2)", opacity: 0 }
     ], { duration: 650, fill: "forwards" });
-    z.onfinish = function () { hbZoomIn = true; hbBusy = false; location.hash = href; };
+    z.onfinish = function () { hbZoomIn = true; hbBusy = false; location.hash = targetHash; };
     blip();
     return true;
   }
@@ -3403,6 +3403,44 @@
   function shareRouteFile(name, sub) { if (name === "docs" && sub) return sub === "library" ? "library.html" : "docs/" + encodeURIComponent(sub) + ".html"; if (name === "guides" && sub) return "docs/" + encodeURIComponent(sub) + ".html"; return SHARE_ROUTE_FILES[name] || ""; }
   function routeFromSharePath(pathname) { var root = shareBasePath(), rel = pathname || location.pathname; if (rel.indexOf(root) === 0) rel = rel.slice(root.length); rel = rel.replace(/^\/+|\/+$/g, ""); if (SHARE_FILE_ROUTES[rel]) return SHARE_FILE_ROUTES[rel]; var match = /^docs\/([a-z0-9-]+)\.html$/i.exec(rel); if (match) return (/^hp-(?:gde|pol|sop)-\d{3}$/i.test(match[1]) ? "guides/" : "docs/") + match[1]; return ""; }
   function syncShareAddress(name, sub, routeSpec) { var file = shareRouteFile(name, sub); if (!file || !history || !history.replaceState) return; var target = shareBasePath() + file; var hash = location.hash || (routeSpec ? "#/" + routeSpec : ""); var next = target + location.search + hash; if (location.pathname + location.search + location.hash !== next) history.replaceState(history.state, "", next); }
+  function upgradeShareLinks(rootNode) {
+    if (!rootNode || !rootNode.querySelectorAll) return;
+    var anchors = [];
+    if (rootNode.nodeType === 1 && rootNode.tagName === "A" && (rootNode.getAttribute("href") || "").slice(0, 2) === "#/") anchors.push(rootNode);
+    Array.prototype.push.apply(anchors, rootNode.querySelectorAll('a[href^="#/"]'));
+    anchors.forEach(function (a) {
+      var spec = (a.getAttribute("href") || "").slice(2), bits = spec.split("/"), file = shareRouteFile(bits[0], bits[1]);
+      if (file) a.setAttribute("href", file + "#/" + spec);
+    });
+  }
+  function routeShareClick(e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a || a.target || a.hasAttribute("download")) return;
+    var raw = a.getAttribute("href") || "", u, spec = "";
+    try { u = new URL(a.href, location.href); } catch (err) { return; }
+    if (u.origin !== location.origin) return;
+    if (raw.slice(0, 2) === "#/") spec = raw.slice(2);
+    else if (u.hash.slice(0, 2) === "#/") spec = u.hash.slice(2);
+    else spec = routeFromSharePath(u.pathname);
+    if (!spec) return;
+    var bits = spec.split("/"), file = shareRouteFile(bits[0], bits[1]);
+    if (!file) return;
+    e.preventDefault();
+    var next = shareBasePath() + file + u.search + "#/" + spec;
+    history.pushState(history.state, "", next);
+    route();
+  }
+  if (window.MutationObserver && document.body) {
+    var shareLinkObserver = new MutationObserver(function (records) {
+      records.forEach(function (record) {
+        Array.prototype.forEach.call(record.addedNodes, function (node) { if (node.nodeType === 1) upgradeShareLinks(node); });
+      });
+    });
+    shareLinkObserver.observe(document.body, { childList: true, subtree: true });
+    upgradeShareLinks(document.body);
+  }
+  document.addEventListener("click", routeShareClick);
   var goTimer;
   function hasOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function flash() {
