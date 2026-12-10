@@ -113,10 +113,23 @@ page = """<!DOCTYPE html>
 <title>{title} · {project}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{url}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Joint Operations · Hound Protocol">
 <meta property="og:title" content="{title} · {project}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{site}assets/img/og.png">
+<meta property="og:image" content="{og_image}">
+<meta property="og:image:secure_url" content="{og_image}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{og_alt}">
+<meta property="article:section" content="{group}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title} · {project}">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{og_image}">
+<meta name="twitter:image:alt" content="{og_alt}">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/css/main.css">
 <style>body{{overflow:auto}}.static{{max-width:860px;margin:0 auto;padding:32px 20px 60px}}.static .top{{display:flex;justify-content:space-between;gap:12px;margin-bottom:24px;font:400 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}}.static .doc{{border:0;padding:0}}</style>
@@ -147,6 +160,7 @@ for d in docs:
     (out_dir / "docs" / f"{d['id']}.html").write_text(page.format(
         title=html.escape(d["title"]), project=html.escape(config["project"]), team=html.escape(config["team"]),
         group=html.escape(d["group"]), desc=html.escape(description(md)), url=url, site=site_url, id=d["id"],
+        og_image=f"{site_url}assets/og/docs/{d['id']}.png", og_alt=html.escape(f"{d['title']} · Joint Operations document preview"),
         body=markdown(md, d["path"]), repo=repo, branch=branch, path=d["path"]), encoding="utf-8")
 
 (out_dir / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
