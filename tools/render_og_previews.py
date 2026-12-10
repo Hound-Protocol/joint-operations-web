@@ -66,7 +66,7 @@ def doc_code(doc, group_index, group):
     return f"{prefix}-{group_index:02d}"
 
 
-def card_html(title, group, code, description, accent, kind_label="PROJECT FILE"):
+def card_html(title, group, code, description, accent, kind_label="DOCUMENT"):
     title = html.escape(title)
     group = html.escape(group.upper())
     code = html.escape(code)
@@ -147,7 +147,7 @@ body {{
   color: #8b9599;
 }}
 .header-meta {{
-  font: 400 13px/1 ShareTech, monospace; color: #8b9599;
+  font: 400 15px/1 ShareTech, monospace; color: #aeb8bb;
   letter-spacing: .16em; text-align: right; text-transform: uppercase;
 }}
 .header-meta strong {{
@@ -174,14 +174,14 @@ body {{
   box-shadow: 0 0 10px {accent};
 }}
 h1 {{
-  margin: 27px 0 18px; max-width: 840px; max-height: 132px;
-  overflow: hidden; font: 300 58px/.98 Barlow, "Arial Narrow", sans-serif;
+  margin: 25px 0 16px; max-width: 840px; max-height: 140px;
+  overflow: hidden; font: 500 64px/.98 Barlow, "Arial Narrow", sans-serif;
   letter-spacing: .035em; text-transform: uppercase;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
 }}
 .summary {{
-  max-width: 820px; max-height: 88px; overflow: hidden;
-  font: 300 21px/1.26 Barlow, "Arial Narrow", sans-serif;
+  max-width: 820px; max-height: 104px; overflow: hidden;
+  font: 500 26px/1.22 Barlow, "Arial Narrow", sans-serif;
   color: #bfc8cb; letter-spacing: .005em;
 }}
 .right-tag {{
@@ -198,8 +198,8 @@ h1 {{
   position: absolute; left: 58px; right: 58px; bottom: 44px;
   display: flex; align-items: center; justify-content: space-between;
   padding-top: 15px; border-top: 1px solid #2c3538;
-  font: 400 12px/1 ShareTech, monospace; color: #8b9599;
-  letter-spacing: .13em; text-transform: uppercase;
+  font: 400 16px/1 ShareTech, monospace; color: #aeb8bb;
+  letter-spacing: .1em; text-transform: uppercase;
 }}
 .footer b {{ color: #c9d0d2; font-weight: 400; }}
 </style>
@@ -214,10 +214,9 @@ h1 {{
       <img class="brand-mark" src="../assets/brand/joint-operations-mark.svg" alt="">
       <div class="brand-copy">
         <b>JOINT OPERATIONS</b>
-        <span>HOUND PROTOCOL</span>
       </div>
     </div>
-    <div class="header-meta">DOCUMENT LIBRARY<strong>{code} // {group}</strong></div>
+    <div class="header-meta">DOCUMENT<strong>{code}</strong></div>
   </header>
   <img class="hero-mark" src="../assets/brand/joint-operations-mark.svg" alt="">
   <section class="content">
@@ -225,13 +224,9 @@ h1 {{
     <h1>{title}</h1>
     <div class="summary">{description}</div>
   </section>
-  <aside class="right-tag">
-    <b>METAL GEAR SOLID V</b>
-    THE PHANTOM PAIN
-  </aside>
   <footer class="footer">
-    <span><b>HOUND PROTOCOL</b> / OFFICIAL PROJECT DOCUMENTATION</span>
-    <span>JOINT OPERATIONS // FIELD FILES</span>
+    <span><b>DOCUMENT ID:</b> {code}</span>
+    <span><b>CATEGORY:</b> {group}</span>
   </footer>
 </main>
 </body>
@@ -261,8 +256,9 @@ def main():
         code = doc_code(doc, counts[group], group)
         accent = GROUPS.get(group, ("DOC", "#c9d0d2"))[1]
         source = render_dir / f"{doc_id}.html"
+        display_title = re.sub(r"^(?:HP-[A-Z]{3}-\d{3}|JO-POC-\d{2}|\d{4})\s+", "", doc["title"])
         source.write_text(
-            card_html(doc["title"], group, code, description, accent),
+            card_html(display_title, group, code, description, accent),
             encoding="utf-8"
         )
         renderable.append((doc_id, source, output_dir / f"{doc_id}.png"))
