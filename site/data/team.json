@@ -114,7 +114,7 @@
         "TrueMan",
         "SHAK"
       ],
-      "open": "Technical lead, after the playable prototype"
+      "open": "Additional development contributors welcome"
     },
     {
       "id": "qa",
@@ -144,7 +144,7 @@
         "JDevWebb",
         "Claude (AI agent, used by TrueMan)"
       ],
-      "open": "Opens after 0.1"
+      "open": "Contributor programme active"
     }
   ],
   "principles": [
@@ -239,8 +239,7 @@
           "holders": [
             "SHAK"
           ],
-          "job": "Leads engineering and technical execution. Owns technical direction within the approved project scope.",
-          "open": "Technical lead, after the playable prototype"
+          "job": "Leads engineering and technical execution. Owns technical direction within the approved project scope."
         }
       ]
     },
@@ -271,7 +270,7 @@
             "Claude (AI agent, used by TrueMan)"
           ],
           "job": "Take contracts and deliver them. Graded E to S++ in each field; grades show experience, not authority. AI agents are contractors' tools: work is credited to the person, with the agent named.",
-          "open": "Opens after 0.1"
+          "open": "Contributor programme active"
         }
       ]
     },
@@ -332,10 +331,11 @@
       "dept": "Development",
       "title": "Technical lead",
       "need": 1,
-      "holders": [],
+      "holders": [
+        "SHAK"
+      ],
       "kind": "seat",
-      "about": "Technical direction, architecture, merge approval",
-      "after": "prototype"
+      "about": "Technical direction, architecture, merge approval"
     },
     {
       "dept": "Quality",
@@ -374,9 +374,11 @@
       "dept": "Contractor",
       "title": "Contractors",
       "need": null,
-      "holders": [],
-      "kind": "later",
-      "about": "Take contracts and deliver them. Opens with version 0.1"
+      "holders": [
+        "JDevWebb"
+      ],
+      "kind": "open",
+      "about": "Contributor programme is active; additional contributors are welcome."
     }
   ],
   "roleGroups": [
