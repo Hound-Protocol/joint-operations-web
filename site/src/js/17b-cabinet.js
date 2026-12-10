@@ -256,7 +256,7 @@
     src.then(function (md) {
       if (currentView !== "docs") return;
       var html = markdown(md.replace(/^# .*\n/, "").replace(/^Code: .*\n/, ""), doc.path);
-      var url = (cfg.siteUrl || "https://hound-protocol.github.io/joint-operations-web/") + "#/docs/" + doc.id;
+      var url = (cfg.siteUrl || "https://hound-protocol.github.io/joint-operations-web/").replace(/\/?$/, "/") + "docs/" + encodeURIComponent(doc.id) + ".html";
       var gh = x ? "https://github.com/" + x.repo + "/blob/HEAD/" + doc.path : repoUrl("/blob/" + cfg.branch + "/" + doc.path);
       var ed = x ? "https://github.com/" + x.repo + "/edit/HEAD/" + doc.path : repoUrl("/edit/" + cfg.branch + "/" + doc.path);
       body.innerHTML = cabClr(true, x) +
@@ -269,7 +269,7 @@
             '<a href="' + esc(gh) + '" target="_blank" rel="noopener noreferrer">GitHub</a>' +
             '<a href="' + esc(ed) + '" target="_blank" rel="noopener noreferrer">Suggest an edit</a>' +
             (/^HP-/.test(c[0]) ? '<a href="#/guides/' + esc(doc.id) + '">Printable sheet</a>' : "") +
-            '<button type="button" class="ds-link" data-url="' + esc(url) + '">Copy link</button></div>' +
+            '<button type="button" class="ds-link" data-url="' + esc(url) + '" aria-label="Copy shareable document link with its own preview">Copy preview link</button></div>' +
           '<div class="sh-body ds-body">' + html + "</div>" +
           '<footer class="ds-foot"><span>' + esc(c[0]) + " · " + esc(k[1]) + " · " + esc(doc.path) + "</span><span>" + (x ? "Restricted to " + esc(x.card) + " and up. Do not copy it to public places." : "Read live from the repository") + "</span></footer>" +
         "</div></div>";
@@ -277,7 +277,7 @@
       var cl = $(".ds-link", body);
       cl.addEventListener("click", function () {
         var u = cl.getAttribute("data-url");
-        (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { cl.textContent = "Copied"; status("Link copied"); }, function () { cl.textContent = u; });
+        (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { cl.textContent = "Copied"; status("Preview link copied"); }, function () { cl.textContent = u; });
       });
       led($("#ledInfo"), doc.title);
       var first = cabHL ? cabHighlight($(".ds-body", body), cabHL) : null;
