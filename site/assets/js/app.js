@@ -38,7 +38,7 @@
   if (window.Element && !Element.prototype.remove) Element.prototype.remove = function () { if (this.parentNode) this.parentNode.removeChild(this); };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
-  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
   function fmtBytes(n) { if (!n && n !== 0) return "—"; var u = ["B", "KB", "MB", "GB"], i = 0; while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; } return n.toFixed(i ? 1 : 0) + " " + u[i]; }
   function fmtDate(s) { if (!s) return "—"; var d = new Date(s); return isNaN(d) ? "—" : d.toISOString().slice(0, 10); }
   function plural(n, a, b) { return n + " " + (n === 1 ? a : (b || a + "s")); }
@@ -264,7 +264,7 @@
     // Raw HTML lines (the README's centered banner and badges) are skipped: this renderer never emits raw HTML.
     // HTML comments are dropped too, except our own markers such as <!-- hp:join-discord -->.
     var lines = String(md).replace(/\r\n?/g, "\n").split("\n").map(function (l) { return /^\s*<!--\s*hp:join-discord\s*-->\s*$/.test(l) ? "\u0000join-discord" : l; })
-      .filter(function (l) { return !/^\s*<\/?[a-z][^>]*>/i.test(l) && !/^\s*<!--.*-->\s*$/.test(l); }), html = "", i = 0, para = [];
+      .filter(function (l) { return !/^\s*<(\/?[a-z]|!--)/i.test(l); }), html = "", i = 0, para = [];
     function flush() { if (para.length) { html += "<p>" + inline(para.join(" "), basePath) + "</p>"; para = []; } }
     function cells(l) { return l.replace(/^\s*\|/, "").replace(/\|\s*$/, "").split("|").map(function (c) { return c.trim(); }); }
     while (i < lines.length) {
@@ -3358,6 +3358,7 @@
   /* ---------------- Router ---------------- */
   var VIEWS = { briefing: viewBriefing, roadmap: viewRoadmap, team: viewTeam, devlog: function () { location.replace("#/docs/devlog"); }, download: viewDownload, sessions: viewSessions, contribute: viewContribute, verify: viewVerify, profile: viewProfile, signin: viewSignin, guides: viewGuides, mods: viewMods, docs: viewDocs, options: viewOptions };
   var goTimer;
+  function hasOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function flash() {
     var st = $("#stage");
     blip("go");
@@ -3381,10 +3382,10 @@
   function route() {
     if (booted) flash();
     booted = true;
-    var parts = (location.hash || "").replace(/^#\/?/, "").split("/"), name = parts[0];
+    var parts = (location.hash || "").replace(/^#\/?/, "").split("/"), name = parts[0], known = hasOwn(VIEWS, name);
     var menu = $("#menuView"), view = $("#view");
-    $("#keys").innerHTML = VIEWS[name] ? "<kbd>←</kbd><kbd>→</kbd>Section<kbd>Esc</kbd>Menu" : "<kbd>↑</kbd><kbd>↓</kbd>Select<kbd>Enter</kbd>Confirm";
-    if (!VIEWS[name]) {
+    $("#keys").innerHTML = known ? "<kbd>←</kbd><kbd>→</kbd>Section<kbd>Esc</kbd>Menu" : "<kbd>↑</kbd><kbd>↓</kbd>Select<kbd>Enter</kbd>Confirm";
+    if (!known) {
       if (currentView) {
         currentView = ""; view.hidden = true; view.innerHTML = ""; menu.hidden = false;
         document.body.classList.remove("in-view");
@@ -3400,7 +3401,8 @@
     menu.hidden = true; view.hidden = false; document.body.classList.add("in-view");
     view.dataset.v = name;
     if (!same || name !== "docs") { view.innerHTML = ""; var ce = $("#center"); ce.style.scrollBehavior = "auto"; ce.scrollTop = 0; ce.style.scrollBehavior = ""; }
-    var item = ITEMS.filter(function (i) { return i.id === name; })[0] || ({ verify: { title: "Verify" }, guides: { title: "Handbook" }, profile: { title: "Profile" }, signin: { title: "Sign in" } })[name];
+    var EXTRA = { verify: { title: "Verify" }, guides: { title: "Handbook" }, profile: { title: "Profile" }, signin: { title: "Sign in" } };
+    var item = ITEMS.filter(function (i) { return i.id === name; })[0] || (hasOwn(EXTRA, name) ? EXTRA[name] : undefined);
     led($("#ledInfo"), item ? item.title : "");
     document.title = (item ? item.title + " · " : "") + cfg.project;
     VIEWS[name](parts[1]);
