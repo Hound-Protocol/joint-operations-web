@@ -122,7 +122,7 @@
   function hbZoom(a) {
     if (!opts.motion || !a.animate || hbBusy) return false;
     hbBusy = true; if (typeof hbpHide === "function") hbpHide(true);
-    var href = a.getAttribute("href"), fade = { duration: 320, fill: "forwards", easing: "cubic-bezier(.4,0,.2,1)" };
+    var href = a.getAttribute("href"), routeAt = href.indexOf("#/"), targetHash = routeAt >= 0 ? href.slice(routeAt) : href, fade = { duration: 320, fill: "forwards", easing: "cubic-bezier(.4,0,.2,1)" };
     $$("#hbList .mini").forEach(function (m) { if (m !== a) m.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(.96)" }], fade); });
     [".zones", ".hb-tools", "#hbCount", "#hbFolders", "#vb > p.sub", ".vh"].forEach(function (sel) { $$(sel).forEach(function (el) { el.animate([{ opacity: 1 }, { opacity: 0 }], fade); }); });
     var r = a.getBoundingClientRect(), dx = window.innerWidth / 2 - (r.left + r.width / 2), dy = window.innerHeight / 2 - (r.top + r.height / 2);
@@ -134,7 +134,7 @@
       { offset: 0.55, transform: mid, opacity: 1, easing: "cubic-bezier(.55,0,.7,.4)" },
       { transform: "translate(" + dx + "px," + dy + "px) scale(3.2)", opacity: 0 }
     ], { duration: 650, fill: "forwards" });
-    z.onfinish = function () { hbZoomIn = true; hbBusy = false; location.hash = href; };
+    z.onfinish = function () { hbZoomIn = true; hbBusy = false; location.hash = targetHash; };
     blip();
     return true;
   }
