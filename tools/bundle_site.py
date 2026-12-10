@@ -37,6 +37,9 @@ html = (site / "index.html").read_text()
 for m in data["team"].get("members", []):
     for key, mime in (("image", "image/webp"), ("still", "image/jpeg")):
         if m.get(key):
+            # External profile images remain remote; only local site assets are inlined.
+            if re.match(r"^https?://", m[key], re.IGNORECASE):
+                continue
             m[key] = data_uri(site / m[key], mime)
 html = re.sub(r'<link rel="preload"[^>]*>\n', "", html)  # fonts are inlined below
 # The single-file copy inlines its scripts, which the site's Content Security Policy forbids: drop the policy here

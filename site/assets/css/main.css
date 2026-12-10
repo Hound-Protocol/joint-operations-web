@@ -2247,3 +2247,23 @@ html.booting .center, html.booting .bar { opacity: 0; }
 .si-prov small { display: block; margin-top: 2px; font: 300 13px/1.45 var(--ui); color: var(--fg-2); }
 .si-prov .btn { flex: none; }
 @media (max-width: 560px) { .si-prov { flex-direction: column; align-items: stretch; } }
+
+
+/* Team hierarchy: classic centred pyramid, LV7 at the apex and LV2 at the base */
+.chain { align-items: center; gap: 12px; padding: 8px 0 0; }
+.chain::before { display: none; }
+.tier { display: flex; flex-direction: column; align-items: center; gap: 7px; width: 100%; }
+.tier-lv { margin: 0; padding: 5px 9px; border: 1px solid var(--line); background: rgba(10,13,15,.9); color: var(--fg-2); }
+.tier:first-child .tier-lv { border-color: var(--amb); background: var(--amb); color: #0c0f10; }
+.tier-nodes { display: flex; justify-content: center; align-items: stretch; gap: 12px; width: calc(46% + var(--k, 0) * 10.8%); max-width: 100%; }
+.node { position: relative; flex: 1 1 0; min-width: 0; max-width: none; text-align: center; border: 1px solid var(--line); border-top: 2px solid var(--fg-2); border-left: 1px solid var(--line); }
+.node::before { display: none; }
+.node header, .node .auth, .node .chips { justify-content: center; }
+.node .d-who { margin-top: auto; padding-top: 5px; }
+.tier:not(:first-child)::before { content: ""; width: 1px; height: 12px; background: linear-gradient(var(--amb), var(--line)); }
+@media (max-width: 700px) {
+  .chain { gap: 8px; }
+  .tier-nodes { width: calc(72% + var(--k, 0) * 4.6%); gap: 7px; }
+  .node { padding: 12px 9px; }
+  .node h3 { font-size: 16px; }
+}
