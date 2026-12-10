@@ -256,7 +256,7 @@
     src.then(function (md) {
       if (currentView !== "docs") return;
       var html = markdown(md.replace(/^# .*\n/, "").replace(/^Code: .*\n/, ""), doc.path);
-      var url = (cfg.siteUrl || "https://hound-protocol.github.io/joint-operations-web/").replace(/\/?$/, "/") + "docs/" + encodeURIComponent(doc.id) + ".html";
+      var url = shareAbsoluteUrl("docs/" + encodeURIComponent(doc.id) + ".html");
       /* Keep the SPA document viewer, but give this document a crawlable path URL. The fragment remains for in-app routing; social crawlers ignore it and read the static page metadata. */
       if (history && history.replaceState) history.replaceState(null, "", url + location.hash);
       var gh = x ? "https://github.com/" + x.repo + "/blob/HEAD/" + doc.path : repoUrl("/blob/" + cfg.branch + "/" + doc.path);
