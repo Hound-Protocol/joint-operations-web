@@ -162,7 +162,7 @@
       // The sheet header carries the title and metadata, so drop them from the body
       var body = src.replace(/^# .*\n/, "").replace(/^Code: .*\n/, "");
       var html = markdown(body, g.path).replace(/href="#\/docs\/(hp-(?:pol|sop|gde)-\d{3})"/g, 'href="#/guides/$1"');
-      var url = (cfg.siteUrl || "https://hound-protocol.github.io/joint-operations-web/").replace(/\/?$/, "/") + "docs/" + encodeURIComponent(g.id) + ".html";
+      var url = shareAbsoluteUrl("docs/" + encodeURIComponent(g.id) + ".html");
       if (history && history.replaceState) history.replaceState(history.state, "", url + location.hash);
       $("#vb").innerHTML =
         cabClr(true, null).replace('class="clr ok"', 'class="clr ok hb-clr"') +
