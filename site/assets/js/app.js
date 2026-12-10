@@ -2707,11 +2707,12 @@
       var body = src.replace(/^# .*\n/, "").replace(/^Code: .*\n/, "");
       var html = markdown(body, g.path).replace(/href="#\/docs\/(hp-(?:pol|sop|gde)-\d{3})"/g, 'href="#/guides/$1"');
       var url = (cfg.siteUrl || "https://hound-protocol.github.io/joint-operations-web/").replace(/\/?$/, "/") + "docs/" + encodeURIComponent(g.id) + ".html";
+      if (history && history.replaceState) history.replaceState(history.state, "", url + location.hash);
       $("#vb").innerHTML =
         cabClr(true, null).replace('class="clr ok"', 'class="clr ok hb-clr"') +
         '<div class="toolbar sheet-bar"><a class="btn small sb-pdf" id="gpdf" href="guides/pdf/' + esc(g.code) + '.pdf" download hidden>Download PDF</a><button class="btn small sb-print" id="gprint">Print</button>' +
         '<a class="btn small sb-gh" href="' + esc(repoUrl("/blob/" + cfg.branch + "/" + g.path)) + '" target="_blank" rel="noopener noreferrer">View on GitHub</a>' +
-        '<a class="btn small sb-back" href="#/guides"><span aria-hidden="true">◂</span> Return to Handbook Library</a></div>' +
+        '<a class="btn small sb-back" href="#/guides"><span aria-hidden="true">◂</span> Return to Handbook Library</a><button type="button" class="btn small sb-share" id="gshare">Copy link</button></div>' +
         '<article class="sheet t-' + esc(g.type.toLowerCase()) + '" aria-label="' + esc(g.code + " " + g.title) + '">' +
           typeStripe(g.type, 6) +
           '<header class="sh-head"><div class="sh-org"><img src="assets/brand/hound-protocol-mark-light.svg" alt="" width="34" height="34"><span><b>Hound Protocol</b><i>MGSV: Joint Operations</i></span></div>' +
@@ -2723,6 +2724,11 @@
           '<footer class="sh-foot"><span>' + esc(g.code) + " · v" + esc(g.version) + " · " + esc(g.effective) + '</span><span>Uncontrolled when printed. Current version: ' + esc(url) + "</span></footer>" +
         "</article>";
       $("#gprint").addEventListener("click", function () { printSheet(); });
+      $("#gshare").addEventListener("click", function () {
+        var button = $("#gshare");
+        if (!(navigator.clipboard && navigator.clipboard.writeText)) { button.textContent = url; return; }
+        navigator.clipboard.writeText(url).then(function () { button.textContent = "Copied"; status("Handbook link copied"); }, function () { button.textContent = url; });
+      });
       $(".sb-back").addEventListener("click", function () { hbBack = g.type; });
       /* Opening a sheet puts the "Documentation · Handbook" heading on the top line of the page (the camera moves; the layout does not) */
       hbAim();
@@ -3380,6 +3386,13 @@
 
   /* ---------------- Router ---------------- */
   var VIEWS = { briefing: viewBriefing, roadmap: viewRoadmap, team: viewTeam, devlog: function () { location.replace("#/docs/devlog"); }, download: viewDownload, sessions: viewSessions, contribute: viewContribute, verify: viewVerify, profile: viewProfile, signin: viewSignin, guides: viewGuides, mods: viewMods, docs: viewDocs, options: viewOptions };
+  /* Stable share paths for the public sections and document library. */
+  var SHARE_ROUTE_FILES = { briefing:"about.html", roadmap:"roadmap.html", download:"download.html", sessions:"sessions.html", contribute:"contribute.html", team:"team.html", mods:"mods.html", docs:"documentation.html", guides:"handbook.html" };
+  var SHARE_FILE_ROUTES = { "about.html":"briefing", "roadmap.html":"roadmap", "download.html":"download", "sessions.html":"sessions", "contribute.html":"contribute", "team.html":"team", "mods.html":"mods", "documentation.html":"docs", "library.html":"docs/library", "handbook.html":"guides" };
+  function shareBasePath() { var configured = cfg && cfg.siteUrl ? cfg.siteUrl : location.origin + "/"; var root = new URL(configured, location.href).pathname; return root.charAt(root.length - 1) === "/" ? root : root + "/"; }
+  function shareRouteFile(name, sub) { if (name === "docs" && sub) return sub === "library" ? "library.html" : "docs/" + encodeURIComponent(sub) + ".html"; if (name === "guides" && sub) return "docs/" + encodeURIComponent(sub) + ".html"; return SHARE_ROUTE_FILES[name] || ""; }
+  function routeFromSharePath(pathname) { var root = shareBasePath(), rel = pathname || location.pathname; if (rel.indexOf(root) === 0) rel = rel.slice(root.length); rel = rel.replace(/^\/+|\/+$/g, ""); if (SHARE_FILE_ROUTES[rel]) return SHARE_FILE_ROUTES[rel]; var match = /^docs\/([a-z0-9-]+)\.html$/i.exec(rel); if (match) return (/^hp-(?:gde|pol|sop)-\d{3}$/i.test(match[1]) ? "guides/" : "docs/") + match[1]; return ""; }
+  function syncShareAddress(name, sub, routeSpec) { var file = shareRouteFile(name, sub); if (!file || !history || !history.replaceState) return; var target = shareBasePath() + file; var hash = location.hash || (routeSpec ? "#/" + routeSpec : ""); var next = target + location.search + hash; if (location.pathname + location.search + location.hash !== next) history.replaceState(history.state, "", next); }
   var goTimer;
   function hasOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function flash() {
@@ -3405,7 +3418,8 @@
   function route() {
     if (booted) flash();
     booted = true;
-    var parts = (location.hash || "").replace(/^#\/?/, "").split("/"), name = parts[0], known = hasOwn(VIEWS, name);
+    var routeSpec = location.hash ? location.hash.replace(/^#\/?/, "") : routeFromSharePath(location.pathname);
+    var parts = routeSpec.split("/"), name = parts[0], known = hasOwn(VIEWS, name);
     var menu = $("#menuView"), view = $("#view");
     $("#keys").innerHTML = known ? "<kbd>←</kbd><kbd>→</kbd>Section<kbd>Esc</kbd>Menu" : "<kbd>↑</kbd><kbd>↓</kbd>Select<kbd>Enter</kbd>Confirm";
     if (!known) {
@@ -3419,6 +3433,7 @@
       bootDone();
       return;
     }
+    syncShareAddress(name, parts[1], routeSpec);
     var same = currentView === name;
     currentView = name; lastView = name;
     menu.hidden = true; view.hidden = false; document.body.classList.add("in-view");
@@ -3577,4 +3592,5 @@
     loadLocal("build").then(function () { applyConfig(); siBadge(); renderMenu(); select(cur, false); route(); preload(); scrollMarkBoot(); });
   });
   window.addEventListener("hashchange", route);
+  window.addEventListener("popstate", route);
 })();
