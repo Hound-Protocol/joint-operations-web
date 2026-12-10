@@ -2073,7 +2073,7 @@
     src.then(function (md) {
       if (currentView !== "docs") return;
       var html = markdown(md.replace(/^# .*\n/, "").replace(/^Code: .*\n/, ""), doc.path);
-      var url = (cfg.siteUrl || "https://hound-protocol.github.io/joint-operations-web/").replace(/\/?$/, "/") + "docs/" + encodeURIComponent(doc.id) + ".html";
+      var url = shareAbsoluteUrl("docs/" + encodeURIComponent(doc.id) + ".html");
       /* Keep the SPA document viewer, but give this document a crawlable path URL. The fragment remains for in-app routing; social crawlers ignore it and read the static page metadata. */
       if (history && history.replaceState) history.replaceState(null, "", url + location.hash);
       var gh = x ? "https://github.com/" + x.repo + "/blob/HEAD/" + doc.path : repoUrl("/blob/" + cfg.branch + "/" + doc.path);
@@ -2708,7 +2708,7 @@
       // The sheet header carries the title and metadata, so drop them from the body
       var body = src.replace(/^# .*\n/, "").replace(/^Code: .*\n/, "");
       var html = markdown(body, g.path).replace(/href="#\/docs\/(hp-(?:pol|sop|gde)-\d{3})"/g, 'href="#/guides/$1"');
-      var url = (cfg.siteUrl || "https://hound-protocol.github.io/joint-operations-web/").replace(/\/?$/, "/") + "docs/" + encodeURIComponent(g.id) + ".html";
+      var url = shareAbsoluteUrl("docs/" + encodeURIComponent(g.id) + ".html");
       if (history && history.replaceState) history.replaceState(history.state, "", url + location.hash);
       $("#vb").innerHTML =
         cabClr(true, null).replace('class="clr ok"', 'class="clr ok hb-clr"') +
@@ -3392,6 +3392,7 @@
   var SHARE_ROUTE_FILES = { briefing:"about.html", roadmap:"roadmap.html", download:"download.html", sessions:"sessions.html", contribute:"contribute.html", team:"team.html", mods:"mods.html", docs:"documentation.html", guides:"handbook.html", options:"options.html" };
   var SHARE_FILE_ROUTES = { "about.html":"briefing", "roadmap.html":"roadmap", "download.html":"download", "sessions.html":"sessions", "contribute.html":"contribute", "team.html":"team", "mods.html":"mods", "documentation.html":"docs", "library.html":"docs/library", "handbook.html":"guides", "options.html":"options" };
   function shareBasePath() { var base = document.querySelector("base"); var root; if (base) root = new URL(base.href, location.href).pathname; else { var configured = cfg && cfg.siteUrl ? cfg.siteUrl : location.origin + "/"; var parsed = new URL(configured, location.href); root = parsed.origin === location.origin ? parsed.pathname : new URL(".", location.href).pathname; } return root.charAt(root.length - 1) === "/" ? root : root + "/"; }
+  function shareAbsoluteUrl(file) { return location.origin + shareBasePath() + file; }
   function shareRouteFile(name, sub) { if (name === "docs" && sub) return sub === "library" ? "library.html" : "docs/" + encodeURIComponent(sub) + ".html"; if (name === "guides" && sub) return "docs/" + encodeURIComponent(sub) + ".html"; return SHARE_ROUTE_FILES[name] || ""; }
   function routeFromSharePath(pathname) { var root = shareBasePath(), rel = pathname || location.pathname; if (rel.indexOf(root) === 0) rel = rel.slice(root.length); rel = rel.replace(/^\/+|\/+$/g, ""); if (SHARE_FILE_ROUTES[rel]) return SHARE_FILE_ROUTES[rel]; var match = /^docs\/([a-z0-9-]+)\.html$/i.exec(rel); if (match) return (/^hp-(?:gde|pol|sop)-\d{3}$/i.test(match[1]) ? "guides/" : "docs/") + match[1]; return ""; }
   function syncShareAddress(name, sub, routeSpec) { var file = shareRouteFile(name, sub); if (!file || !history || !history.replaceState) return; var target = shareBasePath() + file; var hash = location.hash || (routeSpec ? "#/" + routeSpec : ""); var next = target + location.search + hash; if (location.pathname + location.search + location.hash !== next) history.replaceState(history.state, "", next); }
