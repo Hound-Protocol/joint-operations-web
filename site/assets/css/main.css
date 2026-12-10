@@ -2269,5 +2269,5 @@ html.booting .center, html.booting .bar { opacity: 0; }
 }
 
 /* Team page: separate leadership profiles clearly and reserve space for tester credits */
-.team-members { display: flex; flex-direction: column; gap: 56px; }
+.team-members { display: flex; flex-direction: column; gap: 28px; }
 .team-testers { margin-top: 8px; }
