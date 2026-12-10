@@ -63,7 +63,7 @@ def doc_code(doc, group_index, group):
     return f"{prefix}-{group_index:02d}"
 
 
-def card_html(title, group, code, description, accent):
+def card_html(title, group, code, description, accent, kind_label="PROJECT FILE"):
     title = html.escape(title)
     group = html.escape(group.upper())
     code = html.escape(code)
@@ -218,7 +218,7 @@ h1 {{
   </header>
   <img class="hero-mark" src="../assets/brand/joint-operations-mark.svg" alt="">
   <section class="content">
-    <div class="kicker">{group} / PROJECT FILE</div>
+    <div class="kicker">{group} / {html.escape(kind_label.upper())}</div>
     <h1>{title}</h1>
     <div class="summary">{description}</div>
   </section>
@@ -262,10 +262,28 @@ def main():
             card_html(doc["title"], group, code, description, accent),
             encoding="utf-8"
         )
-        renderable.append((doc_id, source))
+        renderable.append((doc_id, source, output_dir / f"{doc_id}.png"))
+
+    # Major website destinations use the same official card system.
+    routes_file = site / "data" / "share-routes.json"
+    if routes_file.is_file():
+        routes = json.loads(routes_file.read_text(encoding="utf-8"))["routes"]
+        route_output_dir = site / "assets" / "og" / "routes"
+        route_output_dir.mkdir(parents=True, exist_ok=True)
+        for route in routes:
+            route_id = route["id"]
+            group = route.get("group", "Project")
+            code = route.get("code", route_id.upper())
+            accent = GROUPS.get(group, ("SITE", "#c9d0d2"))[1]
+            source = render_dir / f"route-{route_id}.html"
+            source.write_text(
+                card_html(route["title"], group, code, route["description"], accent, "SITE DESTINATION"),
+                encoding="utf-8"
+            )
+            renderable.append((f"route:{route_id}", source, route_output_dir / f"{route_id}.png"))
 
     if not renderable:
-        raise RuntimeError("No pre-rendered document pages found; run assemble_site.py first.")
+        raise RuntimeError("No pre-rendered document or route pages found; run assemble_site.py first.")
 
     class QuietHandler(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *_args):
@@ -286,21 +304,17 @@ def main():
                 viewport={"width": 1200, "height": 630},
                 device_scale_factor=1
             )
-            for doc_id, _source in renderable:
-                page.goto(base + f"_og-render/{doc_id}.html", wait_until="networkidle")
+            for label, source, output in renderable:
+                page.goto(base + f"_og-render/{source.name}", wait_until="networkidle")
                 page.evaluate("() => document.fonts.ready.then(() => true)")
-                page.screenshot(
-                    path=str(output_dir / f"{doc_id}.png"),
-                    type="png",
-                    full_page=False
-                )
-                print(f"OG preview: {doc_id}")
+                page.screenshot(path=str(output), type="png", full_page=False)
+                print(f"OG preview: {label}")
             browser.close()
     finally:
         server.shutdown()
         server.server_close()
 
-    print(f"Rendered {len(renderable)} document previews at 1200x630.")
+    print(f"Rendered {len(renderable)} document and route previews at 1200x630.")
 
 
 if __name__ == "__main__":
