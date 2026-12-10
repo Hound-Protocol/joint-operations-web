@@ -27,7 +27,7 @@ def get_description(markdown):
 
 
 def with_base(document):
-    tag = '<base href="' + html.escape(site_url, quote=True) + '">'
+    tag = '<base href="../">'
     if "<base " in document:
         return re.sub(r'<base\b[^>]*>', lambda _m: tag, document, count=1)
     return document.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + tag, 1)
