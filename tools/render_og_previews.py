@@ -216,7 +216,7 @@ h1 {{
         <b>JOINT OPERATIONS</b>
       </div>
     </div>
-    <div class="header-meta">DOCUMENT<strong>{code}</strong></div>
+    <div class="header-meta">REFERENCE<strong>{code}</strong></div>
   </header>
   <img class="hero-mark" src="../assets/brand/joint-operations-mark.svg" alt="">
   <section class="content">
@@ -225,7 +225,7 @@ h1 {{
     <div class="summary">{description}</div>
   </section>
   <footer class="footer">
-    <span><b>DOCUMENT ID:</b> {code}</span>
+    <span><b>REFERENCE:</b> {code}</span>
     <span><b>CATEGORY:</b> {group}</span>
   </footer>
 </main>
