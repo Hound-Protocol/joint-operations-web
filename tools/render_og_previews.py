@@ -146,20 +146,28 @@ body {{
   font: 400 12px/1 ShareTech, monospace; letter-spacing: .2em;
   color: #8b9599;
 }}
-.header-meta {{
+ .header-meta {{
   width: 200px;
   font: 400 19.5px/1.2 ShareTech, monospace; color: #aeb8bb;
-  letter-spacing: .16em; text-align: center; text-transform: uppercase;
+  letter-spacing: .16em; text-align: right; text-transform: uppercase;
 }}
 .header-meta strong {{
   display: block; color: #e9edee; font-weight: 400; margin-top: 8px;
 }}
-.hero-mark {{
-  position: absolute; width: 204px; height: 188px; object-fit: contain;
-  right: 76px; top: 178px; opacity: .72;
+.hero-lockup {{
+  position: absolute; right: 76px; top: 176px; width: 204px;
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  opacity: .9;
+}}
+.hero-lockup img {{
+  display: block; width: 164px; height: 164px; object-fit: contain;
   filter: drop-shadow(0 10px 24px rgba(0,0,0,.5));
 }}
-.hero-mark:after {{ content: ""; }}
+.hero-lockup span {{
+  display: block; width: 100%; color: #e9edee;
+  font: 400 16px/1.2 ShareTech, monospace; letter-spacing: .18em;
+  text-align: center;
+}}
 .content {{
   position: absolute; left: 64px; top: 157px; width: 840px; height: 330px;
 }}
@@ -203,7 +211,9 @@ h1 {{
   font: 400 20.8px/1.2 ShareTech, monospace; color: #aeb8bb;
   letter-spacing: .1em; text-transform: uppercase;
 }}
-.footer span {{ width: 50%; text-align: center; }}
+.footer span {{ width: 50%; }}
+.footer span:first-child {{ text-align: left; }}
+.footer span:last-child {{ text-align: right; }}
 .footer b {{ color: #c9d0d2; font-weight: 400; }}
 </style>
 </head>
@@ -214,14 +224,14 @@ h1 {{
   <i class="corner bl"></i><i class="corner br"></i>
   <header class="header">
     <div class="brand">
-      <img class="brand-mark" src="../assets/brand/joint-operations-mark.svg" alt="">
+      <img class="brand-mark" src="../assets/brand/hound-protocol-mark.svg" alt="Hound Protocol mark">
       <div class="brand-copy">
-        <b>JOINT OPERATIONS</b>
+        <b>HOUND PROTOCOL</b>
       </div>
     </div>
     <div class="header-meta">REFERENCE<strong>{code}</strong></div>
   </header>
-  <img class="hero-mark" src="../assets/brand/joint-operations-mark.svg" alt="">
+  <div class="hero-lockup"><img src="../assets/brand/hound-protocol-mark.svg" alt="Hound Protocol mark"><span>JOINT OPERATIONS</span></div>
   <section class="content">
     <div class="kicker">{group} / {html.escape(kind_label.upper())}</div>
     <h1>{title}</h1>
