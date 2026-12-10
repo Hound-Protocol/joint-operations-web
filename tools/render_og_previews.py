@@ -184,7 +184,7 @@ h1 {{
 .summary {{
   width: 820px; max-width: 820px; max-height: 124px; overflow: hidden;
   font: 500 33.8px/1.22 Barlow, "Arial Narrow", sans-serif;
-  color: #bfc8cb; letter-spacing: .005em; text-align: center;
+  color: #bfc8cb; letter-spacing: .005em; text-align: left;
 }}
 .right-tag {{
   position: absolute; right: 78px; bottom: 142px; width: 200px;
