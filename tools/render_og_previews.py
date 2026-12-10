@@ -56,6 +56,9 @@ def doc_code(doc, group_index, group):
     match = re.match(r"^(HP-[A-Z]{3}-\d{3})\s+", title)
     if match:
         return match.group(1)
+    match = re.match(r"^(JO-POC-\d{2})\s+", title)
+    if match:
+        return match.group(1)
     match = re.match(r"^(\d{4})\s+", title)
     if match:
         return "ADR-" + match.group(1)
