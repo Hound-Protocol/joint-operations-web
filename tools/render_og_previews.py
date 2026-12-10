@@ -13,6 +13,7 @@ import html
 import json
 import pathlib
 import re
+import sys
 import threading
 from collections import defaultdict
 from html.parser import HTMLParser
@@ -235,7 +236,7 @@ h1 {{
 
 
 def main():
-    site = pathlib.Path(__import__("sys").argv[1]).resolve()
+    site = pathlib.Path(sys.argv[1]).resolve()
     docs = json.loads((site / "data/docs.json").read_text(encoding="utf-8"))["docs"]
     render_dir = site / "_og-render"
     output_dir = site / "assets/og/docs"
@@ -252,7 +253,7 @@ def main():
         counts[group] += 1
         static_page = site / "docs" / f"{doc_id}.html"
         if not static_page.is_file():
-            continue
+            raise FileNotFoundError(f"Static document page missing for {doc_id}: {static_page}")
         description = read_description(static_page)
         code = doc_code(doc, counts[group], group)
         accent = GROUPS.get(group, ("DOC", "#c9d0d2"))[1]
