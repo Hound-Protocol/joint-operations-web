@@ -7,6 +7,20 @@
       "image": "assets/img/team/trueman-2026.webp",
       "still": "assets/img/team/trueman-2026.webp",
       "bio": "Founded Hound Protocol and Joint Operations. Sets the direction, the priorities and the final decisions."
+    },
+    {
+      "name": "SHAK",
+      "role": "Chief Engineer · Technical Lead",
+      "image": "https://github.com/solid-ninja.png",
+      "still": "https://github.com/solid-ninja.png",
+      "bio": "Leads engineering and technical execution of Joint Operations."
+    },
+    {
+      "name": "JDevWebb",
+      "role": "Contributor · Networking & Tools",
+      "image": "https://github.com/JDevWebb.png",
+      "still": "https://github.com/JDevWebb.png",
+      "bio": "Contributes to Packline networking, session handshake, event delivery and Workbench tooling."
     }
   ],
   "seats": [
@@ -20,7 +34,9 @@
     {
       "seat": "Technical lead",
       "need": 1,
-      "holders": []
+      "holders": [
+        "SHAK"
+      ]
     },
     {
       "seat": "GitHub organization owner",
@@ -95,7 +111,8 @@
         "Tools and Launcher"
       ],
       "members": [
-        "TrueMan"
+        "TrueMan",
+        "SHAK"
       ],
       "open": "Technical lead, after the playable prototype"
     },
@@ -124,6 +141,7 @@
         "Open to any skill"
       ],
       "members": [
+        "JDevWebb",
         "Claude (AI agent, used by TrueMan)"
       ],
       "open": "Opens after 0.1"
@@ -212,16 +230,16 @@
       "card": "LV5",
       "nodes": [
         {
-          "title": "Development",
-          "sub": "Department",
+          "title": "Chief Engineer",
+          "sub": "Technical Lead · Development",
           "dept": "dev",
           "authority": [
             "technical"
           ],
           "holders": [
-            "TrueMan"
+            "SHAK"
           ],
-          "job": "Builds Joint Operations. Decides architecture, code, merges and contract scope.",
+          "job": "Leads engineering and technical execution. Owns technical direction within the approved project scope.",
           "open": "Technical lead, after the playable prototype"
         }
       ]
@@ -249,6 +267,7 @@
           "dept": "con",
           "authority": [],
           "holders": [
+            "JDevWebb",
             "Claude (AI agent, used by TrueMan)"
           ],
           "job": "Take contracts and deliver them. Graded E to S++ in each field; grades show experience, not authority. AI agents are contractors' tools: work is credited to the person, with the agent named.",
