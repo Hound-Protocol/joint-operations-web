@@ -80,6 +80,14 @@
       "description": "Guides, policies and procedures for players, contributors, Quality and Administration.",
       "group": "Handbook",
       "code": "JO-HANDBOOK"
+    },
+    {
+      "id": "options",
+      "file": "options.html",
+      "title": "Joint Operations Site Options",
+      "description": "Configure local sound, motion, visual effects, contrast and display preferences for the Joint Operations website.",
+      "group": "Project",
+      "code": "JO-OPTIONS"
     }
   ]
 }
