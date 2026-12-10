@@ -231,7 +231,7 @@ h1 {{
     </div>
     <div class="header-meta">REFERENCE<strong>{code}</strong></div>
   </header>
-  <div class="hero-lockup"><img src="../assets/brand/hound-protocol-mark.svg" alt="Hound Protocol mark"><span>JOINT OPERATIONS</span></div>
+  <div class="hero-lockup"><img src="../assets/brand/joint-operations-mark.svg" alt="Joint Operations mark"><span>JOINT OPERATIONS</span></div>
   <section class="content">
     <div class="kicker">{group} / {html.escape(kind_label.upper())}</div>
     <h1>{title}</h1>
