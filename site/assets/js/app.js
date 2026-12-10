@@ -400,12 +400,19 @@
     renderAbout();
     if ($("#hdMark")) $("#hdMark").innerHTML = BRAND.hpColor;
     $("#menu").innerHTML = MENU.map(function (it, n) {
-      return '<a href="#/' + it.id + '" class="mi-' + it.id + '" data-n="' + n + '" style="--i:' + n + '" aria-description="' + esc(it.desc) + '"><i class="hl"></i><span class="t">' + menuIcon(it.id) + '<span>' + esc(it.title) + '</span></span><span class="win' + (it.desc.length > 56 ? " long" : "") + '" aria-hidden="true"><span class="d"></span></span></a>';
+      var shareFile = shareRouteFile(it.id, ""), href = shareFile ? shareFile + "#/" + it.id : "#/" + it.id;
+      return '<a href="' + href + '" class="mi-' + it.id + '" data-n="' + n + '" style="--i:' + n + '" aria-description="' + esc(it.desc) + '"><i class="hl"></i><span class="t">' + menuIcon(it.id) + '<span>' + esc(it.title) + '</span></span><span class="win' + (it.desc.length > 56 ? " long" : "") + '" aria-hidden="true"><span class="d"></span></span></a>';
     }).join("");
     $$("#menu a").forEach(function (a) {
       var n = +a.dataset.n;
       a.addEventListener("mouseenter", function () { select(n, false); });
       a.addEventListener("focus", function () { select(n, false); });
+      a.addEventListener("click", function (e) {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        var to = "#/" + MENU[n].id;
+        if (location.hash === to) route(); else location.hash = to;
+      });
     });
     // Discord icon hook: set links.discordIcon in config.json to Discord's official logo file.
     var dIcon = cfg.links.discordIcon ? '<img class="ico" src="' + esc(cfg.links.discordIcon) + '" alt="">' : ICON_CHAT;
