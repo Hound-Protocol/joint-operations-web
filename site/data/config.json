@@ -2,8 +2,8 @@
   "project": "Joint Operations",
   "team": "Hound Protocol",
   "tagline": "Metal Gear Solid V, now with up to 16 players",
-  "version": "2.5.1",
-  "stage": "Mod 0.1 in development",
+  "version": "2.5.2",
+  "stage": "Bronze 1 · ALPHA in development",
   "repo": "Hound-Protocol/Joint-Operations",
   "branch": "main",
   "siteUrl": "https://hound-protocol.github.io/joint-operations-web/",
@@ -19,8 +19,8 @@
     "discordGuildId": ""
   },
   "milestones": {
-    "download": "Nothing to download yet. The first playable version, 0.1, is in development.",
-    "sessions": "Sessions go live with version 0.1. Hosts will list their games here, and players join in one click.",
+    "download": "Nothing to download yet. Bronze 1 (ALPHA) is in development; it targets two players in open free roam.",
+    "sessions": "The session browser is not live yet. Session listings and one-click joining are planned after the first playable Bronze release.",
     "mods": "The mod list opens with the Mod API. You can already send a mod for review."
   },
   "cacheMinutes": 10,
@@ -123,7 +123,7 @@
           },
           {
             "t": "Download builds",
-            "s": "From 0.1"
+            "s": "After the first playable Bronze release"
           },
           {
             "t": "Follow sessions",
