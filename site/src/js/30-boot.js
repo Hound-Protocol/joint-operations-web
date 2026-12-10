@@ -33,3 +33,4 @@
     loadLocal("build").then(function () { applyConfig(); siBadge(); renderMenu(); select(cur, false); route(); preload(); scrollMarkBoot(); });
   });
   window.addEventListener("hashchange", route);
+  window.addEventListener("popstate", route);
