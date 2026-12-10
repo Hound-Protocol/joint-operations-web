@@ -43,14 +43,16 @@
       '<p class="source">Authority only flows down, and only in its own kind. Anyone can talk to anyone. See <a href="#/guides/hp-pol-007">HP-POL-007 Chain of Command</a> and <a href="https://hound-protocol.github.io/hound-protocol-web/docs.html#departments">departments and grades</a>.</p></section>';
   }
 
-  // Public role catalogue: separates authority, departments, units, testing and contribution grades.
+  // The hierarchy and department cards already show authority, departments, units and testing roles.
+  // Keep only the contribution-grade scale here to avoid repeating the same role catalogue twice.
   function teamRoleGroups(groups) {
-    return '<section class="bf-sec"><div class="label">Roles &amp; units</div>' +
-      '<div class="posgrid">' + groups.map(function (g) {
-        return '<section class="posdept"><header><h3>' + esc(g.name) + '</h3></header>' +
-          '<ul class="chips small">' + g.roles.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' +
-          (g.note ? '<p class="sub">' + esc(g.note) + '</p>' : '') + '</section>';
-      }).join('') + '</div></section>';
+    var grades = (groups || []).filter(function (g) { return g.name === "Contribution Grades"; })[0];
+    if (!grades) return "";
+    return '<section class="bf-sec"><div class="label">Contribution grades</div>' +
+      '<div class="posgrid"><section class="posdept"><header><h3>Contractor contribution scale</h3></header>' +
+      '<ul class="chips small">' + grades.roles.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' +
+      (grades.note ? '<p class="sub">' + esc(grades.note) + '</p>' : '') +
+      '</section></div></section>';
   }
 
   // Open positions, grouped by department: seats show filled slots; open roles take anyone
