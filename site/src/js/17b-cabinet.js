@@ -183,7 +183,7 @@
         '<button class="dr-head" data-g="' + esc(g) + '" aria-expanded="' + open + '"><span class="dr-handle" aria-hidden="true"></span><b>' + esc(g) + "</b>" + (rx ? '<em class="dr-lv">' + esc(rx.card) + (rlock ? " · locked" : "") + "</em>" : "<small>" + plural(list.length, "file") + "</small>") + '<i aria-hidden="true"></i></button>' +
         '<div class="dr-body"><div class="dr-files">' + list.map(function (d, n) {
           var c = cabCode(d, docs), h = hits && hits[d.id];
-          return '<a class="fold' + (d.id === active ? " on" : "") + (h ? " hit" : "") + (d.locked ? " locked" : "") + '" data-id="' + esc(d.id) + '" href="docs/' + encodeURIComponent(d.id) + '.html" style="--k:' + n + "; --tx:" + ((n % 3) * 30) + 'px"><span class="f-tab">' + hl(c[0]) + '</span><span class="f-t">' + hl(c[1]) + "</span>" +
+          return '<a class="fold' + (d.id === active ? " on" : "") + (h ? " hit" : "") + (d.locked ? " locked" : "") + '" data-id="' + esc(d.id) + '" href="#/docs/' + esc(d.id) + '" style="--k:' + n + "; --tx:" + ((n % 3) * 30) + 'px"><span class="f-tab">' + hl(c[0]) + '</span><span class="f-t">' + hl(c[1]) + "</span>" +
             (h && h.text ? '<span class="f-in">In text</span>' : "") + "</a>";
         }).join("") + "</div></div></section>";
     }).join("") || (hits ? '<div class="cab-none"><b>No match</b>No file in the Library matches every word of “' + esc(cabQ.trim()) + '”.<small>Guides, policies and procedures are searched in the Handbook.</small></div>' : "");
@@ -257,6 +257,8 @@
       if (currentView !== "docs") return;
       var html = markdown(md.replace(/^# .*\n/, "").replace(/^Code: .*\n/, ""), doc.path);
       var url = (cfg.siteUrl || "https://hound-protocol.github.io/joint-operations-web/").replace(/\/?$/, "/") + "docs/" + encodeURIComponent(doc.id) + ".html";
+      /* Keep the SPA document viewer, but give this document a crawlable path URL. The fragment remains for in-app routing; social crawlers ignore it and read the static page metadata. */
+      if (history && history.replaceState) history.replaceState(null, "", url + location.hash);
       var gh = x ? "https://github.com/" + x.repo + "/blob/HEAD/" + doc.path : repoUrl("/blob/" + cfg.branch + "/" + doc.path);
       var ed = x ? "https://github.com/" + x.repo + "/edit/HEAD/" + doc.path : repoUrl("/edit/" + cfg.branch + "/" + doc.path);
       body.innerHTML = cabClr(true, x) +
@@ -341,8 +343,9 @@
   function cabGo(id) {
     if (!id) return;
     cabHL = cabWords(); cabJump = true;
-    var to = "docs/" + encodeURIComponent(id) + ".html";
-    location.href = to;
+    var to = "#/docs/" + id;
+    if (location.hash === to) { route(); return; }
+    location.hash = to;
   }
   /* Ctrl+K or / jumps to the search on the Docs page */
   document.addEventListener("keydown", function (e) {
