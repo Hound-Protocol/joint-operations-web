@@ -1,0 +1,85 @@
+{
+  "note": "Curated preview metadata for major public website destinations. Keep descriptions aligned with the actual page content.",
+  "routes": [
+    {
+      "id": "briefing",
+      "file": "about.html",
+      "title": "About Joint Operations",
+      "description": "A multiplayer mod for Metal Gear Solid V: The Phantom Pain. The host runs missions; up to 15 clients share the same open world, missions and Mother Base.",
+      "group": "Project",
+      "code": "JO-ABOUT"
+    },
+    {
+      "id": "roadmap",
+      "file": "roadmap.html",
+      "title": "Joint Operations Roadmap",
+      "description": "Development phases, completed work and the milestones ahead for Joint Operations.",
+      "group": "Project",
+      "code": "JO-ROADMAP"
+    },
+    {
+      "id": "download",
+      "file": "download.html",
+      "title": "Download Joint Operations",
+      "description": "Release status and download information for Windows and Linux. The first playable version is in development.",
+      "group": "Project",
+      "code": "JO-DOWNLOAD"
+    },
+    {
+      "id": "sessions",
+      "file": "sessions.html",
+      "title": "Joint Operations Session Browser",
+      "description": "Find, host and join multiplayer sessions in Metal Gear Solid V: The Phantom Pain.",
+      "group": "Project",
+      "code": "JO-SESSIONS"
+    },
+    {
+      "id": "contribute",
+      "file": "contribute.html",
+      "title": "Contribute to Joint Operations",
+      "description": "Browse contracts and contribute to the development of Joint Operations.",
+      "group": "Project",
+      "code": "JO-CONTRIBUTE"
+    },
+    {
+      "id": "team",
+      "file": "team.html",
+      "title": "Hound Protocol Team",
+      "description": "Meet the departments and people building and supporting Hound Protocol and Joint Operations.",
+      "group": "Project",
+      "code": "HP-TEAM"
+    },
+    {
+      "id": "mods",
+      "file": "mods.html",
+      "title": "Joint Operations Mod Library",
+      "description": "Browse mods tested for compatibility with Joint Operations.",
+      "group": "Technical",
+      "code": "JO-MODS"
+    },
+    {
+      "id": "documentation",
+      "file": "documentation.html",
+      "title": "Joint Operations Documentation",
+      "description": "Explore project documents, decisions, research and the Handbook: guides, policies and procedures.",
+      "group": "Project",
+      "code": "JO-DOCS"
+    },
+    {
+      "id": "library",
+      "file": "library.html",
+      "title": "Joint Operations Document Library",
+      "description": "Project plans, decisions, research and technical documents from the Joint Operations project.",
+      "group": "Project",
+      "code": "JO-LIBRARY"
+    },
+    {
+      "id": "handbook",
+      "file": "handbook.html",
+      "title": "Joint Operations Handbook",
+      "description": "Guides, policies and procedures for players, contributors, Quality and Administration.",
+      "group": "Handbook",
+      "code": "JO-HANDBOOK"
+    }
+  ]
+}
