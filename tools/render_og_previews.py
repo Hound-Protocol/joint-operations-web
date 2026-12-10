@@ -147,8 +147,9 @@ body {{
   color: #8b9599;
 }}
 .header-meta {{
-  font: 400 15px/1 ShareTech, monospace; color: #aeb8bb;
-  letter-spacing: .16em; text-align: right; text-transform: uppercase;
+  width: 200px;
+  font: 400 19.5px/1.2 ShareTech, monospace; color: #aeb8bb;
+  letter-spacing: .16em; text-align: center; text-transform: uppercase;
 }}
 .header-meta strong {{
   display: block; color: #e9edee; font-weight: 400; margin-top: 8px;
@@ -166,8 +167,9 @@ body {{
   display: inline-flex; align-items: center; gap: 11px;
   padding: 8px 12px; border: 1px solid color-mix(in srgb, {accent} 60%, #2c3538);
   background: color-mix(in srgb, {accent} 9%, transparent);
-  color: {accent}; font: 400 13px/1 ShareTech, monospace;
+  color: {accent}; font: 400 16.9px/1.2 ShareTech, monospace;
   letter-spacing: .16em; text-transform: uppercase;
+  justify-content: center; text-align: center;
 }}
 .kicker:before {{
   content: ""; width: 7px; height: 7px; background: {accent};
@@ -180,9 +182,9 @@ h1 {{
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
 }}
 .summary {{
-  max-width: 820px; max-height: 104px; overflow: hidden;
-  font: 500 26px/1.22 Barlow, "Arial Narrow", sans-serif;
-  color: #bfc8cb; letter-spacing: .005em;
+  width: 820px; max-width: 820px; max-height: 124px; overflow: hidden;
+  font: 500 33.8px/1.22 Barlow, "Arial Narrow", sans-serif;
+  color: #bfc8cb; letter-spacing: .005em; text-align: center;
 }}
 .right-tag {{
   position: absolute; right: 78px; bottom: 142px; width: 200px;
@@ -198,9 +200,10 @@ h1 {{
   position: absolute; left: 58px; right: 58px; bottom: 44px;
   display: flex; align-items: center; justify-content: space-between;
   padding-top: 15px; border-top: 1px solid #2c3538;
-  font: 400 16px/1 ShareTech, monospace; color: #aeb8bb;
+  font: 400 20.8px/1.2 ShareTech, monospace; color: #aeb8bb;
   letter-spacing: .1em; text-transform: uppercase;
 }}
+.footer span {{ width: 50%; text-align: center; }}
 .footer b {{ color: #c9d0d2; font-weight: 400; }}
 </style>
 </head>
