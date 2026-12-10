@@ -114,7 +114,7 @@
         "TrueMan",
         "SHAK"
       ],
-      "open": "Technical lead, after the playable prototype"
+      "open": "Additional development contributors welcome"
     },
     {
       "id": "qa",
@@ -144,7 +144,7 @@
         "JDevWebb",
         "Claude (AI agent, used by TrueMan)"
       ],
-      "open": "Opens after 0.1"
+      "open": "Contributor programme active"
     }
   ],
   "principles": [
@@ -348,8 +348,7 @@
         "SHAK"
       ],
       "kind": "seat",
-      "about": "Technical direction, architecture, merge approval",
-      "after": "prototype"
+      "about": "Technical direction, architecture, merge approval"
     },
     {
       "dept": "Quality",
