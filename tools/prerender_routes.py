@@ -14,7 +14,7 @@ docs = json.loads((out / "data" / "docs.json").read_text(encoding="utf-8"))["doc
 
 
 def with_base(document):
-    tag = '<base href="' + html.escape(site_url, quote=True) + '">'
+    tag = '<base href="./">'
     if "<base " in document:
         return re.sub(r'<base\b[^>]*>', lambda _m: tag, document, count=1)
     return document.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + tag, 1)
@@ -75,7 +75,7 @@ for route in routes:
         page = set_meta(page, attr, key, value)
     (out / filename).write_text(page, encoding="utf-8")
 
-urls = [site_url, *(site_url + d["id"] + ".html" for d in [])]
+urls = [site_url]
 urls += [site_url + "docs/" + d["id"] + ".html" for d in docs]
 urls += [site_url + r["file"] for r in routes]
 (out / "sitemap.xml").write_text(
