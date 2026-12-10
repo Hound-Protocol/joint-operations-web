@@ -148,7 +148,7 @@ body {{
 }}
 .header-meta {{
   width: 200px;
-  font: 400 19.5px/1.2 ShareTech, monospace; color: #aeb8bb;
+  font: 400 25px/1.2 ShareTech, monospace; color: #aeb8bb;
   letter-spacing: .16em; text-align: right; text-transform: uppercase;
 }}
 .header-meta strong {{
@@ -191,7 +191,7 @@ h1 {{
 }}
 .summary {{
   width: 820px; max-width: 820px; max-height: 124px; overflow: hidden;
-  font: 500 33.8px/1.22 Barlow, "Arial Narrow", sans-serif;
+  font: 500 37px/1.22 Barlow, "Arial Narrow", sans-serif;
   color: #bfc8cb; letter-spacing: .005em; text-align: left;
 }}
 .right-tag {{
@@ -208,7 +208,7 @@ h1 {{
   position: absolute; left: 58px; right: 58px; bottom: 44px;
   display: flex; align-items: center; justify-content: space-between;
   padding-top: 15px; border-top: 1px solid #2c3538;
-  font: 400 20.8px/1.2 ShareTech, monospace; color: #aeb8bb;
+  font: 400 26px/1.2 ShareTech, monospace; color: #aeb8bb;
   letter-spacing: .1em; text-transform: uppercase;
 }}
 .footer span {{ width: 50%; }}
@@ -231,7 +231,7 @@ h1 {{
     </div>
     <div class="header-meta">REFERENCE<strong>{code}</strong></div>
   </header>
-  <div class="hero-lockup"><img src="../assets/brand/hound-protocol-mark.svg" alt="Hound Protocol mark"><span>JOINT OPERATIONS</span></div>
+  <div class="hero-lockup"><img src="../assets/brand/joint-operations-mark.svg" alt="Joint Operations mark"><span>JOINT OPERATIONS</span></div>
   <section class="content">
     <div class="kicker">{group} / {html.escape(kind_label.upper())}</div>
     <h1>{title}</h1>
