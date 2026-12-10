@@ -163,11 +163,12 @@
       var body = src.replace(/^# .*\n/, "").replace(/^Code: .*\n/, "");
       var html = markdown(body, g.path).replace(/href="#\/docs\/(hp-(?:pol|sop|gde)-\d{3})"/g, 'href="#/guides/$1"');
       var url = (cfg.siteUrl || "https://hound-protocol.github.io/joint-operations-web/").replace(/\/?$/, "/") + "docs/" + encodeURIComponent(g.id) + ".html";
+      if (history && history.replaceState) history.replaceState(history.state, "", url + location.hash);
       $("#vb").innerHTML =
         cabClr(true, null).replace('class="clr ok"', 'class="clr ok hb-clr"') +
         '<div class="toolbar sheet-bar"><a class="btn small sb-pdf" id="gpdf" href="guides/pdf/' + esc(g.code) + '.pdf" download hidden>Download PDF</a><button class="btn small sb-print" id="gprint">Print</button>' +
         '<a class="btn small sb-gh" href="' + esc(repoUrl("/blob/" + cfg.branch + "/" + g.path)) + '" target="_blank" rel="noopener noreferrer">View on GitHub</a>' +
-        '<a class="btn small sb-back" href="#/guides"><span aria-hidden="true">◂</span> Return to Handbook Library</a></div>' +
+        '<a class="btn small sb-back" href="#/guides"><span aria-hidden="true">◂</span> Return to Handbook Library</a><button type="button" class="btn small sb-share" id="gshare">Copy link</button></div>' +
         '<article class="sheet t-' + esc(g.type.toLowerCase()) + '" aria-label="' + esc(g.code + " " + g.title) + '">' +
           typeStripe(g.type, 6) +
           '<header class="sh-head"><div class="sh-org"><img src="assets/brand/hound-protocol-mark-light.svg" alt="" width="34" height="34"><span><b>Hound Protocol</b><i>MGSV: Joint Operations</i></span></div>' +
@@ -179,6 +180,11 @@
           '<footer class="sh-foot"><span>' + esc(g.code) + " · v" + esc(g.version) + " · " + esc(g.effective) + '</span><span>Uncontrolled when printed. Current version: ' + esc(url) + "</span></footer>" +
         "</article>";
       $("#gprint").addEventListener("click", function () { printSheet(); });
+      $("#gshare").addEventListener("click", function () {
+        var button = $("#gshare");
+        if (!(navigator.clipboard && navigator.clipboard.writeText)) { button.textContent = url; return; }
+        navigator.clipboard.writeText(url).then(function () { button.textContent = "Copied"; status("Handbook link copied"); }, function () { button.textContent = url; });
+      });
       $(".sb-back").addEventListener("click", function () { hbBack = g.type; });
       /* Opening a sheet puts the "Documentation · Handbook" heading on the top line of the page (the camera moves; the layout does not) */
       hbAim();
