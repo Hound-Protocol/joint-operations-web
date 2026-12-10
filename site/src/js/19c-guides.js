@@ -162,7 +162,7 @@
       // The sheet header carries the title and metadata, so drop them from the body
       var body = src.replace(/^# .*\n/, "").replace(/^Code: .*\n/, "");
       var html = markdown(body, g.path).replace(/href="#\/docs\/(hp-(?:pol|sop|gde)-\d{3})"/g, 'href="#/guides/$1"');
-      var url = (cfg.siteUrl || "https://hound-protocol.github.io/joint-operations-web/") + "#/guides/" + g.id;
+      var url = (cfg.siteUrl || "https://hound-protocol.github.io/joint-operations-web/").replace(/\/?$/, "/") + "docs/" + encodeURIComponent(g.id) + ".html";
       $("#vb").innerHTML =
         cabClr(true, null).replace('class="clr ok"', 'class="clr ok hb-clr"') +
         '<div class="toolbar sheet-bar"><a class="btn small sb-pdf" id="gpdf" href="guides/pdf/' + esc(g.code) + '.pdf" download hidden>Download PDF</a><button class="btn small sb-print" id="gprint">Print</button>' +
