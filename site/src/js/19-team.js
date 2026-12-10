@@ -15,11 +15,9 @@
             '<img src="' + esc(still && m.still ? m.still : m.image) + '" alt="' + esc(m.name) + '" width="168" height="168" loading="lazy"></picture><i class="pc tl"></i><i class="pc br"></i></div>' +
             '<div><div class="m-role">' + esc(m.role) + '</div><h3 class="m-name">' + esc(m.name) + '</h3><p>' + esc(m.bio) + "</p></div></article>";
         }).join("") + "</section>" +
-        (t.hierarchy ? teamChain(t) : "") +
-        (t.roleGroups ? teamRoleGroups(t.roleGroups) : "") +
-        (t.positions ? teamPositions(t.positions) : "") + "</div>";
+        '<section class="bf-sec team-testers"><div class="label">Tester credits</div><p class="sub">Portraits and credits for the people testing Joint Operations will appear here.</p></section>' +
+        "</div>";
       revealSections();
-      teamRoster();
     });
   }
 
