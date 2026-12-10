@@ -146,7 +146,7 @@ body {{
   font: 400 12px/1 ShareTech, monospace; letter-spacing: .2em;
   color: #8b9599;
 }}
- .header-meta {{
+.header-meta {{
   width: 200px;
   font: 400 19.5px/1.2 ShareTech, monospace; color: #aeb8bb;
   letter-spacing: .16em; text-align: right; text-transform: uppercase;
