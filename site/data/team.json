@@ -283,7 +283,7 @@
             "Claude (AI agent, used by TrueMan)"
           ],
           "job": "External contributors take defined tasks and deliver them. Contribution grades measure experience, not authority. AI agents are credited as tools of the person using them.",
-          "open": "Opens after 0.1"
+          "open": "Opens after the first playable Bronze release"
         }
       ]
     },

@@ -1,6 +1,10 @@
 # Changelog
 
-All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** starts at **0.1**, the first playable build, with its own changelog.
+All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** uses tier names; **Bronze 1 (ALPHA)** is the first playable milestone.
+
+## Site 2.5.2 · Shared social previews · 2026-12-10
+- **Social previews:** every document preview and major website-route preview now uses the same official card layout. The top-left identity is Hound Protocol; the right-side Hound Protocol mark carries the Joint Operations name beneath it. The top-right reference is right-aligned, while the footer reference and category align to their respective outer edges.
+- **Stage messaging:** the website configuration now identifies the current milestone as Bronze 1 (ALPHA), and describes the download and sessions states without the retired 0.1 version label.
 
 ## Site 2.5.1 · Download page shows Bronze builds · 2026-12-08
 - **Download page:** it now recognises tier releases (`bronze-1`, a hotfix `bronze-1a`, a fixed build `bronze-1-v<version>`, ADR 0028) and ranks them above every old probe, so the newest Bronze build is the one shown, with "Bronze · ALPHA", "Current build" and "release notes". Until a Bronze build is published the page looks exactly as before. Old probe releases stay on GitHub.
