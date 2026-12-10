@@ -2,6 +2,10 @@
 
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** starts at **0.1**, the first playable build, with its own changelog.
 
+## Site 2.5.1 · Download page shows Bronze builds · 2026-12-08
+- **Download page:** it now recognises tier releases (`bronze-1`, a hotfix `bronze-1a`, a fixed build `bronze-1-v<version>`, ADR 0028) and ranks them above every old probe, so the newest Bronze build is the one shown, with "Bronze · ALPHA", "Current build" and "release notes". Until a Bronze build is published the page looks exactly as before. Old probe releases stay on GitHub.
+- No change to the look.
+
 ## Site 2.5.0 · Security fixes (CodeQL) · 2026-12-08
 - **Router:** an unknown or inherited name in the address (`#/constructor`, `#/__proto__`) is no longer looked up as a view; only the site's own views run. Such addresses show the menu, as any unknown address did.
 - **Markdown renderer:** lines that begin like an HTML tag or comment are skipped by a simpler test that cannot be fooled by a missing `>` or `-->`. The renderer still escapes all text and never emits raw HTML.
