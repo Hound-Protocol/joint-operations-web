@@ -126,6 +126,25 @@ async def check(browser, name, size):
     if "HP-GDE-002" not in codes or len(codes) > 20:
         failures.append("handbook: filter did not narrow to the Proton guide")
     await page.fill("#hq", "")
+    # A nested/stale document URL must never become the base for new share links.
+    share = await browser.new_page(viewport=size)
+    async def cfg_share(route):
+        r = await route.fetch(); c = await r.json(); c["siteUrl"] = BASE
+        await route.fulfill(response=r, json=c)
+    await share.route("**/data/config.json*", cfg_share)
+    await share.goto(BASE + "docs/hp-gde-002.html#/guides/hp-gde-002"); await share.wait_for_timeout(1200)
+    await share.evaluate("""() => history.replaceState(history.state, "", location.origin + "/docs/docs/docs/hp-gde-002.html" + location.hash)""")
+    await share.evaluate("""() => { const a = document.createElement("a"); a.id = "share-route-probe"; a.href = "#/guides/hp-gde-017"; a.textContent = "Open linked guide"; document.querySelector("#vb").appendChild(a); }""")
+    await share.wait_for_function("""() => { const a = document.querySelector("#share-route-probe"); return a && a.getAttribute("href") !== "#/guides/hp-gde-017"; }""")
+    link = await share.locator("#share-route-probe").get_attribute("href")
+    expected = "/docs/hp-gde-017.html#/guides/hp-gde-017"
+    if link != expected:
+        failures.append(f"share links: nested document path produced {link!r}, expected {expected!r}")
+    else:
+        await share.locator("#share-route-probe").click(); await share.wait_for_timeout(1200)
+        if "/docs/hp-gde-017.html" not in share.url or "/docs/docs/" in share.url:
+            failures.append(f"share links: navigation did not normalize to the canonical document URL ({share.url})")
+    await share.close()
     await page.goto(BASE + "#/options"); await page.wait_for_timeout(500)
     await page.click('[data-opt="grid"]')
     if "no-grid" not in (await page.evaluate("document.body.className")):

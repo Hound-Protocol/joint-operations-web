@@ -3,10 +3,10 @@
   /* Stable share paths for the public sections and document library. */
   var SHARE_ROUTE_FILES = { briefing:"about.html", roadmap:"roadmap.html", download:"download.html", sessions:"sessions.html", contribute:"contribute.html", team:"team.html", mods:"mods.html", docs:"documentation.html", guides:"handbook.html", options:"options.html" };
   var SHARE_FILE_ROUTES = { "about.html":"briefing", "roadmap.html":"roadmap", "download.html":"download", "sessions.html":"sessions", "contribute.html":"contribute", "team.html":"team", "mods.html":"mods", "documentation.html":"docs", "library.html":"docs/library", "handbook.html":"guides", "options.html":"options" };
-  function shareBasePath() { var base = document.querySelector("base"); var root; if (base) root = new URL(base.href, location.href).pathname; else { var configured = cfg && cfg.siteUrl ? cfg.siteUrl : location.origin + "/"; var parsed = new URL(configured, location.href); root = parsed.origin === location.origin ? parsed.pathname : new URL(".", location.href).pathname; } return root.charAt(root.length - 1) === "/" ? root : root + "/"; }
+  function shareBasePath() { var root = "", configured = cfg && cfg.siteUrl, base = document.querySelector("base"), parsed; if (configured) { try { parsed = new URL(configured, location.href); if (parsed.origin === location.origin) root = parsed.pathname; } catch (e) { /* use the document base below */ } } if (!root && base) { try { root = new URL(base.href, location.href).pathname; } catch (e) { /* use the current directory below */ } } if (!root) root = new URL(".", location.href).pathname; return root.charAt(root.length - 1) === "/" ? root : root + "/"; }
   function shareAbsoluteUrl(file) { return location.origin + shareBasePath() + file; }
   function shareRouteFile(name, sub) { if (name === "docs" && sub) return sub === "library" ? "library.html" : "docs/" + encodeURIComponent(sub) + ".html"; if (name === "guides" && sub) return "docs/" + encodeURIComponent(sub) + ".html"; return SHARE_ROUTE_FILES[name] || ""; }
-  function routeFromSharePath(pathname) { var root = shareBasePath(), rel = pathname || location.pathname; if (rel.indexOf(root) === 0) rel = rel.slice(root.length); rel = rel.replace(/^\/+|\/+$/g, ""); if (SHARE_FILE_ROUTES[rel]) return SHARE_FILE_ROUTES[rel]; var match = /^docs\/([a-z0-9-]+)\.html$/i.exec(rel); if (match) return (/^hp-(?:gde|pol|sop)-\d{3}$/i.test(match[1]) ? "guides/" : "docs/") + match[1]; return ""; }
+  function routeFromSharePath(pathname) { var root = shareBasePath(), rel = pathname || location.pathname; if (rel.indexOf(root) === 0) rel = rel.slice(root.length); rel = rel.replace(/^\/+|\/+$/g, ""); while (/^docs\/docs\//i.test(rel)) rel = rel.slice(5); if (SHARE_FILE_ROUTES[rel]) return SHARE_FILE_ROUTES[rel]; var match = /^docs\/([a-z0-9-]+)\.html$/i.exec(rel); if (match) return (/^hp-(?:gde|pol|sop)-\d{3}$/i.test(match[1]) ? "guides/" : "docs/") + match[1]; return ""; }
   function syncShareAddress(name, sub, routeSpec) { var file = shareRouteFile(name, sub); if (!file || !history || !history.replaceState) return; var target = shareBasePath() + file; var hash = location.hash || (routeSpec ? "#/" + routeSpec : ""); var next = target + location.search + hash; if (location.pathname + location.search + location.hash !== next) history.replaceState(history.state, "", next); }
   function upgradeShareLinks(rootNode) {
     if (!rootNode || !rootNode.querySelectorAll) return;
@@ -15,7 +15,7 @@
     Array.prototype.push.apply(anchors, rootNode.querySelectorAll('a[href^="#/"]'));
     anchors.forEach(function (a) {
       var spec = (a.getAttribute("href") || "").slice(2), bits = spec.split("/"), file = shareRouteFile(bits[0], bits[1]);
-      if (file) a.setAttribute("href", file + "#/" + spec);
+      if (file) a.setAttribute("href", shareBasePath() + file + "#/" + spec);
     });
   }
   function routeShareClick(e) {
