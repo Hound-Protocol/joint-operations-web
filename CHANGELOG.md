@@ -2,6 +2,11 @@
 
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** uses tier names; **Bronze 1 (ALPHA)** is the first playable milestone.
 
+## Site 2.5.3 · Preview cache fix · 2026-12-11
+- **Link previews:** the preview image URLs of the homepage, every major page and every document now end in `?v=<site version>`. Discord and similar apps keep a preview image by its URL, so links first shared before Site 2.5.2 still showed the old card layout (for example the Team page, with Joint Operations top-left and centred text). With the version in the URL they fetch the current card. The cards themselves are unchanged: the live About and Team images already use the shared template.
+- **Rule for later:** bump the site version whenever the card template changes, so chat apps refetch.
+- **Test:** `tests/prerender_meta_test.py` checks that the image URLs carry the version; it runs in the health check.
+
 ## Site 2.5.2 · Shared social previews · 2026-12-10
 - **Social previews:** the homepage, every document preview and every major website-route preview now use the same official card layout. Hound Protocol (mark and wordmark) anchors the top-left; Joint Operations (mark and wordmark) sits at right-middle. The top-right reference is right-aligned, and the footer reference/category align to their respective outer edges.
 - **Renderer correction:** the shared preview card template now preserves literal CSS braces safely; added a regression check for the dual-brand placement and left/right alignment. This addresses the failure in the Pages preview-generation step.
