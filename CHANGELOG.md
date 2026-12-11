@@ -3,7 +3,7 @@
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** uses tier names; **Bronze 1 (ALPHA)** is the first playable milestone.
 
 ## Site 2.5.2 · Shared social previews · 2026-12-10
-- **Social previews:** every document preview and major website-route preview now uses the same official card layout. The top-left identity is Hound Protocol; the right-side Hound Protocol mark carries the Joint Operations name beneath it. The top-right reference is right-aligned, while the footer reference and category align to their respective outer edges.
+- **Social previews:** the homepage, every document preview and every major website-route preview now use the same official card layout. Hound Protocol (mark and wordmark) anchors the top-left; Joint Operations (mark and wordmark) sits at right-middle. The top-right reference is right-aligned, and the footer reference/category align to their respective outer edges.
 - **Stage messaging:** the website configuration now identifies the current milestone as Bronze 1 (ALPHA), and describes the download and sessions states without the retired 0.1 version label.
 
 ## Site 2.5.1 · Download page shows Bronze builds · 2026-12-08
