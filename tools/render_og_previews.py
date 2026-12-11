@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Render branded, document-specific Open Graph images for every public library page.
+"""Render one consistent Open Graph card for the homepage, major routes and documents.
 
 Run inside the Playwright Python image after assemble_site.py:
     python3 tools/render_og_previews.py _site
 
-The cards use only the website's official mark, fonts, palette, and metadata
-already generated from the source documents. Output: assets/og/docs/<id>.png
+All cards share one layout: Hound Protocol top-left, Joint Operations right-middle,
+with reference and footer text aligned to their respective edges. Outputs:
+assets/img/og.png, assets/og/routes/<id>.png and assets/og/docs/<id>.png.
 """
 import functools
 import http.server
@@ -147,6 +148,25 @@ def main():
 
     counts = defaultdict(int)
     renderable = []
+
+    # The canonical homepage used to keep a separate, older brand composition.
+    # Render it through the same card template as every route and document so
+    # all link previews preserve the Hound Protocol / Joint Operations hierarchy.
+    home_source = render_dir / "home.html"
+    home_description = read_description(site / "index.html")
+    home_source.write_text(
+        card_html(
+            "MGSV: Joint Operations",
+            "Project",
+            "JO-HOME",
+            home_description,
+            GROUPS["Project"][1],
+            "PROJECT WEBSITE",
+        ),
+        encoding="utf-8",
+    )
+    renderable.append(("home", home_source, site / "assets" / "img" / "og.png"))
+
     for doc in docs:
         doc_id = doc.get("id", "")
         if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", doc_id):
@@ -217,7 +237,7 @@ def main():
         server.shutdown()
         server.server_close()
 
-    print(f"Rendered {len(renderable)} document and route previews at 1200x630.")
+    print(f"Rendered {len(renderable)} homepage, document and route previews at 1200x630.")
 
 
 if __name__ == "__main__":
