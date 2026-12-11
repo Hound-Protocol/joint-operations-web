@@ -9,6 +9,8 @@ import sys
 out = pathlib.Path(sys.argv[1]).resolve()
 site_url = (sys.argv[2] if len(sys.argv) > 2 else "https://hound-protocol.github.io/joint-operations-web/").rstrip("/") + "/"
 base_shell = (out / "index.html").read_text(encoding="utf-8")
+# Chat apps cache preview images by URL; the site version in the URL makes them refetch after a template change.
+site_version = json.loads((out / "data" / "config.json").read_text(encoding="utf-8"))["version"]
 docs = json.loads((out / "data" / "docs.json").read_text(encoding="utf-8"))["docs"]
 mod_root = pathlib.Path(__file__).resolve().parent.parent / "mod-content"
 repo_root = pathlib.Path(__file__).resolve().parent.parent
@@ -60,7 +62,7 @@ for doc in docs:
     summary = get_description(source.read_text(encoding="utf-8"))
     title = doc["title"] + " · Joint Operations"
     url = site_url + "docs/" + doc_id + ".html"
-    image = site_url + "assets/og/docs/" + doc_id + ".png"
+    image = site_url + "assets/og/docs/" + doc_id + ".png?v=" + site_version
     page = with_base(base_shell)
     page = re.sub(r"<title>.*?</title>", "<title>" + html.escape(title) + "</title>", page, count=1, flags=re.I)
     page = set_canonical(page, url)
