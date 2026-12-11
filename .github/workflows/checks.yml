@@ -34,6 +34,8 @@ jobs:
         run: node tests/auth_test.mjs
       - name: CSS fallbacks for older browsers
         run: python3 tools/css_compat.py --check
+      - name: Social preview card template
+        run: python3 tests/preview_renderer_test.py
       - name: Changelog updated with every release (HP-SOP-003)
         if: github.event_name == 'pull_request'
         env:

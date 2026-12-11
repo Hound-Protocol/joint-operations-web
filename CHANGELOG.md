@@ -4,6 +4,7 @@ All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs
 
 ## Site 2.5.2 · Shared social previews · 2026-12-10
 - **Social previews:** the homepage, every document preview and every major website-route preview now use the same official card layout. Hound Protocol (mark and wordmark) anchors the top-left; Joint Operations (mark and wordmark) sits at right-middle. The top-right reference is right-aligned, and the footer reference/category align to their respective outer edges.
+- **Renderer correction:** the shared preview card template now preserves literal CSS braces safely; added a regression check for the dual-brand placement and left/right alignment. This addresses the failure in the Pages preview-generation step.
 - **Stage messaging:** the website configuration now identifies the current milestone as Bronze 1 (ALPHA), and describes the download and sessions states without the retired 0.1 version label.
 
 ## Site 2.5.1 · Download page shows Bronze builds · 2026-12-08

@@ -18,8 +18,7 @@ import sys
 import threading
 from collections import defaultdict
 from html.parser import HTMLParser
-
-from playwright.sync_api import sync_playwright
+from string import Template
 
 
 GROUPS = {
@@ -68,12 +67,20 @@ def doc_code(doc, group_index, group):
 
 
 def card_html(title, group, code, description, accent, kind_label="DOCUMENT"):
-    title = html.escape(title)
-    group = html.escape(group.upper())
-    code = html.escape(code)
-    description = html.escape(description)
-    accent = html.escape(accent)
-    return f"""<!doctype html>
+    """Build the shared dual-brand preview card.
+
+    Use string.Template rather than an f-string: CSS contains many literal
+    braces, which an f-string would interpret as Python expressions.
+    """
+    values = {
+        "title": html.escape(title),
+        "group": html.escape(group.upper()),
+        "code": html.escape(code),
+        "description": html.escape(description),
+        "accent": html.escape(accent),
+        "kind_label": html.escape(kind_label.upper()),
+    }
+    template = Template("""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -101,8 +108,8 @@ def card_html(title, group, code, description, accent, kind_label="DOCUMENT"):
 .hero-lockup img{display:block;width:148px;height:148px;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
 .hero-lockup span{display:block;width:100%;color:var(--fg-2);font:400 13px/1.2 var(--mono);letter-spacing:.2em;text-align:center}
 .content{position:absolute;z-index:2;left:64px;top:158px;width:820px;height:360px}
-.kicker{display:inline-flex;align-items:center;gap:9px;padding:5px 10px;border:1px solid color-mix(in srgb,{accent} 48%,var(--line));background:color-mix(in srgb,{accent} 7%,transparent);color:{accent};font:400 12.5px/1.2 var(--mono);letter-spacing:.18em;text-transform:uppercase}
-.kicker:before{content:"";width:6px;height:6px;background:{accent};box-shadow:0 0 8px {accent}}
+.kicker{display:inline-flex;align-items:center;gap:9px;padding:5px 10px;border:1px solid color-mix(in srgb,$accent 48%,var(--line));background:color-mix(in srgb,$accent 7%,transparent);color:$accent;font:400 12.5px/1.2 var(--mono);letter-spacing:.18em;text-transform:uppercase}
+.kicker:before{content:"";width:6px;height:6px;background:$accent;box-shadow:0 0 8px $accent}
 h1{margin:22px 0 12px;max-width:800px;max-height:116px;overflow:hidden;font:300 42px/1.08 var(--ui);letter-spacing:.11em;text-transform:uppercase;color:var(--hot);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .summary{width:790px;max-width:790px;max-height:106px;overflow:hidden;font:400 20px/1.5 var(--ui);color:var(--fg-2);letter-spacing:.01em;text-align:left}
 .footer{position:absolute;z-index:3;left:0;right:0;bottom:0;min-height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 58px;border-top:1px solid var(--line);background:rgba(8,10,11,.55);font:400 13px/1.2 var(--mono);color:var(--dim);letter-spacing:.13em;text-transform:uppercase}
@@ -121,21 +128,22 @@ h1{margin:22px 0 12px;max-width:800px;max-height:116px;overflow:hidden;font:300 
         <b>HOUND PROTOCOL</b>
       </div>
     </div>
-    <div class="header-meta">REFERENCE<strong>{code}</strong></div>
+    <div class="header-meta">REFERENCE<strong>$code</strong></div>
   </header>
   <div class="hero-lockup"><img src="../assets/brand/joint-operations-mark.svg" alt="Joint Operations mark"><span>JOINT OPERATIONS</span></div>
   <section class="content">
-    <div class="kicker">{group} / {html.escape(kind_label.upper())}</div>
-    <h1>{title}</h1>
-    <div class="summary">{description}</div>
+    <div class="kicker">$group / $kind_label</div>
+    <h1>$title</h1>
+    <div class="summary">$description</div>
   </section>
   <footer class="footer">
-    <span><b>REFERENCE:</b> {code}</span>
-    <span><b>CATEGORY:</b> {group}</span>
+    <span><b>REFERENCE:</b> $code</span>
+    <span><b>CATEGORY:</b> $group</span>
   </footer>
 </main>
 </body>
-</html>"""
+</html>""")
+    return template.substitute(values)
 
 
 def main():
@@ -221,6 +229,8 @@ def main():
     base = f"http://127.0.0.1:{server.server_address[1]}/"
 
     try:
+        from playwright.sync_api import sync_playwright
+
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch()
             page = browser.new_page(
