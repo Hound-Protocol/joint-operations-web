@@ -2,6 +2,10 @@
 
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** uses tier names; **Bronze 1 (ALPHA)** is the first playable milestone.
 
+## Site 2.5.3 · First-time install banner · 2026-12-12
+- **Sessions page:** a note at the top asks first-time players to download the one-time installation package (links to Releases until the installer is published). "Hide" is remembered in that browser only.
+- No change to the look: existing note and button styles only.
+
 ## Site 2.5.2 · Shared social previews · 2026-12-10
 - **Social previews:** the homepage, every document preview and every major website-route preview now use the same official card layout. Hound Protocol (mark and wordmark) anchors the top-left; Joint Operations (mark and wordmark) sits at right-middle. The top-right reference is right-aligned, and the footer reference/category align to their respective outer edges.
 - **Renderer correction:** the shared preview card template now preserves literal CSS braces safely; added a regression check for the dual-brand placement and left/right alignment. This addresses the failure in the Pages preview-generation step.

@@ -1439,6 +1439,12 @@
     v.innerHTML = shell("Joint Operations", "Session Browser", loading("Looking for sessions"));
     loadLocal("servers").then(function () { if (currentView === "sessions") drawSessions(); });
   }
+  /* First-time banner: shown to everyone; "Hide" is remembered in this browser only. Points to Releases until the one-time installer ships. */
+  function installBanner() {
+    try { if (localStorage.getItem("jo-install-banner") === "hide") return ""; } catch (e) { /* storage blocked: show it */ }
+    return '<div class="note" id="installBanner"><b>Playing Joint Operations for the first time?</b> <a href="https://github.com/Hound-Protocol/Joint-Operations/releases" target="_blank" rel="noopener">Download the one-time installation package</a>. ' +
+      '<button class="btn small" id="installBannerHide" type="button">Hide</button></div>';
+  }
   function drawSessions() {
     var all = serverList(), regions = {};
     all.forEach(function (s) { if (s.region) regions[s.region] = 1; });
@@ -1462,7 +1468,7 @@
       return "<tr><td>" + esc(s.name) + "</td><td>" + esc(s.host || "—") + "</td><td>" + esc(s.details || "—") + '</td><td class="num">' + (+s.players || 0) + " / " + (s.maxPlayers || 16) +
         '</td><td><span class="pill ' + (full ? "bad" : "ok") + '">' + esc(full ? "Full" : (s.status || "Open")) + '</span></td><td class="num ' + pingCls(s.ping) + '">' + (s.ping != null ? s.ping + " ms" : "—") + "</td></tr>";
     }).join("");
-    $("#vb").innerHTML = (all.length ? "" : milestone("sessions")) +
+    $("#vb").innerHTML = installBanner() + (all.length ? "" : milestone("sessions")) +
       '<div class="stats"><div class="stat"><b>' + all.length + '</b><span>Sessions</span></div><div class="stat"><b>' + online + '</b><span>Online</span></div><div class="stat"><b>' + players + '</b><span>Total players</span></div></div>' +
       '<div class="toolbar"><input class="field grow" id="sq" type="search" placeholder="Search sessions" value="' + esc(sessState.q) + '" aria-label="Search sessions">' +
       '<select class="field" id="sr" aria-label="Region"><option value="all">All regions</option>' + Object.keys(regions).sort().map(function (r) { return '<option' + (sessState.region === r ? " selected" : "") + ">" + esc(r) + "</option>"; }).join("") + "</select>" +
@@ -1475,6 +1481,8 @@
         : '<div class="nolink" id="noServers"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 20a23 23 0 0132 0M14 26a15 15 0 0120 0M20 32a7 7 0 018 0"/><circle cx="24" cy="38" r="2"/><path class="x" d="M9 9l30 30"/></svg>' +
             '<b>No sessions online</b><small>Live sessions appear here from version 0.1. Hosts list their game, you pick one and deploy.</small></div>') +
       '<p class="source">Source: data/servers.json' + (data.serversHooked ? " · live hook" : "") + "</p>";
+    var ib = $("#installBannerHide");
+    if (ib) ib.addEventListener("click", function () { try { localStorage.setItem("jo-install-banner", "hide"); } catch (e) { /* not kept */ } var b = $("#installBanner"); if (b) b.remove(); });
     $("#sq").addEventListener("input", function (e) { sessState.q = e.target.value; drawSessionsKeepFocus("#sq"); });
     $("#sr").addEventListener("change", function (e) { sessState.region = e.target.value; drawSessions(); });
     $("#sf").addEventListener("click", function () { sessState.hideFull = !sessState.hideFull; drawSessions(); });
