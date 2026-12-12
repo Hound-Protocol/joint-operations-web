@@ -29,14 +29,15 @@ run("tools/write_build_info.py", str(out / "data" / "build.json"))
 content = out / "content"
 content.mkdir()
 mod = root / "mod-content"
-if not (mod / "docs").is_dir():
+if not ((mod / "Lexicon").is_dir() or (mod / "docs").is_dir()):
     sys.exit("Documents missing. Run first: python3 tools/sync_mod.py PATH_TO_JOINT_OPERATIONS")
 for name in ["README.md", "ROADMAP.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md", "LICENSING.md"]:
     if (mod / name).exists():
         shutil.copy(mod / name, content / name)
 shutil.copy(root / "CHANGELOG.md", content / "CHANGELOG.md")
-for folder in ["docs", "research"]:
-    shutil.copytree(mod / folder, content / folder)
+for folder in ["Lexicon", "docs", "research"]:
+    if (mod / folder).is_dir():
+        shutil.copytree(mod / folder, content / folder)
 run("tools/prerender_docs.py", str(out), args.url)
 run("tools/prerender_routes.py", str(out), args.url)
 if args.woff2:

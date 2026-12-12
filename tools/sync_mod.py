@@ -8,7 +8,7 @@ staff, and the library and handbook indexes.
 
 This script copies them into place for the site tools:
   - README.md, ROADMAP.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md,
-    LICENSING.md, docs/ and research/  ->  mod-content/
+    LICENSING.md, Lexicon/ (or docs/) and research/  ->  mod-content/
   - data/*.json                         ->  site/data/
 
 Both destinations are listed in .gitignore, so nothing synced is committed here.
@@ -20,10 +20,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 MOD = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ROOT.parent / "Joint-Operations").resolve()
 
 FILES = ["README.md", "ROADMAP.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md", "LICENSING.md"]
-FOLDERS = ["docs", "research"]
+# The documents folder is "Lexicon" (renamed from "docs"); an older checkout may still say "docs".
+DOCS = "Lexicon" if (MOD / "Lexicon").is_dir() else "docs"
+FOLDERS = [DOCS, "research"]
 DATA = ["contracts", "records", "records-key", "certificates", "infractions", "staff", "docs", "guides"]
 
-if not (MOD / "docs").is_dir():
+if not ((MOD / "Lexicon").is_dir() or (MOD / "docs").is_dir()):
     sys.exit(f"Mod repository not found at {MOD}. Pass its path: python3 tools/sync_mod.py PATH")
 
 mod_root = ROOT / "mod-content"
