@@ -2,6 +2,11 @@
 
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** uses tier names; **Bronze 1 (ALPHA)** is the first playable milestone.
 
+## Site 2.5.4 · Test kits closed · 2026-12-13
+- **Download page:** the test-kit (probe) panel is closed. It no longer lists kit files, steps or pre-releases. It now says that Bronze 1 (Alpha) is currently being built and points to Discord for progress. The "Still open" probe list and its `probesOpen` setting are removed.
+- **Sessions page:** the first-time banner no longer links to Releases. It says there is nothing to install yet and points to Discord.
+- No change to the look: existing panel, note and Discord button styles only.
+
 ## Site 2.5.3 · First-time install banner · 2026-12-12
 - **Sessions page:** a note at the top asks first-time players to download the one-time installation package (links to Releases until the installer is published). "Hide" is remembered in that browser only.
 - No change to the look: existing note and button styles only.
