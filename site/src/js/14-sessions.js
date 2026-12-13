@@ -6,10 +6,12 @@
     v.innerHTML = shell("Joint Operations", "Session Browser", loading("Looking for sessions"));
     loadLocal("servers").then(function () { if (currentView === "sessions") drawSessions(); });
   }
-  /* First-time banner: shown to everyone; "Hide" is remembered in this browser only. Points to Releases until the one-time installer ships. */
+  /* First-time banner: shown to everyone; "Hide" is remembered in this browser only. Says Bronze 1 is being built and points to Discord until the one-time installer ships. */
   function installBanner() {
     try { if (localStorage.getItem("jo-install-banner") === "hide") return ""; } catch (e) { /* storage blocked: show it */ }
-    return '<div class="note" id="installBanner"><b>Playing Joint Operations for the first time?</b> <a href="https://github.com/Hound-Protocol/Joint-Operations/releases" target="_blank" rel="noopener">Download the one-time installation package</a>. ' +
+    var dc = (cfg.links && cfg.links.discord) || "";
+    return '<div class="note" id="installBanner"><b>Playing Joint Operations for the first time?</b> Bronze 1 (Alpha) is currently being built, so there is nothing to install yet. ' +
+      (dc ? 'You can see progress on the <a href="' + esc(dc) + '" target="_blank" rel="noopener noreferrer">Discord</a>. ' : "") +
       '<button class="btn small" id="installBannerHide" type="button">Hide</button></div>';
   }
   function drawSessions() {
