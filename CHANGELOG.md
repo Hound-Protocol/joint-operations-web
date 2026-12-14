@@ -2,6 +2,9 @@
 
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** uses tier names; **Bronze 1 (ALPHA)** is the first playable milestone.
 
+## Site 2.5.14 · Clearer description · 2026-12-14
+- **Text:** the Hound Protocol description on the Team page and the home panel now says what we make: an open-source, non-commercial community making Joint Operations, a multiplayer mod for Metal Gear Solid V: The Phantom Pain.
+
 ## Site 2.5.13 · Staff cards verify on profiles · 2026-12-14
 - **Fix:** a correctly signed staff card showed "Signature invalid" on its Hound ID profile. The page checked a copy of the card that had extra fields added (picture, name), which were never signed. It now checks the card exactly as issued.
 - **Tests:** a signed test card is checked on every pull request. The docs search highlight check waits for the highlight and retries once.
