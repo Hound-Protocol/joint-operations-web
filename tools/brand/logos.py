@@ -51,18 +51,38 @@ def star16(cx, cy, r1, r2, fill):
     return _poly(pts, fill)
 
 
+import hp_logo  # noqa: E402
+
+
+def _mix(a, b, t):
+    """Blend two #rrggbb colours: t=0 gives a, t=1 gives b."""
+    pa = [int(a[k:k + 2], 16) for k in (1, 3, 5)]
+    pb = [int(b[k:k + 2], 16) for k in (1, 3, 5)]
+    return "#%02x%02x%02x" % tuple(round(x + (y - x) * t) for x, y in zip(pa, pb))
+
+
+def _layers(fg, slash, cut, text):
+    shade = _mix(fg, cut, 0.4)
+    out = (f'<path d="{hp_logo.HEAD_MID}" fill="{shade}"/><path d="{hp_logo.HEAD_LIGHT}" fill="{fg}"/>'
+           f'<path d="{hp_logo.SLASH}" fill="{slash}"/>')
+    if text:
+        out += f'<path d="{hp_logo.TEXT}" fill="{fg}"/><path d="{hp_logo.UNDERLINE}" fill="{slash}"/>'
+    return out
+
+
 def hp_icon(fg=WHITE, eye=RED, slash=RED, cut=INK):
-    """Hound Protocol mark without the name, 200 x 200: the hound face over the red slash."""
-    return _poly([(14, 176), (170, 16), (198, 16), (42, 176)], slash) + hound_face(fg, eye, cut, s=0.9, tx=10, ty=8)
+    """Hound Protocol mark without the name, 200 x 200: the hound head over the red slash."""
+    x0, y0, x1, y1 = hp_logo.BOX
+    s = 190 / max(x1 - x0, y1 - y0)
+    tx, ty = (200 - (x1 - x0) * s) / 2 - x0 * s, (200 - (y1 - y0) * s) / 2 - y0 * s
+    return f'<g transform="translate({tx:.2f} {ty:.2f}) scale({s:.4f})">' + _layers(fg, slash, cut, False) + "</g>"
 
 
 def hp_lockup(text_path, fg=WHITE, eye=RED, slash=RED, cut=INK):
     """Hound Protocol with its name, 260 x 240."""
-    hound, _ = text_path("HOUND", font="barlow-semi-condensed-medium.woff", size=44, tracking=0.16, x=130, y=196, anchor="middle")
-    proto, _ = text_path("PROTOCOL", font="share-tech-mono-regular.woff", size=17, tracking=0.62, x=130, y=230, anchor="middle")
-    return (_poly([(52, 150), (196, 22), (222, 22), (78, 150)], slash) + hound_face(fg, eye, cut, s=0.78, tx=52, ty=10) +
-            f'<path d="{hound}" fill="{fg}" stroke="{fg}" stroke-width="1.6" stroke-linejoin="miter"/>' +
-            f'<rect x="40" y="206" width="180" height="3" fill="{slash}"/><path d="{proto}" fill="{fg}"/>')
+    w, h = hp_logo.SRC
+    s = 0.84
+    return f'<g transform="translate({(260 - w * s) / 2:.2f} {(240 - h * s) / 2:.2f}) scale({s})">' + _layers(fg, slash, cut, True) + "</g>"
 
 
 def jo_badge(text_path, frame=WHITE, field=INK, band=ORANGE, band_text=INK, star=WHITE, host=ORANGE):
@@ -90,7 +110,7 @@ def jo_wordmark(text_path, fg=WHITE, acc=ORANGE, cut=INK):
 def mono(body, w, h, mid):
     """One-colour version: everything that was ink becomes a hole, everything else currentColor."""
     m = body
-    for c in (WHITE, RED, ORANGE):
+    for c in (WHITE, RED, ORANGE, _mix(WHITE, INK, 0.4)):
         m = m.replace(f'"{c}"', '"#fff"')
     m = m.replace(f'"{INK}"', '"#000"')
     return (f'<mask id="{mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="{w}" height="{h}">{m}</mask>'
