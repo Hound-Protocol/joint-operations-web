@@ -67,6 +67,7 @@
     String(md).split("\n").forEach(function (l) {
       var h = /^##\s+Phase\s+(\d+):\s*([^(]*)/.exec(l);
       if (h) { cur = { n: +h[1], title: h[2].trim(), done: 0, total: 0, items: [] }; phases.push(cur); return; }
+      if (cur && /^Status:\s*active\b/i.test(l)) { cur.active = true; return; }
       if (/^##\s/.test(l)) { cur = null; return; }
       var t = /^\s*-\s+\[([ xX])\]\s+(.*)$/.exec(l);
       if (t && cur) { cur.total++; if (t[1] !== " ") cur.done++; cur.items.push({ done: t[1] !== " ", text: t[2] }); }
@@ -79,6 +80,7 @@
   }
   function currentPhase() {
     var r = data.roadmap || [];
+    for (var j = 0; j < r.length; j++) if (r[j].active) return r[j]; // the roadmap names its active phase
     for (var k = 0; k < r.length; k++) if (r[k].done < r[k].total) return r[k];
     return r[r.length - 1] || null;
   }

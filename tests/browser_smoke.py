@@ -53,6 +53,9 @@ async def check(browser, name, size):
     await page.wait_for_timeout(1200)
     if await page.locator("#menu a").count() != 7:
         failures.append("menu does not have 7 items")
+    info = (await page.locator("#ledInfo").text_content() or "").replace("\xa0", " ")
+    if "Phase 2" not in info:
+        failures.append(f"footer: the current phase should be the active one (Phase 2), got {info!r}")
     widths = {}
     for v in VIEWS:
         await page.goto(BASE + "#/" + v)
