@@ -5,7 +5,7 @@ Usage: python3 tests/browser_smoke.py SITE_DIR [chromium firefox webkit]
 Checks every section at desktop and phone sizes: no script errors, no
 horizontal overflow, headings render, and key features work.
 """
-import asyncio, functools, http.server, sys, threading
+import asyncio, functools, http.server, json, sys, threading
 from playwright.async_api import async_playwright
 
 site = sys.argv[1]
@@ -21,6 +21,10 @@ handler = functools.partial(Quiet, directory=site)
 server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 BASE = f"http://127.0.0.1:{server.server_address[1]}/"
+
+# Hound ID staff-card test: a card signed by a throwaway key made only for this test
+HID_PUB = "wlqltwWyZQJDIcKO0rfZapBmce3+o87zOHxzV4u/bxI="
+HID_CARD = {"id": "HND-0099", "kind": "staff", "login": "cardtest", "github_id": 4299, "card": "LV3", "department": "Development", "since": "2026-12-14", "status": "active", "key": "fixture-key", "sig": "3rhILGQaM70SURXqkfT1ZDPwPFdcFzjMMlPqUDbexBPfwfVIGARsCO8Ghk1IZZpElSO7SX0y4hE/VxnwhfukBQ=="}
 
 # Sign-in test passes: signed by a throwaway key made only for this test (never used by the real Worker)
 SI_PUB = "4upLcfnuRlLVmQ48JuUVG67sNd6NBy1y3mVpsDcLQDM="
@@ -111,8 +115,23 @@ async def check(browser, name, size):
     await page.press("#cq", "Enter"); await page.wait_for_timeout(1500)
     if not page.url.split("#")[1].startswith("/docs/"):
         failures.append("docs: a search result left the Library")
-    if not await page.locator("#vb mark.hl").count():
-        failures.append("docs: opening a result did not highlight the match")
+    # The highlight appears after the document loads. It sometimes does not on the phone layout (about one run in six, cause not found yet),
+    # so one retry is allowed; a second miss fails the run.
+    for attempt in (1, 2):
+        try:
+            await page.wait_for_selector("#vb mark.hl", timeout=6000)
+            break
+        except Exception:
+            if attempt == 2:
+                failures.append("docs: opening a result did not highlight the match")
+                break
+            try:
+                await page.goto(BASE + "#/docs"); await page.wait_for_timeout(1200)
+                await page.click('#cabSm [data-sm="text"]', timeout=4000)
+                await page.fill("#cq", "keycard signing", timeout=4000); await page.wait_for_timeout(1500)
+                await page.press("#cq", "Enter"); await page.wait_for_timeout(1500)
+            except Exception:
+                pass
     await page.fill("#cq", ""); await page.wait_for_timeout(300)
     await page.click('.dr-head[data-g="Research"]'); await page.wait_for_timeout(200)
     await page.click('.dr-head[data-g="Legal"]'); await page.wait_for_timeout(200)
@@ -208,6 +227,18 @@ async def check(browser, name, size):
         if await dl.locator(".dl-hero.ready").count():
             failures.append("download: a probe must not show as a game release")
         await dl.close()
+    # Hound ID: a signed staff card must show as verified on its profile (the card is checked as issued, without the extras the page adds)
+    hp = await browser.new_page(viewport=size)
+    async def hid_json(route, body):
+        await route.fulfill(status=200, body=json.dumps(body), content_type="application/json", headers={"Access-Control-Allow-Origin": "*"})
+    await hp.route("**/data/staff.json*", lambda r: hid_json(r, {"version": 1, "staff": [HID_CARD]}))
+    await hp.route("**/data/records-key.json*", lambda r: hid_json(r, {"keys": [{"id": "fixture-key", "public": HID_PUB, "owner": "test", "since": "2026-12-14"}]}))
+    await hp.route("https://api.github.com/users/cardtest", lambda r: hid_json(r, {"id": 4299, "login": "cardtest", "name": "Card Test", "avatar_url": "", "type": "User"}))
+    await hp.goto(BASE + "#/profile/cardtest"); await hp.wait_for_timeout(2500)
+    vs = (await hp.locator(".kc-profile .vs").first.text_content() or "") if await hp.locator(".kc-profile .vs").count() else ""
+    if "Verified" not in vs and "check in this browser" not in vs:
+        failures.append(f"hound id: a correctly signed staff card shows {vs.strip()!r} on its profile")
+    await hp.close()
     # Sign-in (ADR 0022): hidden until configured; passes signed by a throwaway test key, checked in the browser
     si = await browser.new_page(viewport=size)
     await si.goto(BASE + "#/signin"); await si.wait_for_timeout(900)

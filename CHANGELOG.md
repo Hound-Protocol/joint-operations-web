@@ -2,6 +2,10 @@
 
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** uses tier names; **Bronze 1 (ALPHA)** is the first playable milestone.
 
+## Site 2.5.13 · Staff cards verify on profiles · 2026-12-14
+- **Fix:** a correctly signed staff card showed "Signature invalid" on its Hound ID profile. The page checked a copy of the card that had extra fields added (picture, name), which were never signed. It now checks the card exactly as issued.
+- **Tests:** a signed test card is checked on every pull request. The docs search highlight check waits for the highlight and retries once.
+
 ## Site 2.5.12 · New Joint Operations logo · 2026-12-14
 - **Logo:** the new Joint Operations logo replaces the old badge: page emblem, favicon, About page, documents, avatar picture and social cards. The vector paths are traced from the supplied picture (`tools/brand/jo_logo.py`) until the original vector file is added.
 - **Social cards:** the card background is flat, like the site. The card is also the banner at the top of the GitHub front page, so that changes too.

@@ -3131,7 +3131,7 @@
         "</div></div>" +
         siCerts(c) + hidAccess(lvl);
       var keysP = loadLocal("records-key");
-      if (!c.member && !c.owner) keysP.then(function (k) { if (k && k.keys && k.keys.length) markVerified([c], k.keys); });
+      if (!c.member && !c.owner) keysP.then(function (k) { var issued = ((data.staff && data.staff.staff) || []).filter(function (x) { return x.id === c.id; })[0] || c; /* check the card as issued: the copy shown has extra fields (avatar, name) that were never signed */ if (k && k.keys && k.keys.length) markVerified([issued], k.keys); });
       else $$('.kc-profile [data-rid] .vs').forEach(function (el) { el.innerHTML = '<span class="status ' + (c.owner ? "done" : "planned") + '">' + (c.owner ? "Owner" : "Member") + "</span>"; });
       var pb = $("#hidProve"); if (pb) pb.addEventListener("click", function () { pb.disabled = true; hidProveOpen(u); });
       var fb = $("#hidForget"); if (fb) fb.addEventListener("click", function () { hidSetMe(null); status(me.via === "github" ? "Signed out" : "Proof ended in this tab"); hidView(u.login); });
