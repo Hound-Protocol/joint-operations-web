@@ -16,6 +16,13 @@
       "bio": "Leads the technical engineering of Joint Operations, guiding architecture and implementation across the development team."
     },
     {
+      "name": "Aaron Zhivkov",
+      "role": "Security Unit Chief",
+      "image": "assets/img/team/aaron-zhivkov.webp",
+      "still": "assets/img/team/aaron-zhivkov.webp",
+      "bio": "Leads the security unit, doing the work Mother Base security does for us. Upholds the rules, keeps goodwill in the community and makes sure Joint Operations stays a safe place to play."
+    },
+    {
       "name": "JDevWebb",
       "role": "Contributor · Networking & Tools",
       "image": "https://github.com/JDevWebb.png",
@@ -93,7 +100,8 @@
         "Legal and Funding"
       ],
       "members": [
-        "TrueMan"
+        "TrueMan",
+        "Aaron Zhivkov"
       ],
       "open": "Discord admins and moderators, after the playable prototype"
     },
