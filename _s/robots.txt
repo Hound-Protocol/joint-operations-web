@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://hound-protocol.github.io/joint-operations-web/sitemap.xml

@@ -22,24 +22,6 @@
   }
 
   // Chain of command (HP-POL-007): one tier per keycard level, authority badges per role
-  function teamChain(t) {
-    var A = t.authority || {}, depts = {};
-    (t.departments || []).forEach(function (d) { depts[d.id] = d; });
-    return '<section class="bf-sec"><div class="label">Chain of command</div>' +
-      '<div class="principles">' + (t.principles || []).map(function (p) { return "<div><b>" + esc(p[0]) + "</b><span>" + esc(p[1]) + "</span></div>"; }).join("") + "</div>" +
-      '<div class="chain">' + t.hierarchy.map(function (tier, k) {
-        return '<div class="tier" style="--k:' + k + '"><span class="tier-lv">' + esc(tier.card) + '</span><div class="tier-nodes">' + tier.nodes.map(function (n) {
-          var d = n.dept && /Department/.test(n.sub || "") ? depts[n.dept] : null;
-          return '<article class="node' + (n.authority.length ? "" : " plain") + '"><header><h3>' + esc(n.title) + "</h3><small>" + esc(n.sub || "") + "</small></header>" +
-            "<p>" + esc(n.job) + "</p>" +
-            (n.authority.length ? '<div class="auth">' : '<div class="auth" hidden>') + n.authority.map(function (a) { return '<span class="au ' + a + '" title="' + esc((A[a] || [a, ""])[1]) + '">' + esc((A[a] || [a])[0]) + "</span>"; }).join("") + "</div>" +
-            (d && d.units && d.units.length ? '<ul class="chips small">' + d.units.map(function (u) { return "<li>" + esc(u) + "</li>"; }).join("") + "</ul>" : "") +
-            '<div class="d-who">' + (n.holders.length ? esc(n.holders.join(" · ")) : "No one yet") + (n.open ? ' <span class="pill warn">' + esc(n.open) + "</span>" : "") + "</div>" + (n.dept === "con" ? activeStrip() : "") + "</article>";
-        }).join("") + "</div></div>";
-      }).join("") + "</div>" +
-      '<div class="auth-key">' + Object.keys(A).map(function (k) { return '<span><i class="au ' + k + '">' + esc(A[k][0]) + "</i>" + esc(A[k][1]) + "</span>"; }).join("") + "</div>" +
-      '<p class="source">Authority only flows down, and only in its own kind. Anyone can talk to anyone. See <a href="#/guides/hp-pol-007">HP-POL-007 Chain of Command</a> and <a href="https://hound-protocol.github.io/hound-protocol-web/docs.html#departments">departments and grades</a>.</p></section>';
-  }
 
   // The hierarchy and department cards already show authority, departments, units and testing roles.
   // Keep only the contribution-grade scale here to avoid repeating the same role catalogue twice.
