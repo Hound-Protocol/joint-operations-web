@@ -2,6 +2,10 @@
 
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** uses tier names; **Bronze 1 (ALPHA)** is the first playable milestone.
 
+## Site 2.5.10 · Routing fix and browser test on pull requests · 2026-12-14
+- **Fix:** opening an address that changes only the part after the `#` ran the page router twice. The second run replaced what the first had shown, so a sign-in refusal message and the highlighted match in a document search result disappeared. It now runs once.
+- **Tests:** every pull request now runs the browser test in Chromium (before, the browser tests only ran by hand, which is how this went unnoticed).
+
 ## Site 2.5.9 · New Hound Protocol logo · 2026-12-14
 - **Logo:** the new Hound Protocol logo replaces the old mark everywhere on the site: header and Team page, documents, certificates, key cards, favicon-sized uses, handbook PDFs, social previews and the avatar picture. The look of the site is unchanged.
 - **Source:** the vector paths are traced from the supplied picture and live in `tools/brand/hp_logo.py`. They are replaced when the original vector file is added.
