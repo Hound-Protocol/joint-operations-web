@@ -92,7 +92,7 @@
       "id": "admin",
       "name": "Administration",
       "code": "ADM",
-      "job": "Direction, decisions, legal stance, funding, accounts, community and moderation.",
+      "job": "Direction, decisions, legal stance, accounts, community and moderation.",
       "units": [
         "Command",
         "Security & Moderation",
@@ -180,7 +180,7 @@
     ],
     "organizational": [
       "Organizational",
-      "Roles, keycards, seats, recruiting, funding, legal stance"
+      "Roles, keycards, seats, recruiting, legal stance"
     ]
   },
   "hierarchy": [
@@ -218,7 +218,7 @@
           "holders": [
             "TrueMan"
           ],
-          "job": "Runs the project: direction, accounts, recruiting, funding. Grants keycards up to LV5.",
+          "job": "Runs the project: direction, accounts, recruiting. Grants keycards up to LV5.",
           "open": "Discord admins, after the playable prototype"
         },
         {
@@ -317,7 +317,7 @@
         "TrueMan"
       ],
       "kind": "seat",
-      "about": "Final decisions, legal stance, funding"
+      "about": "Final decisions, legal stance"
     },
     {
       "dept": "Administration",

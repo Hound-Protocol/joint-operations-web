@@ -2,6 +2,9 @@
 
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** uses tier names; **Bronze 1 (ALPHA)** is the first playable milestone.
 
+## Site 2.5.15 · No donations · 2026-12-14
+- **Text:** the project takes no donations (ADR 0039). The guide search no longer maps "money", "donate" and "pay" to funding, and the Team page no longer lists funding among the Administration duties. The site had no donate button.
+
 ## Site 2.5.14 · Clearer description · 2026-12-14
 - **Text:** the Hound Protocol description on the Team page and the home panel now says what we make: an open-source, non-commercial community making Joint Operations, a multiplayer mod for Metal Gear Solid V: The Phantom Pain.
 
