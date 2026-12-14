@@ -85,26 +85,32 @@ def hp_lockup(text_path, fg=WHITE, eye=RED, slash=RED, cut=INK):
     return f'<g transform="translate({(260 - w * s) / 2:.2f} {(240 - h * s) / 2:.2f}) scale({s})">' + _layers(fg, slash, cut, True) + "</g>"
 
 
+import jo_logo  # noqa: E402
+
+
+def _jo_layers(fg, band, cut, text):
+    shade = _mix(fg, cut, 0.4)
+    out = (f'<path d="{jo_logo.MID}" fill="{shade}"/><path d="{jo_logo.LIGHT}" fill="{fg}"/>'
+           f'<path d="{jo_logo.ORANGE}" fill="{band}"/>')
+    if text:
+        out += f'<path d="{jo_logo.TEXT}" fill="{fg}"/><path d="{jo_logo.UNDERLINE}" fill="{band}"/>'
+    return out
+
+
 def jo_badge(text_path, frame=WHITE, field=INK, band=ORANGE, band_text=INK, star=WHITE, host=ORANGE):
-    """Joint Operations unit badge, 260 x 240: shield, orange band with the name, sixteen-point star around the host."""
-    name, _ = text_path("JOINT OPS", font="barlow-semi-condensed-medium.woff", size=26, tracking=0.32, x=130, y=56, anchor="middle")
-    return (_poly([(30, 20), (230, 20), (230, 150), (130, 226), (30, 150)], frame) +
-            _poly([(40, 30), (220, 30), (220, 146), (130, 214), (40, 146)], field) +
-            _poly([(40, 30), (220, 30), (220, 62), (40, 62)], band) +
-            f'<path d="{name}" fill="{band_text}" stroke="{band_text}" stroke-width=".8"/>' +
-            star16(130, 128, 58, 16, star) + _poly([(130, 108), (150, 128), (130, 148), (110, 128)], host))
+    """Joint Operations badge, 260 x 240: the shield with the compass star (no lettering)."""
+    w, h = jo_logo.SRC
+    top = jo_logo.SPLIT
+    s = 232 / top
+    tx = (260 - w * s) / 2
+    return f'<g transform="translate({tx:.2f} 4) scale({s:.4f})">' + _jo_layers(frame, band, field, False) + "</g>"
 
 
 def jo_wordmark(text_path, fg=WHITE, acc=ORANGE, cut=INK):
-    """Joint Operations wordmark, 260 x 240: J, the star inside the O, speed bars, the full name."""
-    j, _ = text_path("J", font="barlow-semi-condensed-medium.woff", size=92, tracking=0, x=46, y=150, anchor="middle")
-    full, _ = text_path("JOINT OPERATIONS", font="barlow-semi-condensed-medium.woff", size=15, tracking=0.26, x=130, y=196, anchor="middle")
-    sub, _ = text_path("UP TO 16 OPERATIVES", font="share-tech-mono-regular.woff", size=10.5, tracking=0.42, x=130, y=228, anchor="middle")
-    return (f'<path d="{j}" fill="{fg}" stroke="{fg}" stroke-width="3"/>' +
-            star16(122, 118, 46, 12, acc) + _poly([(122, 104), (136, 118), (122, 132), (108, 118)], cut) +
-            f'<circle cx="122" cy="118" r="38" fill="none" stroke="{fg}" stroke-width="7"/>' +
-            f'<rect x="168" y="82" width="62" height="7" fill="{acc}"/><rect x="168" y="98" width="46" height="7" fill="{fg}"/><rect x="168" y="114" width="30" height="7" fill="{fg}"/>' +
-            f'<path d="{full}" fill="{fg}" stroke="{fg}" stroke-width=".5"/><rect x="30" y="206" width="200" height="3" fill="{acc}"/><path d="{sub}" fill="{acc}"/>')
+    """Joint Operations full logo, 240 x 280: badge, name and the orange line."""
+    w, h = jo_logo.SRC
+    s = 276 / h
+    return f'<g transform="translate({(240 - w * s) / 2:.2f} 2) scale({s:.4f})">' + _jo_layers(fg, acc, cut, True) + "</g>"
 
 
 def mono(body, w, h, mid):

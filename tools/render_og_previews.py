@@ -92,7 +92,7 @@ def card_html(title, group, code, description, accent, kind_label="DOCUMENT"):
 @font-face{font-family:"Share Tech Mono";src:url("../assets/fonts/share-tech-mono-regular.woff") format("woff");font-weight:400}
 :root{--bg:#0c0f10;--fg:#e9edee;--fg-2:#c9d0d2;--dim:#8b9599;--line:#2c3538;--hot:#fff;--ui:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;--mono:"Share Tech Mono",ui-monospace,Consolas,monospace}
 *{box-sizing:border-box}html,body{margin:0;width:1200px;height:630px;overflow:hidden}body{color:var(--fg);font-family:var(--ui);background:var(--bg)}
-.canvas{position:relative;width:1200px;height:630px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#222b2f 0%,#101517 55%,#06080a 100%)}
+.canvas{position:relative;width:1200px;height:630px;overflow:hidden;background:#0c0f10}
 .canvas:before{content:"";position:absolute;inset:-80px;opacity:.38;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:80px 80px;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0,transparent 72%);mask-image:radial-gradient(circle at 50% 50%,#000 0,transparent 72%)}
 .canvas:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 170px 50px rgba(0,0,0,.8)}
 .frame{position:absolute;inset:20px;z-index:1;border:1px solid rgba(139,149,153,.48)}
