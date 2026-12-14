@@ -2,6 +2,10 @@
 
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** uses tier names; **Bronze 1 (ALPHA)** is the first playable milestone.
 
+## Site 2.5.7 · Security Unit Chief on the Team page · 2026-12-14
+- **Team page:** Aaron Zhivkov, Security Unit Chief, is listed with a portrait and a short description. He is also listed under the Administration department.
+- No change to the look: the existing member card is used.
+
 ## Site 2.5.6 · Handbook PDF footer · 2026-12-14
 - **Handbook PDFs:** the "Current version" link in each PDF footer now shows the public site address. It used to show the local address the PDFs are rendered on (`127.0.0.1`).
 - No change to the look.
