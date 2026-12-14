@@ -139,7 +139,7 @@
     return repoUrl("/issues/new?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body) + (labels ? "&labels=" + encodeURIComponent(labels) : ""));
   }
 
-  // Playable releases start at 0.1; 0.0.x are foundation releases (docs/guides/HP-SOP-003)
+  // Playable releases are the Bronze tiers (ADR 0028, formerly called 0.1); 0.0.x are foundation releases (docs/guides/HP-SOP-003)
   function isPlayable(r) { var m = /^v?(\d+)\.(\d+)/.exec((r && r.tag_name) || ""); return !!m && (+m[1] > 0 || +m[2] >= 1); }
   function playableReleases() { return (data.releases || []).filter(isPlayable); }
   // Live Discord numbers from the server widget (Server Settings → Widget must be on). Optional.
@@ -1320,11 +1320,11 @@
               return '<a class="btn primary" data-dl href="' + esc(a.browser_download_url) + '">' + esc(a.name) + ' <small>' + fmtBytes(a.size) + "</small></a>";
             }).join("") : '<span class="sub">This release has no attached files yet.</span>') + "</div>" +
             '<div class="toolbar"><a class="btn" href="' + esc(latest.html_url) + '" target="_blank" rel="noopener noreferrer">Release notes</a><a class="btn" href="' + repoUrl("/releases") + '" target="_blank" rel="noopener noreferrer">All releases</a></div></div></div>'
-        : '<div class="dl-hero"><div class="dl-main"><span class="kicker">Game release</span><h3>Joint Operations 0.1 is on its way</h3>' +
-            "<p>" + (rel === null ? "GitHub could not be reached, so the release status is not shown. Try again later." : "The mod is in development and there is no playable version yet. When 0.1 is released, the download appears here automatically, for Windows and Linux.") + "</p>" +
-            '<div class="dl-status"><div><span>Mod status</span><b>In development</b></div><div><span>First playable</span><b>Version 0.1</b></div><div><span>Current phase</span><b>' + (ph ? "Phase " + ph.n + " · " + esc(ph.title) : "–") + "</b></div></div>" +
-            (total ? '<div class="dl-progress"><div class="meter"><i style="width:' + Math.round(done / total * 100) + '%"></i></div><small>Road to 0.1: ' + done + " of " + total + " roadmap tasks done</small></div>" : "") +
-            '<div class="toolbar"><a class="btn primary" href="#/roadmap">Follow the road to 0.1</a><a class="btn" href="#/contribute">Contribute to Joint Operations</a></div></div></div>';
+        : '<div class="dl-hero"><div class="dl-main"><span class="kicker">Game release</span><h3>Bronze 1 (ALPHA) is on its way</h3>' +
+            "<p>" + (rel === null ? "GitHub could not be reached, so the release status is not shown. Try again later." : "The mod is in development and there is no playable version yet. When the first playable Bronze build is released, the download appears here automatically, for Windows and Linux.") + "</p>" +
+            '<div class="dl-status"><div><span>Mod status</span><b>In development</b></div><div><span>First playable</span><b>Bronze 1 (ALPHA)</b></div><div><span>Current phase</span><b>' + (ph ? "Phase " + ph.n + " · " + esc(ph.title) : "–") + "</b></div></div>" +
+            (total ? '<div class="dl-progress"><div class="meter"><i style="width:' + Math.round(done / total * 100) + '%"></i></div><small>Roadmap: ' + done + " of " + total + " roadmap tasks done</small></div>" : "") +
+            '<div class="toolbar"><a class="btn primary" href="#/roadmap">Follow the roadmap</a><a class="btn" href="#/contribute">Contribute to Joint Operations</a></div></div></div>';
       var req = [["Game", "Your own copy of MGSV: The Phantom Pain on Steam"], ["Windows", "Windows 10 or 11"], ["Linux", "Through Proton, including Steam Deck and Bazzite"], ["Online", "Steam running. No ports to open"], ["Players", "Up to 16 per session"], ["Price", "Free"]];
       var body = hero + probePanel() +
         '<div class="dl-grid"><section class="panel"><div class="label">Install</div>' +
@@ -1393,12 +1393,12 @@
       '<select class="field" id="sr" aria-label="Region"><option value="all">All regions</option>' + Object.keys(regions).sort().map(function (r) { return '<option' + (sessState.region === r ? " selected" : "") + ">" + esc(r) + "</option>"; }).join("") + "</select>" +
       '<button class="btn' + (sessState.hideFull ? " sel" : "") + '" id="sf" aria-pressed="' + sessState.hideFull + '">Hide full</button>' +
       '<button class="btn" id="srf">Refresh</button>' +
-        '<span class="btn primary off" aria-disabled="true" title="Hosting arrives with version 0.1">Host a session</span></div>' +
+        '<span class="btn primary off" aria-disabled="true" title="Hosting arrives with the first playable Bronze build">Host a session</span></div>' +
       '<div class="tw"><table><tr>' + th("name", "Session") + th("host", "Host") + "<th>Details</th>" + th("players", "Players") + "<th>Status</th>" + th("ping", "Ping") + "</tr>" +
       rows + "</table></div>" +
       (rows ? "" : all.length ? '<div class="empty" id="noServers">No sessions match<small>Try other filters.</small></div>'
         : '<div class="nolink" id="noServers"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 20a23 23 0 0132 0M14 26a15 15 0 0120 0M20 32a7 7 0 018 0"/><circle cx="24" cy="38" r="2"/><path class="x" d="M9 9l30 30"/></svg>' +
-            '<b>No sessions online</b><small>Live sessions appear here from version 0.1. Hosts list their game, you pick one and deploy.</small></div>') +
+            '<b>No sessions online</b><small>Live sessions appear here from the first playable Bronze build. Hosts list their game, you pick one and deploy.</small></div>') +
       '<p class="source">Source: data/servers.json' + (data.serversHooked ? " · live hook" : "") + "</p>";
     var ib = $("#installBannerHide");
     if (ib) ib.addEventListener("click", function () { try { localStorage.setItem("jo-install-banner", "hide"); } catch (e) { /* not kept */ } var b = $("#installBanner"); if (b) b.remove(); });
@@ -1451,7 +1451,7 @@
     ["design", "Design and web", "Screens, the lobby and the website", ["lobby", "web"], "mods"],
     ["docs", "Docs and legal", "Writing, research summaries and the legal position", ["docs", "legal"], "guides"]
   ];
-  var CORE_NOTE = "Core: on the 0.1 critical path. Development Department only.";
+  var CORE_NOTE = "Core: on the Bronze 1 critical path. Development Department only.";
   // {{easy:Text}} color-codes a word by difficulty; {{key:Text}} uses the amber accent
   function tint(s) { return esc(s).replace(/\{\{(easy|medium|hard|key):([^}]+)\}\}/g, function (_, k, w) { return '<b class="tint ' + k + '">' + w + "</b>"; }); }
   function diffPill(c) {
@@ -1598,7 +1598,7 @@
       '<div id="ctab"></div>';
     var tabHtml = {
       board:
-        (live ? "" : '<p class="note">This is the plan. Version 0.1 is being built by the project lead, and contracts open to the Contractor Department after 0.1. Testers are welcome now: join the Discord. Not sure you can help? <a href="#/guides/hp-gde-017">Can I Contribute?</a></p>') +
+        (live ? "" : '<p class="note">This is the plan. Bronze 1 (ALPHA) is being built by the project lead, and contracts open to the Contractor Department after the first playable Bronze build. Testers are welcome now: join the Discord. Not sure you can help? <a href="#/guides/hp-gde-017">Can I Contribute?</a></p>') +
         '<div class="crow-sep"><span>Overview</span></div>' +
         '<div class="stats">' + (live
           ? '<div class="stat"><b>' + counts.open + '</b><span>Open</span></div><div class="stat"><b>' + counts.claimed + '</b><span>Claimed</span></div><div class="stat"><b>' + counts.review + '</b><span>In review</span></div><div class="stat"><b>' + counts.done + "</b><span>Done</span></div>"
@@ -1627,7 +1627,7 @@
         '<li>Grades give no authority over other people. Reviews are advice: Quality and Development still decide. See <a href="#/team">the chain of command</a>.</li></ul>' +
         '<div class="label">Contract difficulty</div>' +
         '<div class="tw"><table><tr><th>Difficulty</th><th>What makes it this hard</th></tr>' + DIFF_ORDER.map(function (k) { return '<tr><td><span class="pill diff ' + k + '">' + DIFF[k][0] + "</span></td><td>" + DIFF[k][2] + "</td></tr>"; }).join("") +
-        '<tr><td><span class="pill diff core">Core</span></td><td>On the 0.1 critical path, at any difficulty. Reserved for the Development Department until 0.1.</td></tr></table></div>' +
+        '<tr><td><span class="pill diff core">Core</span></td><td>On the Bronze 1 critical path, at any difficulty. Reserved for the Development Department until the first playable Bronze build.</td></tr></table></div>' +
         '<div class="label">Contractors</div>' +
         (ops.length ? '<div class="tw"><table><tr><th>Contractor</th><th>Contracts</th><th>Grade</th>' + FIELDS.map(function (f) { return "<th>" + esc(f[1]) + "</th>"; }).join("") + "</tr>" + ops.map(function (u) {
           return '<tr><td><a href="https://github.com/' + encodeURIComponent(u.login) + '" target="_blank" rel="noopener noreferrer">' + esc(u.login) + '</a></td><td class="num">' + u.n + "</td><td><b>" + esc(u.best ? u.best[0] : "–") + "</b></td>" +
@@ -2252,7 +2252,7 @@
             var free = Math.max(0, p.need - p.holders.length);
             for (var i = 0; i < p.need; i++) pips += '<i class="' + (i < p.holders.length ? "on" : "") + '"></i>';
             state = !free ? '<span class="pill ok">Filled</span>' : p.after === "prototype" ? '<span class="pill" title="Critical seats are filled once there is a playable prototype">After prototype</span>' : '<span class="pill warn">' + free + " open</span>";
-          } else state = p.kind === "open" ? '<span class="pill warn">Open</span>' : '<span class="pill">After 0.1</span>';
+          } else state = p.kind === "open" ? '<span class="pill warn">Open</span>' : '<span class="pill">After Bronze 1</span>';
           return '<div class="pos k-' + esc(p.kind) + '"><div class="pos-main"><b>' + esc(p.title) + "</b><span>" + esc(p.about) + "</span></div>" +
             '<div class="pos-who">' + (p.holders.length ? esc(p.holders.join(", ")) : p.kind === "seat" ? "Vacant" : "Anyone") + (pips ? '<span class="pips" aria-label="' + p.holders.length + " of " + p.need + ' filled">' + pips + "</span>" : "") + "</div>" + state + "</div>";
         }).join("") + "</section>";
@@ -3535,7 +3535,7 @@
   /* ---------------- Boot ---------------- */
   function buildLabel() {
     var b = data.build;
-    /* The website has its own version line (Site X.Y.Z); the mod's versions start at 0.1 (HP-SOP-003) */
+    /* The website has its own version line (Site X.Y.Z); the mod's versions are tiers, Bronze 1 first (ADR 0028, HP-SOP-003) */
     return "Site " + cfg.version + (b && b.build ? " · build " + b.build : "") + (b && b.sha ? " · " + String(b.sha).slice(0, 7) : "");
   }
   function applyConfig() {

@@ -30,7 +30,7 @@
     ["design", "Design and web", "Screens, the lobby and the website", ["lobby", "web"], "mods"],
     ["docs", "Docs and legal", "Writing, research summaries and the legal position", ["docs", "legal"], "guides"]
   ];
-  var CORE_NOTE = "Core: on the 0.1 critical path. Development Department only.";
+  var CORE_NOTE = "Core: on the Bronze 1 critical path. Development Department only.";
   // {{easy:Text}} color-codes a word by difficulty; {{key:Text}} uses the amber accent
   function tint(s) { return esc(s).replace(/\{\{(easy|medium|hard|key):([^}]+)\}\}/g, function (_, k, w) { return '<b class="tint ' + k + '">' + w + "</b>"; }); }
   function diffPill(c) {
@@ -177,7 +177,7 @@
       '<div id="ctab"></div>';
     var tabHtml = {
       board:
-        (live ? "" : '<p class="note">This is the plan. Version 0.1 is being built by the project lead, and contracts open to the Contractor Department after 0.1. Testers are welcome now: join the Discord. Not sure you can help? <a href="#/guides/hp-gde-017">Can I Contribute?</a></p>') +
+        (live ? "" : '<p class="note">This is the plan. Bronze 1 (ALPHA) is being built by the project lead, and contracts open to the Contractor Department after the first playable Bronze build. Testers are welcome now: join the Discord. Not sure you can help? <a href="#/guides/hp-gde-017">Can I Contribute?</a></p>') +
         '<div class="crow-sep"><span>Overview</span></div>' +
         '<div class="stats">' + (live
           ? '<div class="stat"><b>' + counts.open + '</b><span>Open</span></div><div class="stat"><b>' + counts.claimed + '</b><span>Claimed</span></div><div class="stat"><b>' + counts.review + '</b><span>In review</span></div><div class="stat"><b>' + counts.done + "</b><span>Done</span></div>"
@@ -206,7 +206,7 @@
         '<li>Grades give no authority over other people. Reviews are advice: Quality and Development still decide. See <a href="#/team">the chain of command</a>.</li></ul>' +
         '<div class="label">Contract difficulty</div>' +
         '<div class="tw"><table><tr><th>Difficulty</th><th>What makes it this hard</th></tr>' + DIFF_ORDER.map(function (k) { return '<tr><td><span class="pill diff ' + k + '">' + DIFF[k][0] + "</span></td><td>" + DIFF[k][2] + "</td></tr>"; }).join("") +
-        '<tr><td><span class="pill diff core">Core</span></td><td>On the 0.1 critical path, at any difficulty. Reserved for the Development Department until 0.1.</td></tr></table></div>' +
+        '<tr><td><span class="pill diff core">Core</span></td><td>On the Bronze 1 critical path, at any difficulty. Reserved for the Development Department until the first playable Bronze build.</td></tr></table></div>' +
         '<div class="label">Contractors</div>' +
         (ops.length ? '<div class="tw"><table><tr><th>Contractor</th><th>Contracts</th><th>Grade</th>' + FIELDS.map(function (f) { return "<th>" + esc(f[1]) + "</th>"; }).join("") + "</tr>" + ops.map(function (u) {
           return '<tr><td><a href="https://github.com/' + encodeURIComponent(u.login) + '" target="_blank" rel="noopener noreferrer">' + esc(u.login) + '</a></td><td class="num">' + u.n + "</td><td><b>" + esc(u.best ? u.best[0] : "–") + "</b></td>" +
