@@ -2194,7 +2194,7 @@
       t = t || { members: [], seats: [], roles: [], departments: [] };
       var still = !opts.motion;
       $("#vb").innerHTML = '<div class="bf">' +
-        '<section class="bf-sec team-brand"><div class="tb-mark">' + BRAND.hpColor + '</div><div><div class="tb-name">Hound Protocol</div><p>A community-focused organization. We build ambitious projects, one of them being <b>Joint Operations</b>.</p></div><div class="tb-mark jo"><img src="assets/brand/joint-operations-mark.svg" alt="Joint Operations"></div></section>' +
+        '<section class="bf-sec team-brand"><div class="tb-mark">' + BRAND.hpColor + '</div><div><div class="tb-name">Hound Protocol</div><p>An open-source, non-commercial community. We make <b>Joint Operations</b>, a multiplayer mod for Metal Gear Solid V: The Phantom Pain.</p></div><div class="tb-mark jo"><img src="assets/brand/joint-operations-mark.svg" alt="Joint Operations"></div></section>' +
         '<section class="bf-sec team-members">' + t.members.map(function (m) {
           return '<article class="member"><div class="portrait"><picture>' +
             (m.still ? '<source srcset="' + esc(m.still) + '" media="(prefers-reduced-motion: reduce)">' : "") +
