@@ -1,7 +1,8 @@
 name: Checks
 
-# Pull requests and main get the short health check only (the "checks" job, about a minute). The browser tests in
-# three engines take several minutes: they run when started by hand (Actions > Checks > Run workflow).
+# Pull requests and main get the short health check (the "checks" job, about a minute) and a quick browser test in
+# Chromium. The browser tests in three engines take several minutes: they run when started by hand
+# (Actions > Checks > Run workflow).
 on:
   pull_request:
   push:
@@ -50,6 +51,33 @@ jobs:
         run: |
           python3 tools/sync_mod.py _mod
           python3 tools/bundle_site.py _bundle.html
+
+  browser-quick:
+    name: Browser test (Chromium)
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check out the mod repository
+        uses: actions/checkout@v7
+        with:
+          repository: Hound-Protocol/Joint-Operations
+          path: _mod
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install font tools
+        run: pip install fonttools brotli
+      - name: Assemble site
+        run: |
+          python3 tools/sync_mod.py _mod
+          python3 tools/assemble_site.py _site --woff2
+      - name: Smoke test in Chromium
+        timeout-minutes: 10
+        run: |
+          docker run --rm -v "$PWD:/w" -w /w mcr.microsoft.com/playwright/python:v1.52.0-noble \
+            bash -c 'python3 -c "import playwright" 2>/dev/null || pip install -q --break-system-packages playwright==1.52.0; python3 tests/browser_smoke.py _site chromium'
 
   browsers:
     name: Browsers (Chromium, Firefox, WebKit)

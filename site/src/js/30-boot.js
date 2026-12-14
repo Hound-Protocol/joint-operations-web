@@ -32,5 +32,8 @@
   }, function () { /* keep defaults */ }).then(function () {
     loadLocal("build").then(function () { applyConfig(); siBadge(); renderMenu(); select(cur, false); route(); preload(); scrollMarkBoot(); });
   });
-  window.addEventListener("hashchange", route);
-  window.addEventListener("popstate", route);
+  /* A hash change fires popstate and hashchange together: route once, or the second run wipes what the first showed (for example a sign-in message) */
+  var routedAt = 0;
+  function routeEvent() { var t = Date.now(); if (t - routedAt < 50) return; routedAt = t; route(); }
+  window.addEventListener("hashchange", routeEvent);
+  window.addEventListener("popstate", routeEvent);
