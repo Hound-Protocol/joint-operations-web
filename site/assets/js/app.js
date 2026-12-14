@@ -2643,6 +2643,8 @@
       var body = src.replace(/^# .*\n/, "").replace(/^Code: .*\n/, "");
       var html = markdown(body, g.path).replace(/href="#\/docs\/(hp-(?:pol|sop|gde)-\d{3})"/g, 'href="#/guides/$1"');
       var url = shareAbsoluteUrl("docs/" + encodeURIComponent(g.id) + ".html");
+      /* The PDFs are rendered on a local server: print the public address there, never 127.0.0.1 */
+      var footerUrl = cfg.siteUrl && /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname) ? cfg.siteUrl.replace(/\/*$/, "/") + "docs/" + encodeURIComponent(g.id) + ".html" : url;
       if (history && history.replaceState) history.replaceState(history.state, "", url + location.hash);
       $("#vb").innerHTML =
         cabClr(true, null).replace('class="clr ok"', 'class="clr ok hb-clr"') +
@@ -2657,7 +2659,7 @@
           '<dl class="sh-meta"><div><dt>Version</dt><dd>' + esc(g.version) + "</dd></div><div><dt>Effective</dt><dd>" + esc(g.effective) + "</dd></div>" +
           "<div><dt>Owner</dt><dd>" + esc(g.owner) + " Dept</dd></div><div><dt>For</dt><dd>" + esc(g.for) + "</dd></div><div><dt>Classification</dt><dd>Public</dd></div></dl>" +
           '<div class="sh-body">' + html + "</div>" +
-          '<footer class="sh-foot"><span>' + esc(g.code) + " · v" + esc(g.version) + " · " + esc(g.effective) + '</span><span>Uncontrolled when printed. Current version: ' + esc(url) + "</span></footer>" +
+          '<footer class="sh-foot"><span>' + esc(g.code) + " · v" + esc(g.version) + " · " + esc(g.effective) + '</span><span>Uncontrolled when printed. Current version: ' + esc(footerUrl) + "</span></footer>" +
         "</article>";
       $("#gprint").addEventListener("click", function () { printSheet(); });
       $("#gshare").addEventListener("click", function () {

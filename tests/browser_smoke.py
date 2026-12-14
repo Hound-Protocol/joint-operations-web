@@ -68,8 +68,9 @@ async def check(browser, name, size):
     if await page.locator(".ab-tri .tri-top").count() != 1 or await page.locator(".ab-tri .tri-row .tri-b").count() != 3:
         failures.append("briefing: Start here buttons missing (one on top, three beneath)")
     await page.goto(BASE + "#/team"); await page.wait_for_timeout(900)
-    if await page.locator(".chain .tier").count() < 6:
-        failures.append("team: chain of command missing")
+    # The chain of command was taken off the Team page on 2026-12-10 (simplified team page): check the page lists the owner instead
+    if "OWNER" not in (await page.locator("#vb").inner_text()).upper():
+        failures.append("team: the owner role is not listed")
     await page.goto(BASE + "#/contribute"); await page.wait_for_timeout(900)
     await page.click('[data-tab="ranks"]'); await page.wait_for_timeout(300)
     if await page.locator(".ranks .rank").count() != 10:
