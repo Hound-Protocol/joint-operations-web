@@ -1,7 +1,7 @@
   /* ---------------- Boot ---------------- */
   function buildLabel() {
     var b = data.build;
-    /* The website has its own version line (Site X.Y.Z); the mod's versions start at 0.1 (HP-SOP-003) */
+    /* The website has its own version line (Site X.Y.Z); the mod's versions are tiers, Bronze 1 first (ADR 0028, HP-SOP-003) */
     return "Site " + cfg.version + (b && b.build ? " · build " + b.build : "") + (b && b.sha ? " · " + String(b.sha).slice(0, 7) : "");
   }
   function applyConfig() {

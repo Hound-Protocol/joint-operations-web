@@ -12,7 +12,7 @@
     return repoUrl("/issues/new?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body) + (labels ? "&labels=" + encodeURIComponent(labels) : ""));
   }
 
-  // Playable releases start at 0.1; 0.0.x are foundation releases (docs/guides/HP-SOP-003)
+  // Playable releases are the Bronze tiers (ADR 0028, formerly called 0.1); 0.0.x are foundation releases (docs/guides/HP-SOP-003)
   function isPlayable(r) { var m = /^v?(\d+)\.(\d+)/.exec((r && r.tag_name) || ""); return !!m && (+m[1] > 0 || +m[2] >= 1); }
   function playableReleases() { return (data.releases || []).filter(isPlayable); }
   // Live Discord numbers from the server widget (Server Settings → Widget must be on). Optional.
