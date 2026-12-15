@@ -2,6 +2,9 @@
 
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** uses tier names; **Bronze 1 (ALPHA)** is the first playable milestone.
 
+## Site 2.6.2 · Download button names · 2026-12-15
+- **Download:** the release files are shown as "Windows" and "Source code", not by file name.
+
 ## Site 2.6.1 · Download page tidy · 2026-12-15
 - **Download:** the release files use the same buttons as Release notes and All releases. The checksum file is no longer listed as a download (it stays in the release). The "First test build" panel is gone, and the Join Discord button now sits in the first window, under the download.
 

@@ -1315,7 +1315,8 @@
       var hero = latest
         ? '<div class="dl-hero ready"><div class="dl-main"><span class="kicker">Latest release · ' + (latest.prerelease ? "Pre-release" : "Stable") + '</span><h3>Joint Operations ' + esc(latest.tag_name) + '</h3><p>Published ' + fmtDate(latest.published_at) + ". Free and open source.</p>" +
             '<div class="dl-files">' + (files.length ? files.map(function (a) {
-              return '<a class="btn" data-dl href="' + esc(a.browser_download_url) + '">' + esc(a.name) + ' <small>' + fmtBytes(a.size) + "</small></a>";
+              var label = /source/i.test(a.name) ? "Source code" : /windows|\.zip$/i.test(a.name) ? "Windows" : a.name;
+              return '<a class="btn" data-dl href="' + esc(a.browser_download_url) + '">' + esc(label) + ' <small>' + fmtBytes(a.size) + "</small></a>";
             }).join("") : '<span class="sub">This release has no attached files yet.</span>') + "</div>" +
             '<div class="toolbar"><a class="btn" href="' + esc(latest.html_url) + '" target="_blank" rel="noopener noreferrer">Release notes</a><a class="btn" href="' + repoUrl("/releases") + '" target="_blank" rel="noopener noreferrer">All releases</a></div>' + joinDiscord() + '</div></div>'
         : '<div class="dl-hero"><div class="dl-main"><span class="kicker">Game release</span><h3>Bronze 1 (ALPHA) is on its way</h3>' +
