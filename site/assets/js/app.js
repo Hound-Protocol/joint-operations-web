@@ -1363,7 +1363,8 @@
       refreshInfo();
     });
   }
-/* Sessions */
+
+  /* Sessions */
   var sessState = { q: "", region: "all", hideFull: false, sort: "ping", dir: 1 };
   function serverList() { return (data.servers && data.servers.servers) || []; }
   function viewSessions() {
