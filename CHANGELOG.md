@@ -2,6 +2,9 @@
 
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** uses tier names; **Bronze 1 (ALPHA)** is the first playable milestone.
 
+## Site 2.6.6 · Linux download label · 2026-12-15
+- **Download page:** the Linux zip of a release was labelled "Windows", so a release showed two Windows buttons. It now says "Linux". The Linux tab now tells you to use the Linux zip and run `./jo-launcher` instead of the old Proton drop-in steps.
+
 ## Site 2.6.5 · Docs search highlight fix · 2026-12-15
 - **Docs search:** opening a search result now keeps its highlighted words when the page is drawn again. The page could be drawn twice within a few milliseconds (for example while the sign-in proof settles); the second draw wiped the marks and the words were already used up. The words now stay with their document until another one opens. Found by the browser tests in Firefox.
 - **Tests:** the docs-search highlight check no longer needs its retry to pass on Firefox, Chromium and WebKit, desktop and phone.
