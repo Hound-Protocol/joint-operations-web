@@ -217,12 +217,11 @@ async def check(browser, name, size):
             await route.fulfill(response=r, json=c)
         await dl.route("**/data/config.json*", cfg_open)
         await dl.goto(BASE + "#/download"); await dl.wait_for_timeout(1200)
-        txt = await dl.locator(".dl-probe").inner_text() if await dl.locator(".dl-probe").count() == 1 else ""
-        if "This is a first test build, and the team has not yet confirmed it in a game." not in txt:
-            failures.append(f"download: probe panel text wrong: {txt!r}")
-        if not await dl.locator(".dl-probe .dc-join").count():
-            failures.append("download: probe panel has no Join Discord button")
-        if await dl.locator(".dl-probe .dl-files, .dl-probe .steps, .dl-open, [data-dl]").count():
+        if await dl.locator(".dl-probe").count():
+            failures.append("download: the first-test-build panel should be gone")
+        if not await dl.locator(".dl-hero .dc-join").count():
+            failures.append("download: the Join Discord button is not in the first window")
+        if await dl.locator(".dl-files, .dl-open, [data-dl]").count():
             failures.append("download: a test kit or its steps is still offered")
         if await dl.locator(".dl-hero.ready").count():
             failures.append("download: a probe must not show as a game release")

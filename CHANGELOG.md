@@ -2,6 +2,9 @@
 
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** uses tier names; **Bronze 1 (ALPHA)** is the first playable milestone.
 
+## Site 2.6.1 · Download page tidy · 2026-12-15
+- **Download:** the release files use the same buttons as Release notes and All releases. The checksum file is no longer listed as a download (it stays in the release). The "First test build" panel is gone, and the Join Discord button now sits in the first window, under the download.
+
 ## Site 2.6.0 · Download opens · 2026-12-15
 - **Download:** the page now lists tier releases (`silver-1a`, `bronze-1`), not only number tags, so the first test build appears when it is published. The install steps and the panel say it is an untested first test build and to use a copy of the game folder.
 - **Stage:** the site calls the current stage Silver 1-A (BETA), first test build.
