@@ -917,15 +917,15 @@
       '<ul class="rm-items">' +
       '<li class="done"><b>JO Packline groundwork:</b> movement lane; HELLO/WELCOME and host-assigned slots; keep-alive; ordered Events delivery with ACK/resend; JOIN/LEAVE; partner-snapshot hash checks. Implemented and host-tested, not live two-PC validated.</li>' +
       '<li class="done"><b>DDT source snapshot:</b> adopted as the Silver 1 base. Its documented architecture uses remote input to drive a native Player2 partner and synchronizes selected world events and actor state; this is source-level evidence, not proof the imported runtime is integrated.</li>' +
-      '<li class="done"><b>CI evidence:</b> our Windows workflows build the imported ddt/ loader and launcher and a player zip, and run DDT\'s own tests: 274 of 287 pass, 13 are unresolved. Nothing has run in a game yet.</li>' +
+      '<li class="done"><b>CI and Windows PC evidence:</b> our Windows workflows build the imported ddt/ loader and launcher and package a player zip; DDT\'s own tests record 274 of 287 passing, with 13 unresolved. The lead has now run Silver 1-A on a Windows PC and confirmed that the launcher starts and works. This does not yet confirm MGSV in-game loading.</li>' +
       '</ul>' +
       '<div class="mb-count">RUNTIME VALIDATION · STILL OPEN</div>' +
       '<ul class="rm-items">' +
-      '<li>Run Taylor\'s own DDT 0.15.4 (published unchanged as Silver 1-A) in MGSV on Windows, on a copy of the game folder; then run our own CI build of the same code.</li>' +
+      '<li>Launch Taylor\'s own DDT 0.15.4 (published unchanged as Silver 1-A) in MGSV on Windows, on a copy of the game folder; verify the mod loads in-game. The launcher-only Windows smoke test is complete.</li>' +
       '<li>Complete a real two-PC Steam test for partner movement, event delivery and selected world-state synchronization.</li>' +
       '<li>Test Proton and close the remaining DDT test failures.</li>' +
       '</ul>' +
-      '<p class="mb-count">These are codebase and CI achievements, not proof of live in-game synchronization. Phase progress counts the official checklist: ' + p.done + ' of ' + plural(p.total, "task") + ' done.</p>' +
+      '<p class="mb-count">The Windows launcher smoke test is complete. MGSV in-game loading and live multiplayer synchronization remain unverified. Phase progress counts the official checklist: ' + p.done + ' of ' + plural(p.total, "task") + ' done.</p>' +
       '<p class="mb-count"><a href="' + repoUrl("/blob/" + cfg.branch + "/ddt/IMPORT.md") + '" target="_blank" rel="noopener noreferrer">DDT import and test record</a> · <a href="' + repoUrl("/blob/" + cfg.branch + "/Lexicon/work-orders/bronze-1a.md") + '" target="_blank" rel="noopener noreferrer">Packline implementation record</a></p>'
       : "";
     return '<div class="mb-p st-' + m.st + '"><div class="kicker">Phase ' + p.n + (m.core ? " · command platform" : " · platform") + "</div>" +
