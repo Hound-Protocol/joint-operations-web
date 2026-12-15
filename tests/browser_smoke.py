@@ -229,6 +229,19 @@ async def check(browser, name, size):
         if await dl.locator(".dl-hero.ready").count():
             failures.append("download: a probe must not show as a game release")
         await dl.close()
+    # A tier release (silver-1f) with a Windows zip, a Linux zip and a source zip: each button names its own system
+    rel_tier = '[{"tag_name":"silver-1f","draft":false,"prerelease":true,"published_at":"2026-12-15T20:00:00Z","html_url":"https://github.com/x/s1f","assets":[' \
+          '{"name":"JointOperations-silver-1f-linux.zip","size":4175337,"browser_download_url":"https://github.com/x/l.zip"},' \
+          '{"name":"JointOperations-silver-1f-windows.zip","size":3479042,"browser_download_url":"https://github.com/x/w.zip"},' \
+          '{"name":"JointOperations-source-silver-1f.zip","size":13507749,"browser_download_url":"https://github.com/x/src.zip"},' \
+          '{"name":"SHA256SUMS.txt","size":477,"browser_download_url":"https://github.com/x/s.txt"}]}]'
+    dl = await browser.new_page(viewport=size)
+    await dl.route("https://api.github.com/repos/**/releases*", lambda r: r.fulfill(status=200, body=rel_tier, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}))
+    await dl.goto(BASE + "#/download"); await dl.wait_for_timeout(1200)
+    labels = sorted([((await b.text_content()) or "").split()[0] for b in await dl.locator(".dl-hero [data-dl]").all()])
+    if labels != ["Linux", "Source", "Windows"]:
+        failures.append(f"download: a release with Windows, Linux and source zips shows the buttons {labels}")
+    await dl.close()
     # Hound ID: a signed staff card must show as verified on its profile (the card is checked as issued, without the extras the page adds)
     hp = await browser.new_page(viewport=size)
     async def hid_json(route, body):

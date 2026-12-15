@@ -1316,7 +1316,7 @@
   }
   var DL_STEPS = {
     windows: ["Install Metal Gear Solid V from Steam and start it once.", "Make a copy of the game folder. Test builds go into the copy, not your real game.", "Download the Windows zip below and unzip it into the copy, next to mgsvtpp.exe.", "Run DiamondDogsTogether.exe and follow the setup screen. It builds the two-player runtime archive on your PC from your own game files; that file never leaves your PC."],
-    linux: ["Install Metal Gear Solid V in Steam and start it once with Proton.", "Download the Windows zip and unzip it into a copy of the game folder. This is untested under Proton.", 'In Steam, open MGSV → Properties → Launch Options and paste:<br><code>WINEDLLOVERRIDES="dinput8=n,b" %command%</code>', 'Start the game. Full steps and Bazzite notes: <a href="#/guides/hp-gde-002">Linux and Proton Guide</a>.']
+    linux: ["Install Metal Gear Solid V in Steam and start it once with Proton.", "Download the Linux zip below and unzip it anywhere. It needs SDL2 and curl.", "Open a terminal in that folder and run <code>./jo-launcher</code> (if it says permission denied, run <code>chmod +x jo-launcher</code> once). Follow the setup screen; it finds Steam and your game folder and builds the runtime archive on your PC from your own game files.", 'Press Play. This is the first native Linux build and is still being tested. More: <a href="#/guides/hp-gde-002">Linux and Proton Guide</a>.']
   };
   function viewDownload() {
     var v = $("#view");
@@ -1332,7 +1332,7 @@
       var hero = latest
         ? '<div class="dl-hero ready"><div class="dl-main"><span class="kicker">Latest release · ' + (latest.prerelease ? "Pre-release" : "Stable") + '</span><h3>Joint Operations ' + esc(latest.tag_name) + '</h3><p>Published ' + fmtDate(latest.published_at) + ". Free and open source.</p>" +
             '<div class="dl-files">' + (files.length ? files.map(function (a) {
-              var label = /source/i.test(a.name) ? "Source code" : /windows|\.zip$/i.test(a.name) ? "Windows" : a.name;
+              var label = /source/i.test(a.name) ? "Source code" : /linux/i.test(a.name) ? "Linux" : /windows|\.zip$/i.test(a.name) ? "Windows" : a.name;
               return '<a class="btn" data-dl href="' + esc(a.browser_download_url) + '">' + esc(label) + ' <small>' + fmtBytes(a.size) + "</small></a>";
             }).join("") : '<span class="sub">This release has no attached files yet.</span>') + "</div>" +
             '<div class="toolbar"><a class="btn" href="' + esc(latest.html_url) + '" target="_blank" rel="noopener noreferrer">Release notes</a><a class="btn" href="' + repoUrl("/releases") + '" target="_blank" rel="noopener noreferrer">All releases</a></div>' + joinDiscord() + '</div></div>'
