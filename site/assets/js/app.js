@@ -916,12 +916,12 @@
       '<div class="mb-count">SYNCHRONIZATION STATUS · CODEBASE EVIDENCE</div>' +
       '<ul class="rm-items">' +
       '<li class="done"><b>JO Packline groundwork:</b> movement lane; HELLO/WELCOME and host-assigned slots; keep-alive; ordered Events delivery with ACK/resend; JOIN/LEAVE; partner-snapshot hash checks. Implemented and host-tested, not live two-PC validated.</li>' +
-      '<li class="done"><b>DDT source snapshot:</b> adopted as the Silver 1 base. It contains a native Player2 partner path driven by remote input, plus selected world-event and actor-state synchronization. Each PC still runs its own simulation.</li>' +
-      '<li class="done"><b>CI pipeline:</b> Windows loader/launcher builds and the DDT test workflow run in CI. Latest test record: 274 of 287 pass; 13 remain unresolved.</li>' +
+      '<li class="done"><b>DDT source snapshot:</b> adopted as the Silver 1 base. Its documented architecture uses remote input to drive a native Player2 partner and synchronizes selected world events and actor state; this is source-level evidence, not proof the imported runtime is integrated.</li>' +
+      '<li class="done"><b>CI evidence:</b> JO Windows loader/launcher builds are covered; the separate DDT test workflow records 274 of 287 passing, with 13 unresolved. JO workflows do not yet build or run the imported ddt/ folder.</li>' +
       '</ul>' +
       '<div class="mb-count">RUNTIME VALIDATION · STILL OPEN</div>' +
       '<ul class="rm-items">' +
-      '<li>Run the imported Silver 1 build in MGSV on Windows; verify the partner actor and input isolation.</li>' +
+      '<li>Build and package the adopted ddt/ source as a JO Silver 1 artifact; current JO workflows do not yet compile or run that snapshot.</li><li>Install and run that artifact in MGSV on Windows; verify partner creation and input isolation.</li>' +
       '<li>Complete a real two-PC Steam test for partner movement, event delivery and selected world-state synchronization.</li>' +
       '<li>Test Proton and close the remaining DDT test failures.</li>' +
       '</ul>' +
