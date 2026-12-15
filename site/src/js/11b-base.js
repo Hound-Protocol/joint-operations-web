@@ -129,15 +129,15 @@
       '<ul class="rm-items">' +
       '<li class="done"><b>JO Packline groundwork:</b> movement lane; HELLO/WELCOME and host-assigned slots; keep-alive; ordered Events delivery with ACK/resend; JOIN/LEAVE; partner-snapshot hash checks. Implemented and host-tested, not live two-PC validated.</li>' +
       '<li class="done"><b>DDT source snapshot:</b> adopted as the Silver 1 base. Its documented architecture uses remote input to drive a native Player2 partner and synchronizes selected world events and actor state; this is source-level evidence, not proof the imported runtime is integrated.</li>' +
-      '<li class="done"><b>CI evidence:</b> JO Windows loader/launcher builds are covered; the separate DDT test workflow records 274 of 287 passing, with 13 unresolved. JO workflows do not yet build or run the imported ddt/ folder.</li>' +
+      '<li class="done"><b>CI and Windows PC evidence:</b> the Windows workflow builds the loader and launcher and packages the player zip; DDT tests record 274 of 287 passing, with 13 unresolved. The lead has now run Silver 1-A on a Windows PC and confirmed that the launcher starts and works. This does not yet confirm MGSV in-game loading.</li>' +
       '</ul>' +
       '<div class="mb-count">RUNTIME VALIDATION · STILL OPEN</div>' +
       '<ul class="rm-items">' +
-      '<li>Build and package the adopted ddt/ source as a JO Silver 1 artifact; current JO workflows do not yet compile or run that snapshot.</li><li>Install and run that artifact in MGSV on Windows; verify partner creation and input isolation.</li>' +
+      '<li class="done">Build and package the adopted ddt/ source as the Silver 1-A player artifact (Windows CI).</li><li>Launch MGSV with the artifact on a copy of the game folder; confirm in-game loading, partner creation and input isolation.</li>' +
       '<li>Complete a real two-PC Steam test for partner movement, event delivery and selected world-state synchronization.</li>' +
       '<li>Test Proton and close the remaining DDT test failures.</li>' +
       '</ul>' +
-      '<p class="mb-count">These are codebase and CI achievements, not proof of live in-game synchronization. Phase progress counts the official checklist: ' + p.done + ' of ' + plural(p.total, "task") + ' done.</p>' +
+      '<p class="mb-count">The Windows launcher smoke test is complete. MGSV in-game loading and live multiplayer synchronization remain unverified. Phase progress counts the official checklist: ' + p.done + ' of ' + plural(p.total, "task") + ' done.</p>' +
       '<p class="mb-count"><a href="' + repoUrl("/blob/" + cfg.branch + "/ddt/IMPORT.md") + '" target="_blank" rel="noopener noreferrer">DDT import and test record</a> · <a href="' + repoUrl("/blob/" + cfg.branch + "/Lexicon/work-orders/bronze-1a.md") + '" target="_blank" rel="noopener noreferrer">Packline implementation record</a></p>'
       : "";
     return '<div class="mb-p st-' + m.st + '"><div class="kicker">Phase ' + p.n + (m.core ? " · command platform" : " · platform") + "</div>" +
