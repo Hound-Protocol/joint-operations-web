@@ -2,6 +2,10 @@
 
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** uses tier names; **Bronze 1 (ALPHA)** is the first playable milestone.
 
+## Site 2.6.5 · Docs search highlight fix · 2026-12-15
+- **Docs search:** opening a search result now keeps its highlighted words when the page is drawn again. The page could be drawn twice within a few milliseconds (for example while the sign-in proof settles); the second draw wiped the marks and the words were already used up. The words now stay with their document until another one opens. Found by the browser tests in Firefox.
+- **Tests:** the docs-search highlight check no longer needs its retry to pass on Firefox, Chromium and WebKit, desktop and phone.
+
 ## Site 2.6.4 · Preview cache fix · 2026-12-15
 - **Link previews:** the preview image URLs of the homepage, every major page and every document now end in `?v=<site version>`. Discord and similar apps keep a preview image by its URL, so links shared before Site 2.5.2 could still show the old card layout. With the version in the URL they fetch the current card. The cards themselves are unchanged.
 - **Rule for later:** bump the site version whenever the card template changes, so chat apps refetch.
