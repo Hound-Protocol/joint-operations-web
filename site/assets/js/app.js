@@ -1803,7 +1803,7 @@
       return { id: "r" + i + "-restricted", title: a.title + " files", locked: "gh", group: a.title, restricted: { area: i, repo: a.repo, card: a.card, need: +String(a.card).slice(2) } };
     });
   }
-  var cabMode = "name", cabOpen = {}, cabQ = "", cabJump = false, cabHL = null, cabIdx = null, cabIdxP = null, cabSel = 0, cabRes = [];
+  var cabMode = "name", cabOpen = {}, cabQ = "", cabJump = false, cabHL = null, cabHLDoc = null, cabHLWords = null, cabIdx = null, cabIdxP = null, cabSel = 0, cabRes = [];
   function cabGroup(g) { return CAB_GROUPS[g] || ["DOC", "#c9d0d2", "#4d5a60"]; }
   /* File number and plain title: HP-POL-009, ADR-0012, or the group prefix and position */
   function cabCode(d, docs) {
@@ -1960,7 +1960,7 @@
     var cnt = $("#cabCount");
     if (cnt) cnt.innerHTML = hits ? '<span class="n">' + plural(total, "file") + '</span> match' + (cabIdx || cabMode !== "text" ? "" : '<span class="cab-wait"> · reading the text…</span>') + '<span class="cab-keys">↑↓ select · ↵ open · Esc clear</span>' : "";
     cabMark(false);
-    $$(".fold").forEach(function (f) { f.addEventListener("click", function () { cabJump = true; cabHL = cabWords().length ? cabWords() : null; }); });
+    $$(".fold").forEach(function (f) { f.addEventListener("click", function () { cabJump = true; cabHLDoc = null; cabHL = cabWords().length ? cabWords() : null; }); });
     /* Open and close in place, so only that drawer slides */
     $$(".dr-head").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -2011,6 +2011,8 @@
     blip();
   }
   function openDossier(doc, docs) {
+    /* A page that is drawn again (the sign-in proof settling, a second route) keeps its highlight: the words stay with their document until another one opens */
+    if (cabHLDoc !== doc.id) { cabHLDoc = null; cabHLWords = null; }
     var body = $("#docBody"), gc = cabGroup(doc.group), c = cabCode(doc, docs), k = cabClass(doc, c[0]);
     $$(".fold").forEach(function (f) { f.classList.toggle("on", f.getAttribute("data-id") === doc.id); });
     body.style.setProperty("--g", gc[1]); body.style.setProperty("--gd", gc[2]);
@@ -2049,8 +2051,9 @@
         (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { cl.textContent = "Copied"; status("Preview link copied"); }, function () { cl.textContent = u; });
       });
       led($("#ledInfo"), doc.title);
-      var first = cabHL ? cabHighlight($(".ds-body", body), cabHL) : null;
+      if (cabHL) { cabHLDoc = doc.id; cabHLWords = cabHL; }
       cabHL = null;
+      var first = cabHLWords && cabHLDoc === doc.id ? cabHighlight($(".ds-body", body), cabHLWords) : null;
       if (first && first.scrollIntoView) setTimeout(function () { first.scrollIntoView({ behavior: opts.motion ? "smooth" : "auto", block: "center" }); }, opts.motion ? 260 : 0);
       else if (cabJump && window.innerWidth <= 900 && body.scrollIntoView) body.scrollIntoView({ behavior: opts.motion ? "smooth" : "auto", block: "start" });
       cabJump = false;
@@ -2109,7 +2112,7 @@
   }
   function cabGo(id) {
     if (!id) return;
-    cabHL = cabWords(); cabJump = true;
+    cabHLDoc = null; cabHL = cabWords(); cabJump = true;
     var to = "#/docs/" + id;
     if (location.hash === to) { route(); return; }
     location.hash = to;
