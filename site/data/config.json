@@ -2,8 +2,8 @@
   "project": "Joint Operations",
   "team": "Hound Protocol",
   "tagline": "Metal Gear Solid V, now with up to 16 players",
-  "version": "2.5.15",
-  "stage": "Bronze 1 · ALPHA in development",
+  "version": "2.6.0",
+  "stage": "Silver 1-A · BETA first test build",
   "repo": "Hound-Protocol/Joint-Operations",
   "branch": "main",
   "siteUrl": "https://hound-protocol.github.io/joint-operations-web/",
@@ -19,7 +19,7 @@
     "discordGuildId": ""
   },
   "milestones": {
-    "download": "Nothing to download yet. Bronze 1 (ALPHA) is in development; it targets two players in open free roam.",
+    "download": "Silver 1-A is a first test build, built on Diamond Dogs Together. It has not been confirmed in a game yet. Use a copy of your game folder.",
     "sessions": "The session browser is not live yet. Session listings and one-click joining are planned after the first playable Bronze release.",
     "mods": "The mod list opens with the Mod API. You can already send a mod for review."
   },
