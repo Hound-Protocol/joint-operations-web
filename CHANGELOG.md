@@ -2,6 +2,12 @@
 
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** uses tier names; **Bronze 1 (ALPHA)** is the first playable milestone.
 
+## Site 2.6.4 · Preview cache fix · 2026-12-15
+- **Link previews:** the preview image URLs of the homepage, every major page and every document now end in `?v=<site version>`. Discord and similar apps keep a preview image by its URL, so links shared before Site 2.5.2 could still show the old card layout. With the version in the URL they fetch the current card. The cards themselves are unchanged.
+- **Rule for later:** bump the site version whenever the card template changes, so chat apps refetch.
+- **Test:** `tests/prerender_meta_test.py` checks that the image URLs carry the version; it runs in the health check.
+- Written as Site 2.5.3 on 2026-12-11; rebased onto Site 2.6.3 and renumbered by Claude.
+
 ## Site 2.6.3 · Roadmap synchronization status · 2026-12-15
 - **Roadmap:** the Silver 1 panel separates the earlier Packline groundwork, the adopted DDT code and the CI evidence from the runtime tests that are still open. It says plainly that imported code and passing host tests are not proof of live in-game synchronization. Phase percentages still come from the ROADMAP.md checklist.
 - **Tests:** the Chromium smoke test checks the new block and its caveat.

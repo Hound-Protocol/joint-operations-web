@@ -10,6 +10,9 @@ out = pathlib.Path(sys.argv[1]).resolve()
 site_url = (sys.argv[2] if len(sys.argv) > 2 else "https://hound-protocol.github.io/joint-operations-web/").rstrip("/") + "/"
 base_shell = (out / "index.html").read_text(encoding="utf-8")
 routes = json.loads((out / "data" / "share-routes.json").read_text(encoding="utf-8"))["routes"]
+# Chat apps (Discord, Slack) cache a preview image by its URL. Adding the site version makes them fetch the
+# new card after a template change. Bump the version in site/data/config.json whenever the card template changes.
+site_version = json.loads((out / "data" / "config.json").read_text(encoding="utf-8"))["version"]
 docs = json.loads((out / "data" / "docs.json").read_text(encoding="utf-8"))["docs"]
 
 
@@ -48,7 +51,7 @@ for route in routes:
     title = route["title"] + " · Joint Operations"
     description = route["description"]
     url = site_url + filename
-    image = site_url + "assets/og/routes/" + route_id + ".png"
+    image = site_url + "assets/og/routes/" + route_id + ".png?v=" + site_version
     page = with_base(base_shell)
     page = re.sub(r"<title>.*?</title>", "<title>" + html.escape(title) + "</title>", page, count=1, flags=re.I)
     page = set_canonical(page, url)
@@ -74,6 +77,12 @@ for route in routes:
     for attr, key, value in metadata:
         page = set_meta(page, attr, key, value)
     (out / filename).write_text(page, encoding="utf-8")
+
+home = base_shell
+home_image = site_url + "assets/img/og.png?v=" + site_version
+for attr, key in (("property", "og:image"), ("property", "og:image:secure_url"), ("name", "twitter:image")):
+    home = set_meta(home, attr, key, home_image)
+(out / "index.html").write_text(home, encoding="utf-8")
 
 urls = [site_url]
 urls += [site_url + "docs/" + d["id"] + ".html" for d in docs]
