@@ -2,6 +2,11 @@
 
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** uses tier names; **Bronze 1 (ALPHA)** is the first playable milestone.
 
+## Site 2.6.3 · Roadmap synchronization status · 2026-12-15
+- **Roadmap:** the Silver 1 panel separates the earlier Packline groundwork, the adopted DDT code and the CI evidence from the runtime tests that are still open. It says plainly that imported code and passing host tests are not proof of live in-game synchronization. Phase percentages still come from the ROADMAP.md checklist.
+- **Tests:** the Chromium smoke test checks the new block and its caveat.
+- Prepared by ChatGPT as a draft; facts brought up to date and rebased by Claude.
+
 ## Site 2.6.2 · Download button names · 2026-12-15
 - **Download:** the release files are shown as "Windows" and "Source code", not by file name.
 

@@ -92,6 +92,9 @@ async def check(browser, name, size):
     if not await page.locator(".hks .hk").count() or not await page.locator("#kcCh").inner_text():
         failures.append("verify: keycards or Hound ID challenge missing")
     await page.goto(BASE + "#/roadmap"); await page.wait_for_timeout(900)
+    panel = (await page.inner_text("#mbPanel")).lower()
+    if "synchronization status" not in panel or "274 of 287" not in panel or "not proof of live in-game synchronization" not in panel:
+        failures.append("roadmap: synchronization evidence or runtime-validation boundary is missing")
     if await page.locator(".mb-mod").count() < 3:
         failures.append("roadmap: base platforms missing")
     else:

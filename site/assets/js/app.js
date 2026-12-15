@@ -912,11 +912,28 @@
 
   function mbPanel(m) {
     var p = m.p, word = { now: "Under construction", done: "Complete", next: "Planned" }[m.st], pill = { now: "warn", done: "ok", next: "" }[m.st];
+    var sync = p.n === 2 ?
+      '<div class="mb-count">SYNCHRONIZATION STATUS · CODEBASE EVIDENCE</div>' +
+      '<ul class="rm-items">' +
+      '<li class="done"><b>JO Packline groundwork:</b> movement lane; HELLO/WELCOME and host-assigned slots; keep-alive; ordered Events delivery with ACK/resend; JOIN/LEAVE; partner-snapshot hash checks. Implemented and host-tested, not live two-PC validated.</li>' +
+      '<li class="done"><b>DDT source snapshot:</b> adopted as the Silver 1 base. Its documented architecture uses remote input to drive a native Player2 partner and synchronizes selected world events and actor state; this is source-level evidence, not proof the imported runtime is integrated.</li>' +
+      '<li class="done"><b>CI evidence:</b> our Windows workflows build the imported ddt/ loader and launcher and a player zip, and run DDT\'s own tests: 274 of 287 pass, 13 are unresolved. Nothing has run in a game yet.</li>' +
+      '</ul>' +
+      '<div class="mb-count">RUNTIME VALIDATION · STILL OPEN</div>' +
+      '<ul class="rm-items">' +
+      '<li>Run Taylor\'s own DDT 0.15.4 (published unchanged as Silver 1-A) in MGSV on Windows, on a copy of the game folder; then run our own CI build of the same code.</li>' +
+      '<li>Complete a real two-PC Steam test for partner movement, event delivery and selected world-state synchronization.</li>' +
+      '<li>Test Proton and close the remaining DDT test failures.</li>' +
+      '</ul>' +
+      '<p class="mb-count">These are codebase and CI achievements, not proof of live in-game synchronization. Phase progress counts the official checklist: ' + p.done + ' of ' + plural(p.total, "task") + ' done.</p>' +
+      '<p class="mb-count"><a href="' + repoUrl("/blob/" + cfg.branch + "/ddt/IMPORT.md") + '" target="_blank" rel="noopener noreferrer">DDT import and test record</a> · <a href="' + repoUrl("/blob/" + cfg.branch + "/Lexicon/work-orders/bronze-1a.md") + '" target="_blank" rel="noopener noreferrer">Packline implementation record</a></p>'
+      : "";
     return '<div class="mb-p st-' + m.st + '"><div class="kicker">Phase ' + p.n + (m.core ? " · command platform" : " · platform") + "</div>" +
       "<h3>" + esc(p.title) + "</h3>" +
       '<div class="mb-big"><b>' + m.pct + '%</b><span class="pill ' + pill + '">' + word + "</span></div>" +
       '<div class="meter"><i style="width:' + m.pct + '%"></i></div>' +
       '<p class="mb-count">' + p.done + " of " + plural(p.total, "task") + " done</p>" +
+      sync +
       '<ul class="rm-items">' + p.items.map(function (it) { return '<li class="' + (it.done ? "done" : "") + '">' + inline(it.text, "ROADMAP.md") + "</li>"; }).join("") + "</ul></div>";
   }
 
