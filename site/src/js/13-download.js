@@ -5,13 +5,13 @@
     return /Linux|X11|SteamOS/i.test(ua) && !/Android/i.test(ua) ? "linux" : "windows";
   }
   var DL_STEPS = {
-    windows: ["Install Metal Gear Solid V from Steam and start it once.", "Download the latest release.", "Run the installer. It backs up your saves first.", "Start the game, then host a session or join one from the Session Browser."],
-    linux: ["Install Metal Gear Solid V in Steam and start it once with Proton.", "Download the same release as Windows and install it into the game folder.", 'In Steam, open MGSV → Properties → Launch Options and paste:<br><code>WINEDLLOVERRIDES="dinput8=n,b" %command%</code>', 'Start the game. Full steps and Bazzite notes: <a href="#/guides/hp-gde-002">Linux and Proton Guide</a>.']
+    windows: ["Install Metal Gear Solid V from Steam and start it once.", "Make a copy of the game folder. Test builds go into the copy, not your real game.", "Download the Windows zip below and unzip it into the copy, next to mgsvtpp.exe.", "Run DiamondDogsTogether.exe and follow the setup screen. It builds the two-player runtime archive on your PC from your own game files; that file never leaves your PC."],
+    linux: ["Install Metal Gear Solid V in Steam and start it once with Proton.", "Download the Windows zip and unzip it into a copy of the game folder. This is untested under Proton.", 'In Steam, open MGSV → Properties → Launch Options and paste:<br><code>WINEDLLOVERRIDES="dinput8=n,b" %command%</code>', 'Start the game. Full steps and Bazzite notes: <a href="#/guides/hp-gde-002">Linux and Proton Guide</a>.']
   };
   /* The test kits (probes) are closed. The panel only says where Bronze 1 stands and points to Discord. */
   function probePanel() {
-    return '<section class="panel dl-probe"><div class="label">Bronze \u00b7 ALPHA</div><h3>Under construction</h3>' +
-      "<p>Bronze 1 (Alpha) is currently being built. You can see progress on the Discord.</p>" + joinDiscord() + "</section>";
+    return '<section class="panel dl-probe"><div class="label">Silver \u00b7 BETA</div><h3>First test build</h3>' +
+      "<p>This is a first test build, and the team has not yet confirmed it in a game. Joint Operations now builds on Diamond Dogs Together. Windows is the first target. Linux may need extra work for networking. Progress and bug reports are on the Discord.</p>" + joinDiscord() + "</section>";
   }
   function viewDownload() {
     var v = $("#view");

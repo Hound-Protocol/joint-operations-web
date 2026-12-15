@@ -218,7 +218,7 @@ async def check(browser, name, size):
         await dl.route("**/data/config.json*", cfg_open)
         await dl.goto(BASE + "#/download"); await dl.wait_for_timeout(1200)
         txt = await dl.locator(".dl-probe").inner_text() if await dl.locator(".dl-probe").count() == 1 else ""
-        if "Bronze 1 (Alpha) is currently being built. You can see progress on the Discord." not in txt:
+        if "This is a first test build, and the team has not yet confirmed it in a game." not in txt:
             failures.append(f"download: probe panel text wrong: {txt!r}")
         if not await dl.locator(".dl-probe .dc-join").count():
             failures.append("download: probe panel has no Join Discord button")

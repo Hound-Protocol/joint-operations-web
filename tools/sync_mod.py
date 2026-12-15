@@ -8,7 +8,7 @@ staff, and the library and handbook indexes.
 
 This script copies them into place for the site tools:
   - README.md, ROADMAP.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md,
-    LICENSING.md, Lexicon/ (or docs/) and research/  ->  mod-content/
+    LICENSING.md, CREDITS.md, Lexicon/ (or docs/) and research/  ->  mod-content/
   - data/*.json                         ->  site/data/
 
 Both destinations are listed in .gitignore, so nothing synced is committed here.
@@ -19,7 +19,7 @@ import pathlib, shutil, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MOD = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ROOT.parent / "Joint-Operations").resolve()
 
-FILES = ["README.md", "ROADMAP.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md", "LICENSING.md"]
+FILES = ["README.md", "ROADMAP.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md", "LICENSING.md", "CREDITS.md"]
 # The documents folder is "Lexicon" (renamed from "docs"); an older checkout may still say "docs".
 DOCS = "Lexicon" if (MOD / "Lexicon").is_dir() else "docs"
 FOLDERS = [DOCS, "research"]
