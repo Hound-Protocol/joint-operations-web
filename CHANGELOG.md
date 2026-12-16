@@ -2,6 +2,9 @@
 
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** uses tier names; **Bronze 1 (ALPHA)** is the first playable milestone.
 
+## Site 2.6.8 · Launcher name on the download page · 2026-12-16
+- **Download page:** the release title now reads "Launcher 0.1.0" instead of "DDT Launcher 0.1.0". The launcher is no longer called DDT.
+
 ## Site 2.6.7 · Community Manager on the Team page · 2026-12-15
 - **Team page:** Aaron Zhivkov's card now reads "Community Manager · Security Unit Chief".
 

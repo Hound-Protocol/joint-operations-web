@@ -20,7 +20,7 @@
       var done = road.reduce(function (a, p) { return a + p.done; }, 0), total = road.reduce(function (a, p) { return a + p.total; }, 0);
       var files = latest ? (latest.assets || []).filter(function (a) { return !/^SHA256SUMS/i.test(a.name); }) : [];
       var hero = latest
-        ? '<div class="dl-hero ready"><div class="dl-main"><span class="kicker">Latest release · ' + (latest.prerelease ? "Pre-release" : "Stable") + '</span><h3>Joint Operations ' + esc(latest.tag_name) + ' · DDT Launcher 0.1.0</h3><p>Published ' + fmtDate(latest.published_at) + ". Free and open source.</p>" +
+        ? '<div class="dl-hero ready"><div class="dl-main"><span class="kicker">Latest release · ' + (latest.prerelease ? "Pre-release" : "Stable") + '</span><h3>Joint Operations ' + esc(latest.tag_name) + ' · Launcher 0.1.0</h3><p>Published ' + fmtDate(latest.published_at) + ". Free and open source.</p>" +
             '<div class="dl-files">' + (files.length ? files.map(function (a) {
               var label = /source/i.test(a.name) ? "Source code" : /linux/i.test(a.name) ? "Linux" : /windows|\.zip$/i.test(a.name) ? "Windows" : a.name;
               return '<a class="btn" data-dl href="' + esc(a.browser_download_url) + '">' + esc(label) + ' <small>' + fmtBytes(a.size) + "</small></a>";
