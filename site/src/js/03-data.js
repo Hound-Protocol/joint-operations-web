@@ -33,10 +33,44 @@
     }, function () { data.releases = null; return null; });
   }
 
+  /* claims-block:start */
+  /* The Discord jobs board records claims in the issue body: <!-- hound-claims -->123:Mira;456:Jonas<!-- /hound-claims -->
+     (Discord id, colon, display name). Exactly one well-formed block counts; anything else reads as no claims. */
+  function parseClaimsBlock(body) {
+    var s = String(body || ""), O = "<!-- hound-claims -->", C = "<!-- /hound-claims -->";
+    var a = s.indexOf(O), b = s.indexOf(C);
+    if (a < 0 || b < 0 || b < a || s.indexOf(O, a + 1) > -1 || s.indexOf(C, b + 1) > -1) return [];
+    var out = [], seen = {};
+    s.slice(a + O.length, b).split(";").forEach(function (part) {
+      var m = /^\s*(\d+):(.+?)\s*$/.exec(part);
+      if (m && !seen[m[1]]) { seen[m[1]] = 1; out.push(m[2]); }
+    });
+    return out;
+  }
+  /* The contract id (C07) the publish script writes as <!-- hound-contract:C07 --> on the first line of each issue */
+  function contractId(body) {
+    var m = /<!--\s*hound-contract:(\S+?)\s*-->/.exec(String(body || ""));
+    return m ? m[1] : "";
+  }
+  /* Live issues replace the planned entry with the same contract id; everything else in the plan (planned, done, claimed elsewhere) stays */
+  function mergeContractLists(live, planned) {
+    var have = {};
+    live.forEach(function (i) { if (i.cid) have[i.cid] = 1; });
+    return live.concat(planned.filter(function (c) { return !have[c.id]; }));
+  }
+  /* claims-block:end */
+  // GitHub returns at most 100 issues a page; a short page ends the list (so one request while there are fewer than 100 contracts)
+  function contractPages(page, acc) {
+    return gh("/repos/" + cfg.repo + "/issues?labels=contract&state=all&per_page=100&page=" + page, 2).then(function (list) {
+      list = list || [];
+      acc = acc.concat(list);
+      return list.length === 100 && page < 10 ? contractPages(page + 1, acc) : acc;
+    });
+  }
   function loadContracts() {
     if (data.issues !== undefined) return Promise.resolve(data.issues);
     // Claims change often, so contract issues are cached for 2 minutes only
-    return gh("/repos/" + cfg.repo + "/issues?labels=contract&state=all&per_page=100", 2).then(function (list) {
+    return contractPages(1, []).then(function (list) {
       var issues = (list || []).filter(function (i) { return !i.pull_request; });
       var byNum = {};
       issues.forEach(function (i) { byNum[i.number] = i; });
@@ -50,12 +84,13 @@
         });
         var deps = [], m = /depends on\s+((?:#\d+[\s,]*(?:and\s+)?)+)/i.exec(i.body || "");
         if (m) m[1].replace(/#(\d+)/g, function (_, n) { deps.push(+n); });
-        var st = i.state === "closed" ? "done" : labels.indexOf("status:review") > -1 ? "review" : (i.assignees && i.assignees.length) ? "claimed" : "open";
+        var dBy = parseClaimsBlock(i.body), gBy = (i.assignees || []).map(function (a) { return a.login; });
+        var st = i.state === "closed" ? "done" : labels.indexOf("status:review") > -1 ? "review" : (gBy.length || dBy.length) ? "claimed" : "open";
         return {
           id: "#" + i.number, num: i.number, title: i.title, module: mod, difficulty: diff, core: labels.indexOf("core") > -1, skills: "",
           depends: deps.map(function (n) { return "#" + n; }),
           blocked: deps.some(function (n) { return byNum[n] && byNum[n].state !== "closed"; }) || labels.indexOf("blocked") > -1,
-          status: st, by: (i.assignees || []).map(function (a) { return a.login; }), url: i.html_url, live: true
+          status: st, by: gBy, discordBy: dBy, cid: contractId(i.body), url: i.html_url, live: true
         };
       });
       return data.issues;

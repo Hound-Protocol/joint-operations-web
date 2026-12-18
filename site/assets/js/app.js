@@ -160,10 +160,44 @@
     }, function () { data.releases = null; return null; });
   }
 
+  /* claims-block:start */
+  /* The Discord jobs board records claims in the issue body: <!-- hound-claims -->123:Mira;456:Jonas<!-- /hound-claims -->
+     (Discord id, colon, display name). Exactly one well-formed block counts; anything else reads as no claims. */
+  function parseClaimsBlock(body) {
+    var s = String(body || ""), O = "<!-- hound-claims -->", C = "<!-- /hound-claims -->";
+    var a = s.indexOf(O), b = s.indexOf(C);
+    if (a < 0 || b < 0 || b < a || s.indexOf(O, a + 1) > -1 || s.indexOf(C, b + 1) > -1) return [];
+    var out = [], seen = {};
+    s.slice(a + O.length, b).split(";").forEach(function (part) {
+      var m = /^\s*(\d+):(.+?)\s*$/.exec(part);
+      if (m && !seen[m[1]]) { seen[m[1]] = 1; out.push(m[2]); }
+    });
+    return out;
+  }
+  /* The contract id (C07) the publish script writes as <!-- hound-contract:C07 --> on the first line of each issue */
+  function contractId(body) {
+    var m = /<!--\s*hound-contract:(\S+?)\s*-->/.exec(String(body || ""));
+    return m ? m[1] : "";
+  }
+  /* Live issues replace the planned entry with the same contract id; everything else in the plan (planned, done, claimed elsewhere) stays */
+  function mergeContractLists(live, planned) {
+    var have = {};
+    live.forEach(function (i) { if (i.cid) have[i.cid] = 1; });
+    return live.concat(planned.filter(function (c) { return !have[c.id]; }));
+  }
+  /* claims-block:end */
+  // GitHub returns at most 100 issues a page; a short page ends the list (so one request while there are fewer than 100 contracts)
+  function contractPages(page, acc) {
+    return gh("/repos/" + cfg.repo + "/issues?labels=contract&state=all&per_page=100&page=" + page, 2).then(function (list) {
+      list = list || [];
+      acc = acc.concat(list);
+      return list.length === 100 && page < 10 ? contractPages(page + 1, acc) : acc;
+    });
+  }
   function loadContracts() {
     if (data.issues !== undefined) return Promise.resolve(data.issues);
     // Claims change often, so contract issues are cached for 2 minutes only
-    return gh("/repos/" + cfg.repo + "/issues?labels=contract&state=all&per_page=100", 2).then(function (list) {
+    return contractPages(1, []).then(function (list) {
       var issues = (list || []).filter(function (i) { return !i.pull_request; });
       var byNum = {};
       issues.forEach(function (i) { byNum[i.number] = i; });
@@ -177,12 +211,13 @@
         });
         var deps = [], m = /depends on\s+((?:#\d+[\s,]*(?:and\s+)?)+)/i.exec(i.body || "");
         if (m) m[1].replace(/#(\d+)/g, function (_, n) { deps.push(+n); });
-        var st = i.state === "closed" ? "done" : labels.indexOf("status:review") > -1 ? "review" : (i.assignees && i.assignees.length) ? "claimed" : "open";
+        var dBy = parseClaimsBlock(i.body), gBy = (i.assignees || []).map(function (a) { return a.login; });
+        var st = i.state === "closed" ? "done" : labels.indexOf("status:review") > -1 ? "review" : (gBy.length || dBy.length) ? "claimed" : "open";
         return {
           id: "#" + i.number, num: i.number, title: i.title, module: mod, difficulty: diff, core: labels.indexOf("core") > -1, skills: "",
           depends: deps.map(function (n) { return "#" + n; }),
           blocked: deps.some(function (n) { return byNum[n] && byNum[n].state !== "closed"; }) || labels.indexOf("blocked") > -1,
-          status: st, by: (i.assignees || []).map(function (a) { return a.login; }), url: i.html_url, live: true
+          status: st, by: gBy, discordBy: dBy, cid: contractId(i.body), url: i.html_url, live: true
         };
       });
       return data.issues;
@@ -1486,9 +1521,9 @@
   }
   var conState = { module: "all", status: "all", diff: "all", q: "" };
   function contractList() {
-    if (data.issues && data.issues.length) return data.issues;
     var p = data.contracts && data.contracts.contracts;
-    return (p || []).map(function (c) { return Object.assign({ status: "planned", by: [], live: false }, c); });
+    var planned = (p || []).map(function (c) { return Object.assign({ status: "planned", by: [], live: false }, c); });
+    return data.issues && data.issues.length ? mergeContractLists(data.issues, planned) : planned;
   }
   function gradeFor(p) { var r = null; GRADES.forEach(function (x) { if (p >= x[1]) r = x; }); return r; }
   function gradeIdx(g) { return g ? GRADES.indexOf(g) : -1; }
@@ -1515,28 +1550,24 @@
     (done ? (c.by || []) : []).forEach(function (u) { add(u, "Completed"); });
     (c.working || []).forEach(function (u) { add(u, "Working on it"); });
     if (!done && c.live) (c.by || []).forEach(function (u) { add(u, "Claimed"); });
+    // Claimed on Discord: a Discord name is not a GitHub login, so it is shown as plain text with no link or picture
+    if (c.live) (c.discordBy || []).forEach(function (u) { var k = "d:" + String(u).toLowerCase(); if (seen[k]) return; seen[k] = 1; rows.push({ login: u, role: done ? "Completed" : "Claimed", discord: true }); });
     if (!rows.length) return "";
     var fresh = conFresh === c.id;
     return '<details class="kc-contrib ' + (done ? "done" : "wip") + '"' + (fresh ? " open" : "") + '><summary><span class="kp-l">' + (done ? "✓ " : '<i class="kp-dot"></i>') + "Contributors <em class=\"kp-n\">" + rows.length + '</em></span><span class="kp-faces">' +
-      rows.slice(0, 5).map(function (r) { return '<img src="https://github.com/' + encodeURIComponent(r.login) + '.png?size=40" alt="" loading="lazy" referrerpolicy="no-referrer" data-err="hide">'; }).join("") + "</span></summary><ul>" +
+      rows.filter(function (r) { return !r.discord; }).slice(0, 5).map(function (r) { return '<img src="https://github.com/' + encodeURIComponent(r.login) + '.png?size=40" alt="" loading="lazy" referrerpolicy="no-referrer" data-err="hide">'; }).join("") + "</span></summary><ul>" +
       rows.map(function (r, k) {
+        if (r.discord) return '<li class="" style="--k:' + k + '"><span class="kp-dc">' + esc(r.login) + "</span><small>" + esc(r.role) + " on Discord</small></li>";
         return '<li class="" style="--k:' + k + '"><a href="https://github.com/' + encodeURIComponent(r.login) + '" target="_blank" rel="noopener noreferrer"><img src="https://github.com/' + encodeURIComponent(r.login) + '.png?size=40" alt="" loading="lazy" referrerpolicy="no-referrer" data-err="hide">' + esc(r.login) + "</a><small>" + esc(r.role) + (r.at ? " · " + esc(fmtDate(new Date(r.at).toISOString().slice(0, 10))) : "") + "</small></li>";
       }).join("") + "</ul>" + (c.agents && c.agents.length ? '<p class="kp-agent">With ' + esc(c.agents.join(", ")) + " (credited as the contributors' tool)</p>" : "") + "</details>";
   }
-  /* GitHub is the login (ADR 0021): a contract is claimed on its GitHub issue with /claim, which the claims workflow
-     turns into an assignment. The button copies /claim and opens the issue; the board shows the claim on its next check. */
+  /* Claiming happens in Discord (#jobs): the bot records the claim on the GitHub issue, and this board shows it on its next check.
+     /claim on the GitHub issue still works for people who prefer it. */
   function conClaimBtn(c) {
     if (!c.live) return '<span class="kc-soon">Claims open once it is published on GitHub</span>';
-    return c.status === "done" ? "" : '<a class="btn small primary" data-gh-claim="' + esc(c.id) + '" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">Claim on GitHub</a>';
-  }
-  function conClaimWire() {
-    $$("[data-gh-claim]").forEach(function (a) {
-      a.addEventListener("click", function () {
-        var said = "Comment /claim on the issue to claim " + a.getAttribute("data-gh-claim") + "; /unclaim to leave it";
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText("/claim").then(function () { status("/claim copied. " + said); }, function () { status(said); });
-        else status(said);
-      });
-    });
+    if (c.status === "done") return "";
+    var dc = cfg.links && cfg.links.discord;
+    return dc ? '<a class="btn small primary" href="' + esc(dc) + '" target="_blank" rel="noopener noreferrer">Claim in Discord</a>' : '<span class="kc-soon">Claim in Discord (#jobs)</span>';
   }
   function viewContribute() {
     var v = $("#view");
@@ -1546,7 +1577,7 @@
   }
   /* Live board: while the board is open and visible, ask GitHub again every two minutes (the same rhythm as the cache,
      inside GitHub's limit of 60 requests an hour for visitors) and redraw only when a claim, review or completion changed */
-  function conSig() { return JSON.stringify((data.issues || []).map(function (c) { return [c.num, c.status, (c.by || []).join(",")]; })); }
+  function conSig() { return JSON.stringify((data.issues || []).map(function (c) { return [c.num, c.status, (c.by || []).join(","), (c.discordBy || []).join(",")]; })); }
   setInterval(function () {
     if (currentView !== "contribute" || document.hidden || $("#hpModal")) return;
     var before = conSig(); data.issues = undefined;
@@ -1577,7 +1608,7 @@
       else action = conClaimBtn(c);
       var done = st === "done";
       return '<article class="kc st-' + esc(st) + " d-" + esc(c.difficulty || "none") + '" style="--i:' + n + '">' +
-        '<div class="kc-top"><span class="kc-id">' + esc(c.id) + '</span><span class="kc-st">' + S[0] + " " + S[1] + (c.by && c.by.length > 1 && !done ? " · " + c.by.length : "") + "</span></div>" +
+        '<div class="kc-top"><span class="kc-id">' + esc(c.id) + '</span><span class="kc-st">' + S[0] + " " + S[1] + ((c.by || []).length + (c.discordBy || []).length > 1 && !done ? " · " + ((c.by || []).length + (c.discordBy || []).length) : "") + "</span></div>" +
         "<h3>" + esc(c.title) + "</h3>" +
         conPeople(c, done) +
         '<div class="kc-tags">' + diffPill(c) + (c.module ? '<span class="pill mod">' + esc(MODULES[c.module] || c.module) + "</span>" : "") + "</div>" +
@@ -1639,10 +1670,10 @@
         '<div class="crow-sep"><span>Contract board</span></div>' +
         '<div class="toolbar"><input class="field grow" id="cq" type="search" placeholder="Search contracts" value="' + esc(conState.q) + '" aria-label="Search contracts">' +
         '<select class="field" id="cm" aria-label="Module">' + opt("all", conState.module, "All modules") + Object.keys(MODULES).map(function (k) { return opt(k, conState.module, MODULES[k]); }).join("") + "</select>" +
-        '<select class="field" id="cs" aria-label="Status">' + opt("all", conState.status, "All statuses") + (live ? opt("open", conState.status, "Open") + opt("claimed", conState.status, "Claimed") + opt("review", conState.status, "In review") + opt("done", conState.status, "Done") : opt("planned", conState.status, "Planned")) + "</select>" +
+        '<select class="field" id="cs" aria-label="Status">' + opt("all", conState.status, "All statuses") + (live ? opt("open", conState.status, "Open") + opt("claimed", conState.status, "Claimed") + opt("review", conState.status, "In review") + opt("done", conState.status, "Done") + opt("planned", conState.status, "Planned") : opt("planned", conState.status, "Planned")) + "</select>" +
         '<select class="field" id="cz" aria-label="Difficulty">' + opt("all", conState.diff, "All difficulties") + DIFF_ORDER.map(function (k) { return opt(k, conState.diff, DIFF[k][0]); }).join("") + "</select></div>" +
         (shown.length ? '<div class="kanban' + (cardsAnim ? " anim" : "") + '">' + board + "</div>" : '<div class="empty">No contracts match<small>Change the filters.</small></div>') +
-        (live ? '<p class="sub claimnote">To claim, comment <code>/claim</code> on the contract\'s GitHub issue. Several people can claim the same contract, and every claimant shows here with their token. <code>/unclaim</code> leaves it. The board refreshes every 2 minutes.</p>' : "") +
+        (live ? '<p class="sub claimnote">To claim a contract, press <b>Claim</b> on its card in the <b>#jobs</b> channel on Discord. Several people can claim the same contract, and every claimant shows here. You only need GitHub when you open your pull request. The board refreshes every 2 minutes.</p>' : "") +
         '<p class="source">Source: ' + (live ? "GitHub issues labeled contract, live" : data.issues === null ? "data/contracts.json · GitHub could not be reached" : "data/contracts.json") + "</p>",
       ranks:
         '<p class="sub">Contractors are graded like Mother Base staff, from <b>E</b> to <b>S++</b>. As in the game, you hold a grade in <b>each field</b>, the way staff hold a grade in each unit. Every completed contract earns points in its field: <b class="tint easy">Easy</b> ' + CP.easy + ', <b class="tint medium">Medium</b> ' + CP.medium + ', <b class="tint hard">Hard</b> ' + CP.hard + '. Each grade needs more points than the last, so the top grades take real work. Your best grade is your rank on Discord.</p>' +
@@ -1663,7 +1694,6 @@
     $("#ctab").innerHTML = tabHtml[conTab];
     cardsAnim = false;
     $$('[data-tab]').forEach(function (b) { b.addEventListener("click", function () { conTab = b.dataset.tab; drawContribute(); }); });
-    conClaimWire();
     if (conTab === "board") {
       $("#cq").addEventListener("input", function (e) { conState.q = e.target.value; var p = e.target.selectionStart; drawContribute(); var n = $("#cq"); n.focus(); try { n.setSelectionRange(p, p); } catch (x) { /* ignore */ } });
       $("#cm").addEventListener("change", function (e) { conState.module = e.target.value; drawContribute(); });
