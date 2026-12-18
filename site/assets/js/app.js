@@ -174,10 +174,12 @@
     });
     return out;
   }
-  /* The contract id (C07) the publish script writes as <!-- hound-contract:C07 --> on the first line of each issue */
-  function contractId(body) {
+  /* The contract id (C07) of an issue: the "[C07] Title" prefix that tools/publish_contracts.py writes, or a <!-- hound-contract:C07 --> marker in the body */
+  function contractId(body, title) {
     var m = /<!--\s*hound-contract:(\S+?)\s*-->/.exec(String(body || ""));
-    return m ? m[1] : "";
+    if (m) return m[1];
+    var t = /^\[([A-Z]+\d+)\]/.exec(String(title || ""));
+    return t ? t[1] : "";
   }
   /* Live issues replace the planned entry with the same contract id; everything else in the plan (planned, done, claimed elsewhere) stays */
   function mergeContractLists(live, planned) {
@@ -217,7 +219,7 @@
           id: "#" + i.number, num: i.number, title: i.title, module: mod, difficulty: diff, core: labels.indexOf("core") > -1, skills: "",
           depends: deps.map(function (n) { return "#" + n; }),
           blocked: deps.some(function (n) { return byNum[n] && byNum[n].state !== "closed"; }) || labels.indexOf("blocked") > -1,
-          status: st, by: gBy, discordBy: dBy, cid: contractId(i.body), url: i.html_url, live: true
+          status: st, by: gBy, discordBy: dBy, cid: contractId(i.body, i.title), url: i.html_url, live: true
         };
       });
       return data.issues;

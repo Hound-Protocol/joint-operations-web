@@ -21,6 +21,10 @@ assert.deepEqual(parseClaimsBlock(`${E}1:x${S}`), [], "closing before opening");
 assert.equal(contractId("<!-- hound-contract:C07 -->\nGoal"), "C07");
 assert.equal(contractId("no marker"), "");
 assert.equal(contractId(null), "");
+assert.equal(contractId("no marker", "[C22] Website accessibility pass"), "C22", "tools/publish_contracts.py puts [Cxx] in the title");
+assert.equal(contractId("<!-- hound-contract:C07 -->", "[C99] other"), "C07", "the body marker wins");
+assert.equal(contractId("x", "Plain title"), "");
+assert.equal(contractId("x", "[not an id here] title"), "");
 
 const live = [{ id: "#12", cid: "C01", live: true }, { id: "#13", cid: "", live: true }];
 const planned = [{ id: "C01", status: "planned" }, { id: "C02", status: "planned" }, { id: "C03", status: "done" }];
