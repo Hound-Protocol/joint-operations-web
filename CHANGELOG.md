@@ -2,6 +2,10 @@
 
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** uses tier names; **Bronze 1 (ALPHA)** is the first playable milestone.
 
+## Site 2.6.9 · Silver 1-G and Launcher 0.9.0 on the download page · 2026-12-18
+- **Download page:** the release title now shows the launcher version from `site/data/config.json` (`launcher`, now 0.9.0) instead of a fixed "Launcher 0.1.0". The release name and files still come live from GitHub, so they follow the latest release by themselves.
+- **Stage and download note:** the stage reads "Silver 1-G · BETA" and the download note no longer says "Silver 1-A is a first test build".
+
 ## Site 2.6.8 · Launcher name on the download page · 2026-12-16
 - **Download page:** the release title now reads "Launcher 0.1.0" instead of "DDT Launcher 0.1.0". The launcher is no longer called DDT.
 
