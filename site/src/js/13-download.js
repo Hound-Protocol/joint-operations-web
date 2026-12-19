@@ -20,7 +20,7 @@
       var done = road.reduce(function (a, p) { return a + p.done; }, 0), total = road.reduce(function (a, p) { return a + p.total; }, 0);
       var files = latest ? (latest.assets || []).filter(function (a) { return !/^SHA256SUMS/i.test(a.name); }) : [];
       var hero = latest
-        ? '<div class="dl-hero ready"><div class="dl-main"><span class="kicker">Latest release · ' + (latest.prerelease ? "Pre-release" : "Stable") + '</span><h3>Joint Operations ' + esc(latest.tag_name) + ' · Launcher 0.1.0</h3><p>Published ' + fmtDate(latest.published_at) + ". Free and open source.</p>" +
+        ? '<div class="dl-hero ready"><div class="dl-main"><span class="kicker">Latest release · ' + (latest.prerelease ? "Pre-release" : "Stable") + '</span><h3>Joint Operations ' + esc(latest.tag_name) + (cfg.launcher ? ' · Launcher ' + esc(cfg.launcher) : '') + '</h3><p>Published ' + fmtDate(latest.published_at) + ". Free and open source.</p>" +
             '<div class="dl-files">' + (files.length ? files.map(function (a) {
               var label = /source/i.test(a.name) ? "Source code" : /linux/i.test(a.name) ? "Linux" : /windows|\.zip$/i.test(a.name) ? "Windows" : a.name;
               return '<a class="btn" data-dl href="' + esc(a.browser_download_url) + '">' + esc(label) + ' <small>' + fmtBytes(a.size) + "</small></a>";
@@ -31,7 +31,7 @@
             '<div class="dl-status"><div><span>Mod status</span><b>In development</b></div><div><span>First playable</span><b>Bronze 1 (ALPHA)</b></div><div><span>Current phase</span><b>' + (ph ? "Phase " + ph.n + " · " + esc(ph.title) : "–") + "</b></div></div>" +
             (total ? '<div class="dl-progress"><div class="meter"><i style="width:' + Math.round(done / total * 100) + '%"></i></div><small>Roadmap: ' + done + " of " + total + " roadmap tasks done</small></div>" : "") +
             '<div class="toolbar"><a class="btn primary" href="#/roadmap">Follow the roadmap</a><a class="btn" href="#/contribute">Contribute to Joint Operations</a></div>' + joinDiscord() + '</div></div>';
-      var req = [["Game", "Your own copy of MGSV: The Phantom Pain on Steam"], ["Windows", "Windows 10 or 11"], ["Linux", "Through Proton, including Steam Deck and Bazzite"], ["Online", "Steam running. No ports to open"], ["Players", "Up to 16 per session"], ["Price", "Free"]];
+      var req = [["Game", "Your own copy of MGSV: The Phantom Pain on Steam"], ["Windows", "Windows 10 or 11"], ["Linux", "Through Proton, including Steam Deck and Bazzite"], ["Online", "Steam running. No ports to open"], ["Players", "Two players per session today (16 is the long-term goal)"], ["Price", "Free"]];
       var body = hero +
         '<div class="dl-grid"><section class="panel"><div class="label">Install</div>' +
           '<div class="tabs small" role="tablist">' + [["windows", "Windows"], ["linux", "Linux · Proton"]].map(function (t) {
