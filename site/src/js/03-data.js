@@ -68,7 +68,7 @@
     String(md).split("\n").forEach(function (l) {
       var h = /^##\s+Phase\s+(\d+):\s*([^(]*)/.exec(l);
       if (h) { cur = { n: +h[1], title: h[2].trim(), done: 0, total: 0, items: [] }; phases.push(cur); return; }
-      if (cur && /^Status:\s*active\b/i.test(l)) { cur.active = true; return; }
+      if (cur && /^Status:\s*[*_]*\s*active\b/i.test(l)) { cur.active = true; return; }
       if (/^##\s/.test(l)) { cur = null; return; }
       var t = /^\s*-\s+\[([ xX])\]\s+(.*)$/.exec(l);
       if (t && cur) { cur.total++; if (t[1] !== " ") cur.done++; cur.items.push({ done: t[1] !== " ", text: t[2] }); }
