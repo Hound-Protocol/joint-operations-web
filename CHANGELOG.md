@@ -2,6 +2,11 @@
 
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** uses tier names; **Bronze 1 (ALPHA)** is the first playable milestone.
 
+## Site 2.6.10 · Redrawn logos · 2026-12-25
+- **Logos:** both marks are redrawn with clean edges. The Joint Operations star no longer has gaps or ragged parts, and the Hound Protocol hound has a level jaw. Colours and layout stay the same.
+- **Where:** page emblem, header, favicon, Team page, documents, certificates, key cards, avatar pictures and link previews.
+- **Source:** the shapes live in `tools/brand/hp_logo.py` and `tools/brand/jo_logo.py`; `tools/brand/build_brand.py` writes every file from them.
+
 ## Site 2.6.9 · Silver 1-G and Launcher 0.9.0 on the download page · 2026-12-19
 - **Roadmap fix:** the site read only "Status: active" in the roadmap, but the roadmap now says "Status: **Active.**", so the footer and the download page showed Phase 0 (Foundation). The marks are now accepted, and the page shows Phase 2 (Silver 1).
 - **Download page, requirements:** "Players" now says two players per session today (16 is the long-term goal), not "Up to 16".
