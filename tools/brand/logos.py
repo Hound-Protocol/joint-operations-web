@@ -61,21 +61,32 @@ def _mix(a, b, t):
     return "#%02x%02x%02x" % tuple(round(x + (y - x) * t) for x, y in zip(pa, pb))
 
 
+def hp_slash(slash=RED):
+    return f'<path d="{hp_logo.SLASH}" fill="{slash}"/>'
+
+
+def hp_head(fg=WHITE):
+    return f'<path d="{hp_logo.HEAD}{hp_logo.EYE}" fill="{fg}" fill-rule="evenodd"/><path d="{hp_logo.JAW}" fill="{fg}"/>'
+
+
 def _layers(fg, slash, cut, text):
-    shade = _mix(fg, cut, 0.4)
-    out = (f'<path d="{hp_logo.HEAD_MID}" fill="{shade}"/><path d="{hp_logo.HEAD_LIGHT}" fill="{fg}"/>'
-           f'<path d="{hp_logo.SLASH}" fill="{slash}"/>')
+    out = hp_head(fg) + hp_slash(slash)
     if text:
         out += f'<path d="{hp_logo.TEXT}" fill="{fg}"/><path d="{hp_logo.UNDERLINE}" fill="{slash}"/>'
     return out
 
 
-def hp_icon(fg=WHITE, eye=RED, slash=RED, cut=INK):
-    """Hound Protocol mark without the name, 200 x 200: the hound head over the red slash."""
+def hp_transform():
+    """Places the hound in the 200 x 200 mark."""
     x0, y0, x1, y1 = hp_logo.BOX
     s = 190 / max(x1 - x0, y1 - y0)
     tx, ty = (200 - (x1 - x0) * s) / 2 - x0 * s, (200 - (y1 - y0) * s) / 2 - y0 * s
-    return f'<g transform="translate({tx:.2f} {ty:.2f}) scale({s:.4f})">' + _layers(fg, slash, cut, False) + "</g>"
+    return f"translate({tx:.2f} {ty:.2f}) scale({s:.4f})"
+
+
+def hp_icon(fg=WHITE, eye=RED, slash=RED, cut=INK):
+    """Hound Protocol mark without the name, 200 x 200: the hound head over the red slash."""
+    return f'<g transform="{hp_transform()}">' + _layers(fg, slash, cut, False) + "</g>"
 
 
 def hp_lockup(text_path, fg=WHITE, eye=RED, slash=RED, cut=INK):
@@ -89,9 +100,8 @@ import jo_logo  # noqa: E402
 
 
 def _jo_layers(fg, band, cut, text):
-    shade = _mix(fg, cut, 0.4)
-    out = (f'<path d="{jo_logo.MID}" fill="{shade}"/><path d="{jo_logo.LIGHT}" fill="{fg}"/>'
-           f'<path d="{jo_logo.ORANGE}" fill="{band}"/>')
+    out = (f'<path d="{jo_logo.SHIELD}" fill="{fg}" fill-rule="evenodd"/><path d="{jo_logo.STAR}" fill="{fg}"/>'
+           f'<path d="{jo_logo.FACETS}{jo_logo.BAND}" fill="{band}"/>')
     if text:
         out += f'<path d="{jo_logo.TEXT}" fill="{fg}"/><path d="{jo_logo.UNDERLINE}" fill="{band}"/>'
     return out
