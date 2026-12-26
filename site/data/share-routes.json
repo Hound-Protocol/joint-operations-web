@@ -21,7 +21,7 @@
       "id": "download",
       "file": "download.html",
       "title": "Download Joint Operations",
-      "description": "Release status and download information for Windows and Linux. The first playable version is in development.",
+      "description": "Joint Operations is in private testing. Join the Discord to take part in daily testing sessions.",
       "group": "Project",
       "code": "JO-DOWNLOAD"
     },

@@ -2,7 +2,7 @@
   var ITEMS = [
     { id: "briefing", title: "About Joint Operations", desc: "What it is, how it works, and where it stands", tab: "About" },
     { id: "roadmap", title: "Roadmap", desc: "Where we are and what comes next", tab: "Roadmap", tabOnly: true },
-    { id: "download", title: "Download", desc: "Get Joint Operations for Windows or Linux", tab: "Download" },
+    { id: "download", title: "Download", desc: "Join the private testing on Discord", tab: "Download" },
     { id: "sessions", title: "Session Browser", desc: "Find, host and join Joint Operations sessions", tab: "Sessions" },
     { id: "contribute", title: "Contribute", desc: "Take a contract and help build Joint Operations", tab: "Contribute" },
     { id: "team", title: "Team", desc: "Chain of command and the people behind Hound Protocol", tab: "Team", tabOnly: true },
@@ -36,6 +36,7 @@
       case "team":
         return "Team";
       case "download":
+        if (cfg.privateTesting) return "Private testing · Join us on Discord";
         if (data.releases === undefined) return "Checking releases";
         if (playableReleases().length) return "Latest " + (playableReleases()[0].tag_name || "") + " · " + fmtDate(playableReleases()[0].published_at);
         return cfg.stage + " · No playable release yet";
