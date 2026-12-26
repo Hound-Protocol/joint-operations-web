@@ -2,6 +2,9 @@
 
 All notable changes to MGSV: Joint Operations. Versions follow [HP-SOP-003](docs/guides/HP-SOP-003-release.md): the **website** has its own line from **Site 1.0.0** (before that it was 0.0.1 to 0.0.41); the **mod** uses tier names; **Bronze 1 (ALPHA)** is the first playable milestone.
 
+## Unreleased
+- **Download page:** a notice at the top says that new builds are now tested privately, and that players can join the daily testing sessions through Discord. The last public release stays available. The text is `privateTesting` in `site/data/config.json`; remove it to hide the notice.
+
 ## Site 2.6.9 · Silver 1-G and Launcher 0.9.0 on the download page · 2026-12-19
 - **Roadmap fix:** the site read only "Status: active" in the roadmap, but the roadmap now says "Status: **Active.**", so the footer and the download page showed Phase 0 (Foundation). The marks are now accepted, and the page shows Phase 2 (Silver 1).
 - **Download page, requirements:** "Players" now says two players per session today (16 is the long-term goal), not "Up to 16".

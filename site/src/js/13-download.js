@@ -32,7 +32,10 @@
             (total ? '<div class="dl-progress"><div class="meter"><i style="width:' + Math.round(done / total * 100) + '%"></i></div><small>Roadmap: ' + done + " of " + total + " roadmap tasks done</small></div>" : "") +
             '<div class="toolbar"><a class="btn primary" href="#/roadmap">Follow the roadmap</a><a class="btn" href="#/contribute">Contribute to Joint Operations</a></div>' + joinDiscord() + '</div></div>';
       var req = [["Game", "Your own copy of MGSV: The Phantom Pain on Steam"], ["Windows", "Windows 10 or 11"], ["Linux", "Through Proton, including Steam Deck and Bazzite"], ["Online", "Steam running. No ports to open"], ["Players", "Two players per session today (16 is the long-term goal)"], ["Price", "Free"]];
-      var body = hero +
+      var dc = (cfg.links && cfg.links.discord) || "";
+      var testing = cfg.privateTesting ? '<div class="note" id="privateTesting"><b>We have moved to private testing.</b> ' + esc(cfg.privateTesting) +
+        (dc ? ' <a href="' + esc(dc) + '" target="_blank" rel="noopener noreferrer">Join the Discord</a>.' : "") + "</div>" : "";
+      var body = testing + hero +
         '<div class="dl-grid"><section class="panel"><div class="label">Install</div>' +
           '<div class="tabs small" role="tablist">' + [["windows", "Windows"], ["linux", "Linux · Proton"]].map(function (t) {
             return '<button role="tab" data-os="' + t[0] + '" aria-selected="' + (dlOS === t[0]) + '">' + (t[0] === "windows" ? ICON_WIN : ICON_LNX) + t[1] + "</button>";

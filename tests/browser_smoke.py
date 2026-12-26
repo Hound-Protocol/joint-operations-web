@@ -239,6 +239,8 @@ async def check(browser, name, size):
     await dl.route("https://api.github.com/repos/**/releases*", lambda r: r.fulfill(status=200, body=rel_tier, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}))
     await dl.goto(BASE + "#/download"); await dl.wait_for_timeout(1200)
     labels = sorted([((await b.text_content()) or "").split()[0] for b in await dl.locator(".dl-hero [data-dl]").all()])
+    if not await dl.locator("#privateTesting a[href*='discord.gg']").count():
+        failures.append("download: the private testing notice or its Discord link is missing")
     if labels != ["Linux", "Source", "Windows"]:
         failures.append(f"download: a release with Windows, Linux and source zips shows the buttons {labels}")
     await dl.close()
