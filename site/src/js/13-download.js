@@ -8,8 +8,18 @@
     windows: ["Install Metal Gear Solid V from Steam and start it once.", "Make a copy of the game folder. Test builds go into the copy, not your real game.", "Download the Windows zip below and unzip it into the copy, next to mgsvtpp.exe.", "Run DiamondDogsTogether.exe and follow the setup screen. It builds the two-player runtime archive on your PC from your own game files; that file never leaves your PC."],
     linux: ["Install Metal Gear Solid V in Steam and start it once with Proton.", "Download the Linux zip below and unzip it anywhere. It needs SDL2 and curl.", "Open a terminal in that folder and run <code>./jo-launcher</code> (if it says permission denied, run <code>chmod +x jo-launcher</code> once). Follow the setup screen; it finds Steam and your game folder and builds the runtime archive on your PC from your own game files.", 'Press Play. This is the first native Linux build and is still being tested. More: <a href="#/guides/hp-gde-002">Linux and Proton Guide</a>.']
   };
+  /* Private testing (config.privateTesting): no build is offered here, the page sends players to Discord. Remove the text to bring the release back. */
+  function drawPrivateTesting(v) {
+    v.innerHTML = shell("Releases", "Download", "");
+    v.querySelector("#vb").innerHTML = '<div class="dl-hero"><div class="dl-main" id="privateTesting"><span class="kicker">Private testing</span><h3>Testing has moved to Discord</h3><p>' + esc(cfg.privateTesting) + "</p>" + joinDiscord() + "</div></div>" +
+      '<div class="dl-grid"><section class="panel"><div class="label">How to take part</div><ol class="steps"><li>Join our Discord with the button above.</li><li>Read #field-manual. It explains how testing works, step by step.</li><li>Watch for the next test call and join the session.</li></ol></section>' +
+      '<section class="panel"><div class="label">Requirements</div><dl class="dl-req">' + [["Game", "Your own copy of MGSV: The Phantom Pain on Steam"], ["Windows", "Windows 10 or 11"], ["Linux", "Through Proton, including Steam Deck and Bazzite"], ["Price", "Free"]].map(function (r) { return "<div><dt>" + r[0] + "</dt><dd>" + r[1] + "</dd></div>"; }).join("") + "</dl></section></div>" +
+      '<p class="note">You need your own copy of Metal Gear Solid V. Joint Operations never includes game files and has no connection to Konami.</p>';
+    refreshInfo();
+  }
   function viewDownload() {
     var v = $("#view");
+    if (cfg.privateTesting) { drawPrivateTesting(v); return; }
     v.innerHTML = shell("Releases", "Download", loading("Checking releases on GitHub"));
     // Everything on this page is about the game mod. Website and foundation updates are in the Changelog and the Dev Log (Library).
     Promise.all([loadReleases(), loadRoadmap()]).then(function (res) {
@@ -32,10 +42,7 @@
             (total ? '<div class="dl-progress"><div class="meter"><i style="width:' + Math.round(done / total * 100) + '%"></i></div><small>Roadmap: ' + done + " of " + total + " roadmap tasks done</small></div>" : "") +
             '<div class="toolbar"><a class="btn primary" href="#/roadmap">Follow the roadmap</a><a class="btn" href="#/contribute">Contribute to Joint Operations</a></div>' + joinDiscord() + '</div></div>';
       var req = [["Game", "Your own copy of MGSV: The Phantom Pain on Steam"], ["Windows", "Windows 10 or 11"], ["Linux", "Through Proton, including Steam Deck and Bazzite"], ["Online", "Steam running. No ports to open"], ["Players", "Two players per session today (16 is the long-term goal)"], ["Price", "Free"]];
-      var dc = (cfg.links && cfg.links.discord) || "";
-      var testing = cfg.privateTesting ? '<div class="note" id="privateTesting"><b>We have moved to private testing.</b> ' + esc(cfg.privateTesting) +
-        (dc ? ' <a href="' + esc(dc) + '" target="_blank" rel="noopener noreferrer">Join the Discord</a>.' : "") + "</div>" : "";
-      var body = testing + hero +
+      var body = hero +
         '<div class="dl-grid"><section class="panel"><div class="label">Install</div>' +
           '<div class="tabs small" role="tablist">' + [["windows", "Windows"], ["linux", "Linux · Proton"]].map(function (t) {
             return '<button role="tab" data-os="' + t[0] + '" aria-selected="' + (dlOS === t[0]) + '">' + (t[0] === "windows" ? ICON_WIN : ICON_LNX) + t[1] + "</button>";

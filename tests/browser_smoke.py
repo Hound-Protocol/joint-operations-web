@@ -238,9 +238,21 @@ async def check(browser, name, size):
     dl = await browser.new_page(viewport=size)
     await dl.route("https://api.github.com/repos/**/releases*", lambda r: r.fulfill(status=200, body=rel_tier, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}))
     await dl.goto(BASE + "#/download"); await dl.wait_for_timeout(1200)
+    # Private testing (config.privateTesting): no build and no release link anywhere on the page, only the way to Discord
+    if not await dl.locator("#privateTesting .dc-join").count():
+        failures.append("download: the private testing panel or its Discord button is missing")
+    if await dl.locator("[data-dl], #vb a[href*='/releases'], #vb a[href$='.zip'], #dlSteps").count():
+        failures.append("download: a build is still offered during private testing")
+    await dl.close()
+    # Without that text the release comes back, and each button names its own system
+    dl = await browser.new_page(viewport=size)
+    await dl.route("https://api.github.com/repos/**/releases*", lambda r: r.fulfill(status=200, body=rel_tier, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}))
+    async def cfg_public(route):
+        r = await route.fetch(); c = await r.json(); c.pop("privateTesting", None)
+        await route.fulfill(response=r, json=c)
+    await dl.route("**/data/config.json*", cfg_public)
+    await dl.goto(BASE + "#/download"); await dl.wait_for_timeout(1200)
     labels = sorted([((await b.text_content()) or "").split()[0] for b in await dl.locator(".dl-hero [data-dl]").all()])
-    if not await dl.locator("#privateTesting a[href*='discord.gg']").count():
-        failures.append("download: the private testing notice or its Discord link is missing")
     if labels != ["Linux", "Source", "Windows"]:
         failures.append(f"download: a release with Windows, Linux and source zips shows the buttons {labels}")
     await dl.close()
